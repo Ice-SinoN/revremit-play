@@ -1,4 +1,4 @@
-/* Rev:Remit audio.js v0.39（サウンド班 2026-11-18。v0.11：SORA 編（β のあと）の音を貯めた。試作ではまだ呼ばない。v0.10.1：gate_boot {rec:true} の奥の旋律を起動音の旋律にそろえた。v0.9〜v0.5 も 2026-11-18、v0.4・v0.3 は 2026-11-07、v0.2 は 2026-11-05）
+/* Rev:Remit audio.js v0.42（サウンド班 2026-11-18。v0.11：SORA 編（β のあと）の音を貯めた。試作ではまだ呼ばない。v0.10.1：gate_boot {rec:true} の奥の旋律を起動音の旋律にそろえた。v0.9〜v0.5 も 2026-11-18、v0.4・v0.3 は 2026-11-07、v0.2 は 2026-11-05）
  * SE 26本・本物寄りの合成エンジン音・BGM（方向 B：チップ＋シンセ）・ジングル。音のファイルなし（WebAudio で合成）。ライブラリなし。
  * ★虎雪 08:19：音の方向 B／エンジン音は本物寄り／SE はこのまま。★08:20：エンジン音は回転が変わったときだけ約2秒。★07:31：ボイスなし。
  * 正本：revremit-audio-list.md（6章に使い方とつなぎ方の表）。
@@ -31,6 +31,10 @@
  * v0.13：design 11章の画面の音（試作には画面ができたときに）：SE card_toss・card_mod（{lv,br}）・mod_switch（{to}）・tree_cap・tree_reset。
  *       ほかは今の SE を使い回す（audio-list 11章）。
  * v0.14：SORA 編を text 18章と照らした分（β のあと）：SE amb_signal・amb_tire、AUDIO.quiet(level,fade)・AUDIO.bgmDuck(sec)・AUDIO.engineMuffle(bool)。
+ * v0.42：試作 v0.22.202 の場面の key に合わせて、cue に hw_boss_pre・hw_boss_post（と hb_boss_pre・hb_boss_post）を足した（高速のボスの前後が鳴っていなかった）。
+ * v0.41：★虎雪 15:57 KURO のアナザーストーリー：ボス曲 boss_another_kuro（仮の ID・bgmPhase(2) で第2形態・心拍のモチーフ）と解放のジングル another_kuro。
+ * v0.40：E の仕上げ：全曲の大きさをそろえた（BGMVOL＝曲ごとの入口の大きさ・同じ種類の曲のラウドネスの±1 LU に）、
+ *       音の出だしの1サンプルの「プツッ」を直した（tone・nz などの音量のつまみを最初から 0 に。出だしが1サンプルぴったりのときに1つだけ大きな値が出ていた）。
  * v0.39：高速・港・最後の夜・ZERO の12場面の会話の音（text-add 51章）：CUES に highway_area・highway_boss_pre・highway_boss_post・roadlog_highway・roadlog_harbor を足し、
  *       harbor_area（クレーン）・harbor_boss_pre（霧のヘッドライト）・zero_ed 10行目（シャッターのすきまの朝の光）を足した。ROAD LOG は roadlog_open／close。
  * v0.38：終わりの流れ：スタッフロールの曲 credits（タイトルのメイン旋律 → YUKI のテーマ → 夜明けの長調で終わる）と jingle credits_end、
@@ -234,7 +238,7 @@ function burst(c,o,t,from,to,type,opt){opt=opt||{};const dur=opt.dur||2.0,car=Ob
  const up=to>from;
  if(type==='cvt'){e.smooth(true);e.set(to,t+.05,up?1.0:1.2); // v0.32：CVT＝段がない。回転に合わせて高さがなめらかに上がり下がり＋ベルトのうなり
   const bw=c.createOscillator();bw.type='triangle';bw.frequency.setValueAtTime(from/7,t);bw.frequency.setTargetAtTime(to/7,t+.05,up?.33:.4);
-  const bg=c.createGain();bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.035,t+.15);bg.gain.setValueAtTime(.035,t+dur*.45);bg.gain.linearRampToValueAtTime(0,t+dur);
+  const bg=c.createGain();bg.gain.value=0;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.035,t+.15);bg.gain.setValueAtTime(.035,t+dur*.45);bg.gain.linearRampToValueAtTime(0,t+dur);
   const bl=c.createBiquadFilter();bl.type='bandpass';bl.frequency.value=900;bl.Q.value=.8;bw.connect(bl).connect(bg).connect(o);bw.start(t);bw.stop(t+dur+.05);
   nz(c,o,t,{ft:'bandpass',f:Math.max(600,from/3),f2:Math.max(600,to/3),dur:dur*.9,g:.03,a:.2,q:4});}
  else e.set(to,t+.05,up?.35:.6);
@@ -1263,6 +1267,32 @@ Object.assign(LVJ,{credits_end:1.2});
 // v0.40：曲の上で急に大きく聞こえたジングルを下げた（スタッフロールの終わり・夜を選んだ・次の仲間は……？。曲より +3〜5 LU に）
 LVJ.credits_end*=.7;LVJ.night_select=(LVJ.night_select||1)*.7;LVJ.ally_next*=.7;
 
+// ---------- v0.41（2026-11-27）：★虎雪 15:57 KURO のアナザーストーリー（窓口 16:33）。ボス曲（2形態）と解放のジングル。正本：revremit-audio-list.md 31章 ----------
+// ボスの中身（名前・姿）はまだ。曲の ID は仮に boss_another_kuro（bossBgm('another_kuro')・'kuro_another' でも）。ボスが決まったら名前を合わせる
+{const K=SONGS.theme_kuro,cp=b=>b.map(x=>x.slice());
+ // A＝KURO のテーマの頭8小節（わざとの変奏）／B＝心拍のモチーフ（「ドクン」＝短い音 → 長い音）が少しずつ上がる8小節
+ const B=[[[0,74,1],[1,67,3],[8,74,1],[9,67,3]],[[0,75,1],[1,67,3],[8,75,1],[9,68,3]],[[0,77,1],[1,70,3],[8,77,1],[9,70,3]],[[0,79,1],[1,74,3],[8,78,1],[9,74,2],[12,73,1],[13,74,3]],
+  [[0,82,1],[1,79,3],[8,82,1],[9,79,3]],[[0,84,1],[1,80,3],[8,84,1],[9,80,3]],[[0,86,1],[1,82,1],[2,79,2],[4,75,2],[6,74,2],[8,72,4]],[[0,74,8],[12,66,4]]];
+ const ld=K.ld.slice(0,8).map(cp).concat(B),ch=['Gm','Eb','Cm','D','Gm','Eb','Cm','D','Gm','Gm','Eb','D','Cm','Cm','Eb','D'];
+ // 第1形態：心拍は 75（2拍に1つの「ドクン」）・はねるリズム・半音のグリッチ
+ SONGS.kano1={bpm:150,dr:'boss',enemy:true,lead:'pulse',glitchy:true,heart:1,ch,ld};
+ // 第2形態：心拍が 150（毎拍）＋180 からの危ない高い音・キック倍・リードがのこぎり波に・主旋律を1オクターブ上で重ねる
+ SONGS.kano2={bpm:150,dr:'boss',enemy:true,lead:'saw',glitchy:true,heart:2,pass2:'double',arpHi:true,arpG:.5,ch:ch.map(c=>({Eb:'Ab'}[c]||c)),ld:ld.map(b=>b.map(([s0,m,l])=>[s0,m,l]))};
+ BGM.boss_another_kuro={s:'kano1',ph:['kano1','kano2']};
+ Object.assign(BOSSBGM,{another_kuro:'boss_another_kuro',kuro_another:'boss_another_kuro'});}
+// 心拍のモチーフ（kuro_beat と同じ「ドクン」を曲の中で）。extraBar2 に足す
+{const eb2=extraBar2;extraBar2=function(c,o,v,sg,i,ch,T,st,b,rt,fr){eb2(c,o,v,sg,i,ch,T,st,b,rt,fr);if(!sg.heart)return;const at=s=>T+s*st;
+ const beat=(t,g)=>{tone(c,o,t,{f:66,f2:42,dur:.15,g:.5*g});tone(c,o,t+st*1.2,{f:58,f2:40,dur:.17,g:.35*g});};
+ if(sg.heart===1){[0,8].forEach(s=>beat(at(s),1));}
+ else{[0,4,8,12].forEach(s=>beat(at(s),1.15));if(i%2===1)tone(c,o,at(0),{f:1760,dur:st*3,g:.012,hold:st*1.5});}}}
+// 解放のジングル：タイトルに「ANOTHER：KURO」の札が初めて出るとき。心拍が2つ → 一瞬止まる（ピーー）→ 赤いグリッチが走って、KURO のテーマの頭が低く・ゆっくり → G マイナー（add9）がふくらんで鈴
+Object.assign(JINGLES,{another_kuro:{dur:4.6,fn:(c,o,t)=>{[0,.55].forEach(d=>{tone(c,o,t+d,{f:68,f2:42,dur:.16,g:.6});tone(c,o,t+d+.16,{f:60,f2:40,dur:.18,g:.42});});
+ tone(c,o,t+1.1,{f:1760,dur:.55,g:.04,hold:.4});const r=rng(19);for(let k=0;k<9;k++){const d=1.7+k*.03;tone(c,o,t+d,{type:'square',f:200+r()*2600,dur:.025,g:.05});nz(c,o,t+d,{f:1500+r()*4000,dur:.02,g:.12,q:2});}
+ [[0,67],[.2,67],[.4,70],[.6,74]].forEach(([d,m])=>{tone(c,o,t+1.95+d,{wave:.25,f:mf(m),dur:.22,g:.14,hold:.08});tone(c,o,t+1.95+d+.6,{wave:.25,f:mf(m),dur:.18,g:.035});});
+ const e=t+2.75;tone(c,o,e,{f:120,f2:38,dur:.4,g:.8});[55,58,62,69].forEach(m=>[-8,8].forEach(dt=>tone(c,o,e,{type:'sawtooth',f:mf(m),det:dt,dur:1.8,g:.035,a:.05,hold:.7,lp:2200})));
+ tone(c,o,e,{wave:.25,f:mf(79),dur:1.6,g:.12,hold:.5});[86,91,93,98].forEach((m,k)=>tone(c,o,e+.2+k*.1,{f:mf(m),dur:.9,g:.035}));tone(c,o,e+.9,{f:66,f2:42,dur:.15,g:.35});}}});
+Object.assign(LVJ,{another_kuro:1});
+
 // ---------- ここから AUDIO ----------
 const ALIAS={ui_error:'card_cant',shop_cant:'card_cant'};['yuki_fubuki','yuki_shironeko','yuki_kousetsu','hina_zenkai','hina_hibana','hina_memo','momo_mankai','momo_hanaiyashi','momo_kaerizaki','nana_houyoku','nana_oukyuu','nana_taikan'].forEach(k=>ALIAS['og_ougi_'+k]='ougi_'+k);
 Object.keys(OGCARD).forEach(k=>{ALIAS[k]='ougi_'+OGCARD[k];ALIAS['og_ougi_'+OGCARD[k]]='ougi_'+OGCARD[k];});
@@ -1403,8 +1433,11 @@ Object.assign(CUES,{
 CUES.harbor_area[0]=CUES.harbor_area[0].concat([S('crane_creak',{},1.2)]);
 CUES.harbor_boss_pre[1]=CUES.harbor_boss_pre[1].concat([S('fog_light',{},.4)]);
 CUES.zero_ed[9]=[S('shutter_light'),[1.6,'bgm','ending']];
+// v0.42：①の試作（v0.22.202）では高速のボスの前後の場面の key が hw_boss_pre／hw_boss_post（港も hb_boss_pre／hb_boss_post）。text の key と同じ表を引けるように
+Object.assign(CUES,{hw_boss_pre:CUES.highway_boss_pre,hw_boss_post:CUES.highway_boss_post,hb_boss_pre:CUES.harbor_boss_pre,hb_boss_post:CUES.harbor_boss_post});
+
 window.AUDIO={
- VERSION:'0.40',SE_IDS:SE.map(s=>s.id).concat(Object.keys(ALIAS)),BGM_IDS:Object.keys(BGM),JINGLE_IDS:Object.keys(JINGLES),
+ VERSION:'0.42',SE_IDS:SE.map(s=>s.id).concat(Object.keys(ALIAS)),BGM_IDS:Object.keys(BGM),JINGLE_IDS:Object.keys(JINGLES),
  unlock(){const c=ok();if(c){const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}return !!c;},
  se:playSE,
  attack(dmg){playSE(dmg>=20?'card_attack_l':dmg>=10?'card_attack_m':'card_attack_s');},

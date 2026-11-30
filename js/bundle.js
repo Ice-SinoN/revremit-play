@@ -27,15 +27,19 @@
   /* setAttribute("src"|"style") */
   const _sa=Element.prototype.setAttribute;
   Element.prototype.setAttribute=function(n,v){if(n==="src"&&this instanceof HTMLImageElement){this.src=v;return}if(n==="style"&&/assets\//.test(v)){fixStyle(this,v);return}return _sa.call(this,n,v)};
-  function fixStyle(el,v){const need=lazyIn(v);_sa.call(el,"style",swap(v));if(need.length)Promise.all(need.map(ensure)).then(()=>{if(el.getAttribute("style")===swap(v)||true)_sa.call(el,"style",swap(v))})}
+  /* ★v0.22.207 同じ値のときは書きなおさない（書くたびに MutationObserver がまた呼ばれて、束がひらけないときに止まらなくなっていた＝②の「数秒で落ちる」） */
+  function setSt(el,v){const sv=swap(v);if(el.getAttribute("style")!==sv)_sa.call(el,"style",sv)}
+  function fixStyle(el,v){const need=lazyIn(v);setSt(el,v);if(need.length)Promise.all(need.map(ensure)).then(()=>setSt(el,v))}
   /* innerHTML などで入った物 */
   function fixEl(el){if(el.nodeType!==1)return;
-    if(el.tagName==="IMG"){const s=el.getAttribute("src");if(s&&/^\.?\/?assets\//.test(s))el.src=s}
+    if(el.tagName==="IMG"){const s=el.getAttribute("src");if(s&&/^\.?\/?assets\//.test(s)&&el.dataset.bsrc!==s&&(BLOB[norm(s)]||ent(s)))el.src=s}
     const st=el.getAttribute("style");if(st&&/assets\//.test(st)&&swap(st)!==st)fixStyle(el,st);else if(st&&lazyIn(st).length)fixStyle(el,st);
-    el.querySelectorAll&&el.querySelectorAll('img[src^="assets/"],img[src^="./assets/"],[style*="assets/"]').forEach(x=>{if(x.tagName==="IMG"){const s=x.getAttribute("src");if(s&&!/^blob:/.test(s))x.src=s}const t=x.getAttribute("style");if(t&&/assets\//.test(t))fixStyle(x,t)})}
+    el.querySelectorAll&&el.querySelectorAll('img[src^="assets/"],img[src^="./assets/"],[style*="assets/"]').forEach(x=>{if(x.tagName==="IMG"){const s=x.getAttribute("src");if(s&&!/^blob:/.test(s)&&x.dataset.bsrc!==s&&(BLOB[norm(s)]||ent(s)))x.src=s}const t=x.getAttribute("style");if(t&&/assets\//.test(t))fixStyle(x,t)})}
   new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(fixEl);else if(m.type==="attributes")fixEl(m.target)}})
     .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src","style"]});
   /* 起動：目次と eager の束 */
   window.RR_BUNDLE_READY=(async()=>{try{const r=await _fetch("assets/bundles/index.json");if(!r.ok)return;IDX=await r.json();window.RR_BUNDLE=IDX;
-      await Promise.all((IDX.eager||[]).map(openGroup))}catch(e){console.warn("bundle",e)}})();
+      await Promise.all((IDX.eager||[]).map(openGroup));
+      if((IDX.eager||[]).some(g=>!LOADING[g])){console.warn("bundle: 束がない → 束を使わずに assets/ から読む");IDX=null;window.RR_BUNDLE=null}/* ★v0.22.207 ②から：手元で RR_BUNDLED=1 のまま束の .txt がないとき、落ちずにふつうの読み方へ */
+    }catch(e){console.warn("bundle",e);IDX=null;window.RR_BUNDLE=null}})();
 })();

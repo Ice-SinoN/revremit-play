@@ -6,7 +6,7 @@
    ・残響（hw_boss）が出るとき zankyou_enter */
 (function(){
   const W=(name,fn)=>{const f=window[name];if(typeof f!=="function")return;window[name]=fn(f)};
-  W("showScene",f=>function(key,done){if(key==="zero_ed"&&typeof showCredits==="function"){const d=done;done=function(){showCredits(d)}}
+  W("showScene",f=>function(key,done){if((key==="zero_ed"||key==="zero_ed_short")&&typeof G!=="undefined"&&G&&G.zeroDone&&typeof saveRun==="function"){try{saveRun({s:"zdone"})}catch(x){}}/* ★v0.22.207 BUG-74：ZERO の報酬のあとは「終わった」の印でセーブ（続きからはリザルト） */if(key==="zero_ed"&&typeof showCredits==="function"){const d=done;done=function(){showCredits(d)}}
     const r=f.call(this,key,done);
     try{const m=/^([a-z]+)_ed$/.exec(key);if(m&&m[1]!=="zero"&&TEXT.scenes[key]){const who=m[1];SND.cur="ending_"+who;SND.call(A=>A.bgmFor?A.bgmFor("ending",who):A.bgm("ending"))}}catch(e){}
     return r});

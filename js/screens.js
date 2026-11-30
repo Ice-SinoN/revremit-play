@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.206（β2）";
+const VERSION="試作 v0.22.207（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -227,6 +227,7 @@ function startWithMinicars(){const p=S.mcAll.filter(m=>S.mcSel.includes(m.id));S
 function continueRun(){const r=loadRun();if(!r){showTitle();return}if(window.FARM&&FARM.on&&!(r.G&&r.G.fullAuto)){FARM.on=false;FARM.snap=null}/* ★v0.22.68 */G=r.G;B=null;if(G.ghostDef)ENEMIES.__ghost=G.ghostDef;/* ★v0.22.137 */uidN=1+Math.max(0,...G.deck.map(c=>c.uid||0));SND.setCar();
   const st=r.stage||{};if(st.s==="battle"&&ENEMIES[st.key]){if(st.j!=null)G.path[G.row]=st.j;startBattleState(st.key);enterBattle()}
   else if(st.s==="link"||st.s==="win"&&st.key&&ENEMIES[st.key]&&ENEMIES[st.key].ally){allyBossAfter(true)}/* ★v0.22.64 つなぎの会話から再開 */
+  else if(st.s==="zdone"){showResult(true)}/* ★v0.22.207 BUG-74：ZERO を倒して終わりの話・スタッフロールの途中で閉じた＝リザルトから */
   else if(st.s==="win"){const rk=st.rank;if(rk==="boss")bossParts(nextRow);else if(rk==="elite")partsChoice("パーツを1つ選ぶ",nextRow);else nextRow()}
   else showMap()}
 function newRun(mode,bring){const ch=curChar();clearRun();newRunState(mode,ch,(bring||[]).map(normMinicar).filter(Boolean),loadDeck(ch),runOpts());SND.setCar();
