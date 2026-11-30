@@ -47,7 +47,7 @@ let TREE=null;{const TC=vm.runInContext("TREE_COST",ctx);if(process.env.TREE)TRE
 const OG=process.env.OG||(GROW?"1":null);
 function mcAuto(mode){const runs=[];for(let i=0;i<20;i++){try{const r=BETA.run(mode,{kind,night,char:CH,ul,hidden:HID,stats:{},pref:process.env.PREF});if(r.rec)runs.push(r.rec)}catch(e){}}
  if(!runs.length)return null;const best=runs.reduce((b,x)=>((x.result==="clear"?1e6:0)+x.reach.area*1000+x.reach.row)>((b.result==="clear"?1e6:0)+b.reach.area*1000+b.reach.row)?x:b);
- const CARDS=vm.runInContext("CARDS",ctx),rk={C:0,R:1,E:2,OG:3};const cs=(best.deck||[]).filter(c=>CARDS[c.id]&&CARDS[c.id].r!=="SK"&&CARDS[c.id].r!=="OG"&&CARDS[c.id].own!=="N").sort((a,b)=>(b.up-a.up)||(rk[CARDS[b.id].r]||0)-(rk[CARDS[a.id].r]||0)).slice(0,2);
+ const CARDS=vm.runInContext("CARDS",ctx),rk={C:0,R:1,E:2,OG:3};const cs=(best.deck||[]).filter(c=>CARDS[c.id]&&CARDS[c.id].r!=="SK"&&CARDS[c.id].r!=="OG"&&CARDS[c.id].own!=="N").sort((a,b)=>(b.up-a.up)||(rk[CARDS[b.id].r]||0)-(rk[CARDS[a.id].r]||0)).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i)/* ★v0.22.221 LD 11-148：同じカードを2枚えらばない（強化の高いほうを残す） */.slice(0,2);
  return{rank:process.env.MCRANK||"B",cards:cs.map(c=>({id:c.id,up:c.up})),part:(best.parts||[])[0]||null}}
 const MCENV=process.env.MC||(GROW?"auto":null);
 for(const mode of modes){const BRING=MCENV==="auto"?[mcAuto(mode)].filter(Boolean):MCENV?[JSON.parse(MCENV)]:[];growOut[mode]={tree:TREE,og:OG,mc:BRING[0]||null};let clear=0,errs=0,areas=[0,0,0,0,0,0],nAmax=0,reachN={},lose={},hid=0,log=0,hm=0;const t0=Date.now(),stats={};BETA.cnt.fuse=0;BETA.cnt.rot=0;BETA.cnt.pair=0;BETA.cnt.sim=0;BETA.cnt.both=0;
