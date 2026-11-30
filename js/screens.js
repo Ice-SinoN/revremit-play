@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.208（β2）";
+const VERSION="試作 v0.22.209（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -298,7 +298,7 @@ function enterBattle(){if(typeof sprTrim==='function'&&G)sprTrim(['YUKI',G.char]
   og.forEach(o=>{if(o.spr&&typeof ensureSpr==="function")ensureSpr([o.spr]);[o.cutin1||o.cutin].forEach(f=>f&&loadImg(f))})}
   setScreen("battle");setScene("battle");S.sel=-1;S.pending=null;
   A.bgKey=B.hidden&&STAGE_C2.hidden?"hidden":AREA_BG[curArea().key]||"street";wxEnter();modeHelpAuto();if(B.e.ghost&&!B.sim&&S.ghB!==B){S.ghB=B;const L=TEXT.ghost&&TEXT.ghost.lines[G.char],t=L&&(G.ghostRec&&G.ghostRec.result==="clear"?L.clear:L.line);if(t)setTimeout(()=>{if(window.SCREEN==="battle"&&B&&!B.over)toast2(`${(TEXT.names||{})[G.char]||G.char}：${t}`,120,3200)},700)}/* ★v0.22.137 ゴーストに出会った一言 */{const rk=(ENEMIES[B.key]||{}).rank;if(!B.sim&&(rk==="elite"||rk==="boss")&&!B.hidden&&!B.e.ghost&&S.duoB!==B){S.duoB=B;setTimeout(()=>{if(window.SCREEN==="battle"&&B&&!B.over)duoShow(rk==="boss"?"boss":"start")},rk==="boss"?400:1600)}}/* ★v0.22.132 掛け合い */
-  const E=Object.assign({},ENEMIES[B.key]);if(B.e&&B.e.phased&&E.phase&&E.phase.art&&SPR[E.phase.art]&&!SPR[E.phase.art].proc){E.art=E.phase.art;E.pal=null}/* ★v0.22.9 */if(B.hidden&&SPR["lost_"+B.key]&&!SPR["lost_"+B.key].proc){E.art="lost_"+B.key;E.pal=null}/* ★v0.22.2 裏道のロストライン */
+  const E=Object.assign({},ENEMIES[B.key]);if(B.e&&B.e.phased&&E.phase&&E.phase.art&&SPR[E.phase.art]&&!SPR[E.phase.art].proc){E.art=E.phase.art;E.pal=null}/* ★v0.22.9 */if(B.key==="zero"&&B.e&&(B.e.zf|0)>0){const z="zero_f"+((B.e.zf|0)+1);if(SPR[z]&&!SPR[z].proc){E.art=z;E.pal=null}}/* ★v0.22.209 零号の今の形 */if(B.hidden&&SPR["lost_"+B.key]&&!SPR["lost_"+B.key].proc){E.art="lost_"+B.key;E.pal=null}/* ★v0.22.2 裏道のロストライン */
   if(E.ghost)ghostSpr(E.gchar);/* ★v0.22.137 */
   const own=E.art&&SPR[E.art]&&!SPR[E.art].proc,fb=ART_FALLBACK[E.art],fbOk=fb&&SPR[fb]&&!SPR[fb].proc;// 絵がまだない敵は C2 の絵の色変え（仮）
   Object.assign(A.E,{glitch:0,set:own?E.art:fbOk?fb:"van",pal:E.pal||(own?null:"f_"+E.art),scale:E.scale||(own||fbOk?(E.rank==="elite"&&!own?1.1:1):E.rank==="boss"?1.5:E.rank==="elite"?1.15:1)});
@@ -682,7 +682,7 @@ function releaseMinicar(){const a=S.relList,s=S.relSel;if(s===null)return;
 
 /* ---- ★会話の画面（alpha-plan 0-5）：場面の絵＋下にセリフの帯。タップで次へ（文の途中なら全部出す）、「とばす」で場面ごと ----
    文は data/text.js（正本は revremit-text.md）。絵はグラフィック班の story\c2（一枚絵・立ち絵）。なければ戦闘の背景を暗くして出す */
-const STORY_ART={bg:k=>k.startsWith("fx:")?`assets/c2/fx/c2/revremit_fx_bg_${k.slice(3)}.png`:`assets/c2/story/c2/revremit_story_${k}.png`,bust:(who,face)=>`assets/c2/story/c2/revremit_story_bust_${who.toLowerCase()}_${face||"normal"}.png`};
+const STORY_ART={bg:k=>k.startsWith("fx:")?`assets/c2/fx/c2/revremit_fx_bg_${k.slice(3)}.png`:`assets/c2/story/c2/revremit_story_${({hw_boss_after:"highway_boss_after"}/* ★v0.22.209 */)[k]||k}.png`,bust:(who,face)=>`assets/c2/story/c2/revremit_story_bust_${who.toLowerCase()}_${face||"normal"}.png`};
 /* 表情：文の3つ目に書いてあればそれ、なければ「！」で surprise・「……」で serious */
 /* ★v0.19.1：表情は行ごとに text.js の3つ目の欄で決める（tech-notes 1-6-1 の表）。書いていない行は「！」なら surprise、ほかは normal。
    前は YUKI の「……」はじまりを serious にしていたので、こゆきの行がほとんど険しい顔になっていた */

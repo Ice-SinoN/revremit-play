@@ -46,6 +46,9 @@ const OUGI_ART={};
 OUGI_ART.ougi_yuki_kousetsu.txt="top";/* ★v0.22.172 R-AD21（虎雪 OK）：緋雪閃の新しいカットイン＝左の腕が左下にかかるので、名前と一言は左上（タコメーターの弧の所） */
 [["hina","zenkai",1],["hina","hibana",1],["hina","memo",1],["momo","mankai",1]/* ★v0.22.178 百花繚乱の12コマ（AD OK・試作の版 1795672951-633c） */,["momo","hanaiyashi",1],["momo","kaerizaki",1],["nana","houyoku",1],["nana","oukyuu",1]/* ★v0.22.179 12コマ4本（試作の版 1795675653-e150） */,["nana","taikan",1]/* ★v0.22.181 鳳凰戴天の12コマ・千里鳳翔は槍の輪6つに差しかえ（試作の版 1795681019-ef45） */,["sora","kyouon",1],["sora","waon",1],["sora","yoin",1],["kaede","guren",1],["kaede","haisui",1],["kaede","sotosen",1],["rin","yumi",1],["rin","koma",1],["rin","kime",1],["luna","tsuki",1],["luna","hoshi",1],["luna","yozora",1],["kuro","kodou",1],["kuro","douke",1],["kuro","denno",1],["mio","saiteki",1],["mio","kaiseki",1],["mio","kaigan",1]/* ★v0.22.201 SORA〜MIO の18本（受け渡しの版 1795761798-29d8・RIN 駒/決めは AD OK 版） */].forEach(([c,b,m])=>{const f=`assets/c2/ougi/c2/revremit_og_${c}_${b}_`,k=`og_${c}_${b}`;
   if(m)ART_SRC[k]={sheet:f+"sheet.png",json:f+"sheet.json",foot:[112,220],lazy:1};OUGI_ART[`ougi_${c}_${b}`]={cutin:f+"cutin.png",cutin1:f+"cutin_x1.png",spr:m?k:null}});
+/* ★v0.22.209 高速の敵とボス（枠 224／ボス 288）・零号の3つの形（288・"zero"＝剣、zero_f2＝槍、zero_f3＝盾）（グラ 11-30・受け渡し 1796001150-06d8） */
+["hw_trailer","hw_booster","hw_shadow","hw_lane","hw_long","hw_boss","hw_boss_p2"].forEach(k=>{const b=k.startsWith("hw_boss"),f=`assets/c2/characters/enemy/c2/revremit_chr_enemy_${k}_c2_sheet`;ART_SRC[k]={sheet:f+".png",json:f+".json",foot:b?[144,284]:[112,220]}});
+[["zero","zero_f1"],["zero_f2","zero_f2"],["zero_f3","zero_f3"]].forEach(([k,n])=>{const f=`assets/c2/characters/enemy/c2/revremit_chr_enemy_${n}_c2_sheet`;ART_SRC[k]={sheet:f+".png",json:f+".json",foot:[144,284]}});
 ["kuuten","sanka","miketsu","kuuten_p2","sanka_p2","miketsu_p2"].forEach(k=>{const f=`assets/c2/characters/enemy/c2/revremit_chr_enemy_${k}_c2_sheet`;ART_SRC[k]={sheet:f+".png",json:f+".json",foot:[144,284]}});
 const ART_FALLBACK={coupe:"bike",kei:"van",touring:"van",formula:"bike",boss2:"boss1",boss3:"boss1",kuuten:"boss1",sanka:"boss2",miketsu:"boss2"};
 /* 色の入れかえ。hue＝色相を回す（度）、sat・lit＝倍率、map＝{"#元":"#先"}（グラフィック班の表が来たらこちら） */
@@ -330,7 +333,7 @@ function digitsW(str,s){return String(str).length*4*(s||1)-(s||1)}
 /* ===== ★C2 の背景（bg\c2 の base＋fx json）：ネオンの部品・映りこみのシート・窓のまたたき・車のライト・雪 ===== */
 const STAGE_C2={};
 async function buildStagesC2(have){
-  for(const name of["street","pass","circuit","hidden"]){/* ★v0.22.2 裏道の背景（動く層なし） */const dir="assets/c2/bg/c2/",js=dir+`revremit_bg_${name}_fx.json`,bp=dir+`revremit_bg_${name}_base.png`;
+  for(const name of["street","pass","circuit","hidden","highway"/* ★v0.22.209 */]){/* ★v0.22.2 裏道の背景（動く層なし） */const dir="assets/c2/bg/c2/",js=dir+`revremit_bg_${name}_fx.json`,bp=dir+`revremit_bg_${name}_base.png`;
     if(!have.has(bp))continue;const base=await loadImg(bp);if(!base)continue;const st={base,neon:[],sheets:[],pixels:null,cars:null,snow:null};
     const j=have.has(js)?await loadJSON(js):null;
     if(j)for(const L of j.layers||[]){
