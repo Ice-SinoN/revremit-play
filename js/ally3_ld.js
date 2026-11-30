@@ -424,6 +424,7 @@ const STEPS=[
  ["v2.2 SORA：初期デッキのサウンドチェック 1→0・音階 1→2（design 26-9・引く数は同じ）",()=>{if(has("SORA")){const D=CHARS.SORA.deck,k=D.findIndex(x=>x[0]==="s_soundcheck");if(k>=0){D[k][1]--;if(D[k][1]<=0)D.splice(k,1);const o=D.find(x=>x[0]==="s_onkai");if(o)o[1]++;else D.push(["s_onkai",1])}}}],
  ["v2.3 MIO：CVT の芯の倍率 ×1.4→×1.5・最適解の4段目 ×1.6→×1.7（design 26-9）",()=>{if(has("MIO")){rule("MIO",{cvt:Object.assign({},CHARS.MIO.rule.cvt,{cm:1.5})});A3.mioTopCm=1.7}}],
  ["v2.5 夜紅葉（k_nt2）20→15・強化 30→23（design 26-12：1枚で +26.5）",()=>card("k_nt2",{v:15,vu:23})],
+ ["v2.6 RIN：弓の倍率の表を全部 +50（−25／0／25／50 → 25／50／75／100・design 26-14 の RIN 1）",()=>{if(has("RIN"))rule("RIN",{bowPct:[25,50,75,100,100]})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
@@ -440,6 +441,9 @@ try{const has=c=>!!CHARS[c]&&A3.chars.includes(c),F=(t,o)=>t.replace(/\{(\w+)\}/
   C.ruleTxt=F("星読み：月は番ごとに 新月 → 三日月 → 半月 → 満月 と進む（戦闘をまたぐ）。新月 アタック ×{m0}・ガード +3・番の終わりに星1つ／三日月 ガード +1／半月 ×{m2}／満月 ×{m3}・星座 ×{fm}。カードを打つと3×3の夜空に星が灯り、直線で流れ星 {line}・三角で防御 {tri}・9つで星座の完成 {full}",o);
   if(A3.style.LUNA)A3.style.LUNA[0]=F("月の満ち欠けと3×3の夜空で戦う「星読み」型。月は番ごとに進み（戦闘をまたぐ）、満月の番はアタック ×{m3}・星座 ×{fm}。打ったカードのマスに星が灯り、形がそろうと自動で効く。",o);
   (TREE.LUNA||[]).forEach(b=>{if(b.id==="l_seizu")b.tip=F("満月の番のアタックの倍率に +0.2（満月 ×{m3} なら ×{m3p}）。",o)})}
+ if(has("RIN")){const C=CHARS.RIN,r=C.rule,P=r.bowPct||[-25,0,25,50],sg=v=>v>=0?"+"+v+"%":"×"+n(1+v/100),o={st:(r.range||{}).start,p3:sg(P[3]),p2:sg(P[2]),p1:sg(P[1]),p0:sg(P[0]),q3:"+"+n(P[3]*1.5)+"%",q2:"+"+n(P[2]*1.5)+"%",th:((r.piece||{}).th||[2,3,4,5])};
+  C.ruleTxt=F("弓と駒：間合いは {st}（遠）から始まり、敵の番のたびに −1。弓のアタックは 遠 {p3}・中 {p2}・近め {p1}・近 {p0}。番の終わりに、そのターンに打った枚数で駒が昇格（"+o.th[0]+" ルーク・"+o.th[1]+" ビショップ・"+o.th[2]+" ナイト・"+o.th[3]+" クイーン）",o);
+  (TREE.RIN||[]).forEach(b=>{if(b.id==="r_nui"){b.top=F("弓の上乗せ 1.5倍（遠 {q3}・中 {q2}）",o);b.tip=F("間合いの上乗せ（遠 {p3}・中 {p2}）が 1.5倍。",o)}})}
  if(has("SORA")){const r=CHARS.SORA.rule.notes||{},o={up:n(r.up||1.5)};(TREE.SORA||[]).forEach(b=>{if(b.id==="s_waon")b.top=F("上りの締め ×{up} → ×2",o)})}
 }catch(e){console.warn("ally3 fill",e)}
 /* ★v2.0 枝の名前と一行（text 25章 v0.22.62）：文だけ（強さは変えない） */
