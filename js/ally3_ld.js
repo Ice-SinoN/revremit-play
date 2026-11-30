@@ -1,6 +1,6 @@
 "use strict";
 /* ★③ 数の直し（design 13-5・LD balance 11-56〜11-59・窓口 11-24 07:16）。1つの版に1つ＝下の STEPS を上から順に入れた形。
-   ①のファイルにはさわらない（CHARS・CARDS・NIGHT_HP の中身を書きかえる）。
+   ①のファイルにはさわらない（CHARS・CARDS の中身を書きかえる。NIGHT_HP は①の data/nights.js が持つので書きかえない）。
    LD の測り方：読みこむ前に globalThis.ALLY3_LD_STEP=n（0〜58）を置くと、その版までの直しで止まる（qa は env LDSTEP=n）。置かなければいちばん新しい版。
    0.7 の「5人とも areaBossHp・RIN 耐久 −10・SORA の AT 6000」は取りやめ（LD 11-56：RIN の耐久 −10 は入れない／13-5-1：SORA の AT は保留）。 */
 (function(){const A3=globalThis.ALLY3;if(!A3||A3.ldDone)return;
@@ -253,7 +253,7 @@ A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
   N.pats=function(){const r=pf.apply(this,arguments);if(r.strong||!(B&&A3.isChar("SORA")&&T4top("s_tempo")&&A3.T4.soraTwo))return r;const cap=A3.T4.soraTwoCap;if(cap&&(B.soraTwoN||0)>=cap)return r;
    const s=(B.staff||[]).slice(-2);if(s.length<2)return r;const ok=(a,b)=>a===b||a==="w";if(s.every(x=>x==="w"))return r;for(const c of["r","b","g"])if(s.every(x=>ok(x,c)))return Object.assign({},r,{strong:c,two:1,n:(r.up?1:0)+1});return r};
-  N.fin=function(col){const p=N.pats();let r=fn.apply(this,arguments);if(B&&A3.T4.soraTwo&&A3.T4.soraAdd2&&T4top("s_tempo")&&r&&r.add===3)r=Object.assign({},r,{add:2});/* 4段目が「右の2つ」になったので、前の4段目（上乗せ +3）は効かない＝上乗せは +2 のまま */if(p.two&&p.strong===col&&B)B.soraTwoN=(B.soraTwoN||0)+1;return r}}};
+  N.fin=function(col){const p=N.pats();let r=fn.apply(this,arguments);if(B&&A3.T4.soraTwo&&A3.T4.soraAdd2&&T4top("s_tempo")&&r&&r.add===3)r=Object.assign({},r,{add:2});/* 決まりは上乗せ +3（design 26-18・v3.1 の形）。A3.T4.soraAdd2 を立てたときだけ +2 にする切りかえ（ふだんは使わない） */if(p.two&&p.strong===col&&B)B.soraTwoN=(B.soraTwoN||0)+1;return r}}};
 /* ★v3.2 LD の本測りの直し（design 26-16 ②③・1枚ずつ・1つの版にまとめた） */
 A3.ld2616=()=>{const C=id=>CARDS[id],S=(id,o)=>{if(C(id))Object.assign(C(id),o)};
  // ② 夜のカード・ディグ
@@ -383,7 +383,7 @@ A3.ougi18=()=>{
 };
 const STEPS=[
  /* v0.8（0）：ふぐあいの直しだけ（ally_mio.js・ally3_ui.js）。数の変えはなし。NIGHT 5〜8 の敵の体力は LD 11-49 のまま（2段目だけ） */
- ["v0.8 ふぐあいの直し",()=>{if(A3.chars.length>1)Object.assign(NIGHT_HP,{5:2.2,6:2.3,7:2.4,8:2.5})}],
+ ["v0.8 ふぐあいの直し（★v3.4 NIGHT_HP の上書きは外した：数は①の data/nights.js だけが持つ＝design 26-21）",()=>{}],
  ["v0.9 RIN 糸巻き＝取りやめ：v0.31 で design 19章（弓と駒）に作り直したため、糸巻きは ally_rin.js の形（防御 4・次の弓 +3）",()=>{}],
  ["v0.10 RIN エリアのボス ×0.75（N2〜）",()=>{if(has("RIN"))rule("RIN",{areaBossHp:0.75})}],
  ["v0.11 KAEDE 速さ 10→11",()=>{if(has("KAEDE"))CHARS.KAEDE.car.spd=11}],
@@ -476,7 +476,7 @@ const STEPS=[
  ["v2.8 MIO 解析の4段目：番のはじめに敵の予告が攻撃なら防御 +2（design 26-15・海岸線と 5 をこえてずれたら ±1）",()=>{if(has("MIO"))A3.t4Mio(2)}],
  ["v2.9 LUNA 満ち欠けの4段目：新月の番のはじめに防御 +5（design 26-15・星座を +5 こえたら +4）",()=>{if(has("LUNA"))A3.t4Luna(5)}],
  ["v3.0 RIN 成り駒：入口をチェック・伏兵に＋4段目「番の終わりの昇格の枚数がいつも −1」（design 26-15・間合いを +5 こえたら「1回だけ」に）",()=>{if(has("RIN"))A3.t4Rin("always")}],
- ["v3.1 SORA 強音の4段目：右の2つが同じ色でも強音（design 26-18・上乗せ +2 と締めの決まりはそのまま・もどす線：MT・AT の平均で余韻を +5 こえたら A3.t4Sora(3)＝1戦に3回まで）",()=>{if(has("SORA"))A3.t4Sora(0)}],
+ ["v3.1 SORA 強音の4段目：右の2つが同じ色でも強音（design 26-18・4段目の上乗せ +3 と締めの決まりはそのまま・もどす線：MT・AT の平均で余韻を +5 こえたら A3.t4Sora(3)＝1戦に3回まで）",()=>{if(has("SORA"))A3.t4Sora(0)}],
  ["v3.2 LD の本測りの直し（design 26-16）：夜のカード・ディグ 9枚（満天・ナイトクルーズ・夜鷹の矢・終夜楽章・空ぶかし・逆再生・盤の外・月食・星の入れかえ）と合成15組（下げる9・上げる6）。夜紅葉は v2.5 の 15・赤い鎖罠は保留",()=>A3.ld2616()],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
@@ -503,6 +503,19 @@ try{const has=c=>!!CHARS[c]&&A3.chars.includes(c),F=(t,o)=>t.replace(/\{(\w+)\}/
 try{if(typeof TREE!=="undefined"){const NM={SORA:{s_tempo:["強音","同じ色を重ねる型"],s_waon:["和音","色をそろえる型"],s_yoin:["余韻","白の音で守る型"]},RIN:{r_nui:["間合い","遠くから射る型"],r_qmove:["成り駒","駒を育てる型"],r_fuku:["女王の一手","最後に詰める型"]},LUNA:{l_seizu:["満ち欠け","月で決める型"],l_ryusei:["流れ星","星を灯す型"],l_shin:["星座","夜空を満たす型"]},KURO:{ku_t1:["電脳","グリッチで守って刺す型"],ku_t2:["道化","作戦を入れかえる型"],ku_t3:["鼓動","心拍を上げて走る型"]}};
  const YM={s_tempo:"フォルテ",s_waon:"わおん",s_yoin:"よいん",r_nui:"まあい",r_qmove:"なりごま",r_fuku:"じょおうのいって",l_seizu:"みちかけ",l_ryusei:"ながれぼし",l_shin:"せいざ",ku_t1:"でんのう",ku_t2:"どうけ",ku_t3:"こどう",k_guren:"ぐれん",k_shoubu:"しょうぶし",k_soto:"そとせん",mi_opt:"さいてきかい",mi_ana:"かいせき",mi_coast:"かいがんせん"};
  ["KAEDE","MIO"].forEach(ch=>(TREE[ch]||[]).forEach(b=>{if(YM[b.id])b.yomi=YM[b.id]}));/* ★v2.4 読みだけ（名前は今のまま） */Object.entries(NM).forEach(([ch,o])=>(TREE[ch]||[]).forEach(b=>{if(!o[b.id])return;if(ch==="KURO"&&!A3.kuTree2)return;/* KURO は ld 67 から（中身が変わるため） */b.n=o[b.id][0];b.d=o[b.id][1];b.yomi=YM[b.id]}))}}catch(e){}
+/* ★v3.3 文（text-add v0.22.86 59章・61章）：ld によらず、カードと段があるときに入れる（数は {v}・段の {n} は今の数で埋める） */
+try{const S=(id,d)=>{if(CARDS[id])CARDS[id].d=d};
+ if(A3._ld2616){S("f_k_haisuinohi","{v}＋失ったエンジン耐久の半分（30まで）。耐久が半分以下なら ×1.5。");S("f_mi_kaisekidebug","1枚引く・ジャマを全部消す。");S("f_ku_nimaijita","山札の上1枚と手札1枚をすりかえ、写しを1枚（打つと消える）・グリッチ +1。");S("f_ku_nukemichikoumori","{v} ダメージ・グリッチ +3。山札の上3枚の、アタックでない札を抹消。");S("f_r_itteseki","手札を1枚捨てる（枚数に数える）。1枚引く・敵の次の2手が見える。");
+  if(CARDS.k_dig1)Object.assign(CARDS.k_dig1,{v:4,vu:6,k:undefined,ku:undefined,fx:[["revUpCap",2000],["dgNoBlow"],["dgNextAtk","v"]],d:"回転 +2000・次のアタック +{v}。この番、ブローしない（1戦1回）。"});
+  S("s_dig1","白・五線の音符の並びを逆にする・防御 {v}。");S("l_dig1","防御 {v}。この番だけ、月の倍率が新月と満月で入れかわる。");S("f_ku_odorukodou","（心拍 ÷{v}）ダメージ・グリッチ +1。")}
+ S("r_dig1","駒を外す。この番、弓のアタック +{v}。");
+ const T=(ch,id,top,tip)=>{(TREE[ch]||[]).forEach(b=>{if(b.id===id){b.top=top;b.tip=tip}})},n=A3.T4||{};
+ if(n.kuroGl)T("KURO","ku_t1",`グリッチの盾 +5・刃 +2（上限）・戦闘のはじめに、グリッチ +${n.kuroGl}`,`番の終わりのグリッチの盾の上限が 5、刃の上限が 2 多い。戦闘がはじまったとき、グリッチが ${n.kuroGl} たまった形で始まる。`);
+ if(n.mioBlk)T("MIO","mi_ana",`ジャマを消すたび防御 +4・番のはじめ、予告が攻撃なら防御 +${n.mioBlk}`,`ジャマを1枚消すたび防御 +4。番のはじめに、敵の次の予告が攻撃なら、防御 +${n.mioBlk}。`);
+ if(n.lunaBlk)T("LUNA","l_seizu",`満月のアタック +0.2・新月の番のはじめに、防御 +${n.lunaBlk}`,`満月の番のアタックの倍率に +0.2。月が新月の番は、はじめに防御 +${n.lunaBlk}（ガードの新月の防御とは別に足す）。`);
+ if(n.rinTh==="always")T("RIN","r_qmove","駒の残る番 +1・番の終わりの昇格の枚数が、いつも −1","どの駒も残る番が1つ多い。番の終わりに昇格するのに要る枚数が、いつも 1 枚少なくなる。");
+ if(n.soraTwo){const ad=n.soraAdd2?2:3;T("SORA","s_tempo",`強音の上乗せ +${ad}・右の2つが同じ色でも、強音になる`,`強音の並びが、右の3つでなく右の2つでもよくなる（上乗せ +${ad}・締めの決まりはそのまま）。`+(n.soraTwoCap?`1戦に${n.soraTwoCap}回まで。`:""))}
+}catch(e){console.warn("ally3 text86",e)}
 /* ★text v0.22.26 36-3b：MIO の決まりの2行目（lowDraw が入っている版だけ・{n} は今の数） */
 if(has("MIO")){const n=(CHARS.MIO.rule||{}).lowDraw;if(n!=null&&!/もう1枚引く/.test(CHARS.MIO.ruleTxt||""))CHARS.MIO.ruleTxt+=`・ターンのはじめに手札が${n}枚以下なら、もう1枚引く`}
 /* ★design 22章（v0.11.103）：◎＝starter。③の6人は、数の直しのあとの初期デッキ（CHARS[ch].deck）から入れる（データにあればそのまま） */

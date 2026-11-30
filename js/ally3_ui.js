@@ -100,7 +100,9 @@ if(typeof modeMark==="function"){const _mm=modeMark;modeMark=function(c){const r
 if(typeof modePick==="function"){const _mp=modePick;modePick=function(m){if(curChar()!=="MIO")return _mp(m);const l=PRF().lastMode;_mp("AT");try{if(l&&PRF().lastMode!==l){PRF().lastMode=l;SAVE.auto()}}catch(e){}}}/* ★v0.8 MIO の CVT＝AT。ほかの子の「前に選んだ走りかた」は変えない */
 
 /* ★v0.39 新4人の画面の部品（グラフィック班 newfour・AD OK・revremit_ui_newfour_parts.json）。部品が読めたら字の仮の形を絵に置きかえる（読めなければ仮のまま） */
-const PP=n=>`assets/c2/ui/c2/newfour/revremit_ui_${n}.png`;A3.partsOK=false;{const im=new Image();im.onload=()=>{A3.partsOK=true};im.src=PP("sora_staff")}
+const PP=n=>`assets/c2/ui/c2/newfour/revremit_ui_${n}.png`;A3.partsOK=false;/* ★v3.4 ①の1ファイルの版では、絵は DOM の <img> を①の束が差しかえる＝画面の外の new Image() は読めない。見えない <img> を DOM に置いて、①の束と同じ道で読めるかを見る */
+{const probe=()=>{try{const im=document.createElement("img");im.alt="";im.style.cssText="position:absolute;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none";im.onload=()=>{A3.partsOK=true;im.remove();try{if(typeof SCREEN!=="undefined"&&SCREEN==="battle"&&typeof renderBattle==="function")renderBattle()}catch(e){}};im.onerror=()=>{setTimeout(()=>im.remove(),0)};im.src=PP("sora_staff");(document.body||document.documentElement).appendChild(im)}catch(e){}};
+ if(typeof document!=="undefined"){if(document.body)probe();else document.addEventListener("DOMContentLoaded",probe)}}
 const IMG=(n,x,y,w,h,cls)=>`<img class="px a3pi ${cls||""}" src="${PP(n)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" alt="">`;
 A3.skin=function(u){const t=u.querySelector(".a3staff");const ch=G.char;const lab=t?[...t.querySelectorAll("b")].map(b=>b.outerHTML).join(""):"";
   const box=(w,h,inner,extra)=>{const d=document.createElement("div");d.className="a3sk";Object.assign(d.style,{left:t?t.style.left:"184px",top:t?t.style.top:"236px"});d.innerHTML=`<span class="a3box" style="width:${w}px;height:${h}px">${inner}</span>${extra||""}`;if(t)t.replaceWith(d);else u.appendChild(d);return d};
