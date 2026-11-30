@@ -12,3 +12,5 @@
   const go=()=>{const H=window.ART_HAVE;if(!H||!H.size)return false;
     const st=A3.storyArt;if(Array.isArray(st)){const keep=st.filter(n=>H.has(`assets/c2/story/c2/revremit_story_${n}.png`));st.length=0;keep.forEach(x=>st.push(x))}return true};
   let n=0;const t=setInterval(()=>{if(go()||++n>600)clearInterval(t)},20)}catch(e){console.warn("ally3_fix1 story",e)}})();
+/* ★v0.22.218 design 26-21：夜の敵の体力（NIGHT_HP）を持つのは①の data/nights.js だけ。③の ld（v0.8 の段）が N5〜N8 を上書きしているので、ld のあと（ここ）で①の表にもどす。③が上書きを外したら、ここは何もしない */
+try{if(typeof NIGHT_HP!=="undefined"&&typeof NIGHT_HP0!=="undefined")Object.keys(NIGHT_HP0).forEach(k=>{NIGHT_HP[k]=NIGHT_HP0[k]})}catch(e){console.warn("ally3_fix1 NIGHT_HP",e)}
