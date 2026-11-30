@@ -236,6 +236,53 @@ A3.tree25=()=>{
  // SORA 余韻：白の音符の防御
  {const te=turnEnd;turnEnd=function(){try{if(B&&G&&!B.over&&A3.isChar("SORA")&&top("s_yoin")&&B.staff){const w=Math.min(6,2*A3.notes.cnt("w"));if(w){B.block+=w;addLog(`余韻：白の音符で防御 +${w}`);ev({k:"pblk",v:w})}}}catch(e){}return te.apply(this,arguments)}}
 };
+/* ★v2.7〜v3.0 4段目の決め（design 26-15・1版に1つ）。数は A3.T4 に（もどす線で変えるときはここ） */
+A3.T4=A3.T4||{};const T4top=id=>A3.treeTopIs&&A3.treeTopIs(id),T4b=(ch,id,f)=>{try{(TREE[ch]||[]).forEach(b=>{if(b.id===id)f(b)})}catch(e){}};
+const T4intentAtk=()=>{try{const e=B.e,p=curPat(e),a=p[e.pi%p.length];return["atk","multi","prc"].includes(a[0])}catch(e){return false}};
+A3.t4Kuro=n=>{A3.T4.kuroGl=n;T4b("KURO","ku_t1",b=>{b.top=`グリッチの盾 +5・刃 +2（上限）・戦闘のはじめにグリッチ +${n}`;b.tip=`番の終わりのグリッチの盾の上限が 5、アタックに足す刃の上限が 2 多い。戦闘のはじめにグリッチ +${n}。`});
+ if(!A3._t4k){A3._t4k=1;H0("turn",first=>{if(first&&A3.isChar("KURO")&&T4top("ku_t1")&&A3.T4.kuroGl&&A3.kuro){A3.kuro.gl(A3.T4.kuroGl);addLog(`電脳：グリッチ +${A3.T4.kuroGl}`)}})}};
+A3.t4Mio=n=>{A3.T4.mioBlk=n;T4b("MIO","mi_ana",b=>{b.top=`ジャマを消すたび防御 +4・敵の予告が攻撃の番は防御 +${n}`;b.tip=`デバッグ・エメラルド・アナライズでジャマを1枚消すたび、防御 +4。番のはじめ、敵の予告が攻撃なら防御 +${n}。`});
+ if(!A3._t4m){A3._t4m=1;H0("turn",first=>{if(A3.isChar("MIO")&&T4top("mi_ana")&&A3.T4.mioBlk&&T4intentAtk()){B.block+=A3.T4.mioBlk;addLog(`解析：防御 +${A3.T4.mioBlk}`);ev({k:"pblk",v:A3.T4.mioBlk})}})}};
+A3.t4Luna=n=>{A3.T4.lunaBlk=n;T4b("LUNA","l_seizu",b=>{b.top=`満月のアタック +0.2・新月の番は防御 +${n}`;b.tip=(b.tip||"").replace(/。新月の番.*$/,"。")+`新月の番のはじめに防御 +${n}。`});
+ if(!A3._t4l){A3._t4l=1;H0("turn",first=>{if(A3.isChar("LUNA")&&T4top("l_seizu")&&A3.T4.lunaBlk&&A3.luna&&A3.luna.moon()===0){B.block+=A3.T4.lunaBlk;addLog(`満ち欠け：新月の防御 +${A3.T4.lunaBlk}`);ev({k:"pblk",v:A3.T4.lunaBlk})}})}};
+A3.t4Rin=mode=>{A3.T4.rinTh=mode;T4b("RIN","r_qmove",b=>{b.entry=["r_check","r_fukuhei"];b.top=mode==="once"?"駒の残る番 +1・昇格の枚数 −1（1回）":"駒の残る番 +1・昇格の枚数 −1";b.tip=mode==="once"?"どの駒も残る番が1つ多い。戦闘に1回、番の終わりの昇格の枚数が1少なくてよい。":"どの駒も残る番が1つ多い。番の終わりの昇格の枚数が、いつも1少なくてよい。"});
+ if(!A3._t4r&&A3.rin){A3._t4r=1;const R=A3.rin,tf=R.tierFor;R.tierFor=function(n){if(!(B&&B.__rinTE4&&A3.isChar("RIN")&&T4top("r_qmove")&&A3.T4.rinTh))return tf.apply(this,arguments);
+   if(A3.T4.rinTh==="once"){const t0=tf.apply(this,arguments),t1=tf.call(this,n+1),cur=["rook","bishop","knight","queen"].indexOf(B.piece);if(!B.komaDownUsed&&t1>t0&&t1>cur){B.komaDownUsed=1;return t1}return t0}return tf.call(this,n+1)};
+  const te=turnEnd;turnEnd=function(){if(B)B.__rinTE4=1;try{return te.apply(this,arguments)}finally{if(B)B.__rinTE4=0}}}};
+A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
+ if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
+  N.pats=function(){const r=pf.apply(this,arguments);if(r.strong||!(B&&A3.isChar("SORA")&&T4top("s_tempo")&&A3.T4.soraTwo))return r;const cap=A3.T4.soraTwoCap;if(cap&&(B.soraTwoN||0)>=cap)return r;
+   const s=(B.staff||[]).slice(-2);if(s.length<2)return r;const ok=(a,b)=>a===b||a==="w";if(s.every(x=>x==="w"))return r;for(const c of["r","b","g"])if(s.every(x=>ok(x,c)))return Object.assign({},r,{strong:c,two:1,n:(r.up?1:0)+1});return r};
+  N.fin=function(col){const p=N.pats();let r=fn.apply(this,arguments);if(B&&A3.T4.soraTwo&&A3.T4.soraAdd2&&T4top("s_tempo")&&r&&r.add===3)r=Object.assign({},r,{add:2});/* 4段目が「右の2つ」になったので、前の4段目（上乗せ +3）は効かない＝上乗せは +2 のまま */if(p.two&&p.strong===col&&B)B.soraTwoN=(B.soraTwoN||0)+1;return r}}};
+/* ★v3.2 LD の本測りの直し（design 26-16 ②③・1枚ずつ・1つの版にまとめた） */
+A3.ld2616=()=>{const C=id=>CARDS[id],S=(id,o)=>{if(C(id))Object.assign(C(id),o)};
+ // ② 夜のカード・ディグ
+ S("l_nt2",{v:3,vu:5});S("mi_nt1",{v:3,vu:5});S("r_nt1",{v:4,vu:6});S("s_nt2",{v:7,vu:11});
+ if(C("k_dig1")){S("k_dig1",{k:4,ku:6,fx:[["revUpCap","v"],["dgNoBlow"],["dgNextAtk","k"]],d:(C("k_dig1").d||"").replace(/（1戦1回）。?$/,"（1戦1回）。")+"次のアタック +{k}。"})}
+ if(C("s_dig1"))S("s_dig1",{v:5,vu:8,fx:[["dgReverse"],["blk","v"]],d:(C("s_dig1").d||"").replace(/。$/,"")+"・防御 {v}。"});
+ S("r_dig1",{v:10,vu:15});
+ if(C("l_dig1"))S("l_dig1",{v:5,vu:8,fx:[["dgEclipse"],["blk","v"]],d:(C("l_dig1").d||"").replace(/。$/,"")+"・防御 {v}。"});
+ S("l_dig2",{v:6,vu:9});
+ // ③ 合成：下げる9組
+ S("f_s_rendahaku",{v:4,vu:6});S("f_s_sokkyouonkai",{v:5,vu:8});S("f_k_kurenzenkai",{v:5,vu:8});S("f_k_sotokaraissen",{v:10,vu:15});S("f_mi_souteinai",{v:7,vu:11});S("f_mi_naminokaigan",{v:5,vu:8});S("f_ku_kokyuushi",{v:5,vu:8});S("f_r_houimou",{v:4,vu:6});
+ if(C("f_ku_odorukodou"))S("f_ku_odorukodou",{fx:[["kBeat","v"],["kGl",1]],d:(C("f_ku_odorukodou").d||"").replace("グリッチ +2","グリッチ +1")});
+ // 上げる6組（材料の役を引きつぐ）
+ S("f_s_beatdown",{gas:1});
+ S("f_k_haisuinohi",{fx:[["fzHaisui2","v",30]],d:"{v} ダメージ＋失ったエンジン耐久の半分（最大 +30）。耐久が半分以下なら ×1.5。"});
+ S("f_mi_kaisekidebug",{c:0,fx:[["draw","v"],["fzPurgeAll"]],d:"1枚引く・ジャマを全部消す。"});
+ if(C("f_ku_nimaijita"))S("f_ku_nimaijita",{fx:[["fzSwapCopy"],["kGl",1]],d:(C("f_ku_nimaijita").d||"").replace(/。$/,"")+"・グリッチ +1。"});
+ if(C("f_ku_nukemichikoumori"))S("f_ku_nukemichikoumori",{fx:[["atk","v"],["kGl",3],["kExile",3]],d:(C("f_ku_nukemichikoumori").d||"").replace("グリッチ +1","グリッチ +3")});
+ if(C("f_r_itteseki"))S("f_r_itteseki",{fx:[["sutegoma"],["yomisuji",1]],d:"手札を1枚捨てる（枚数に数える）。敵の次の2手が見える。1枚引く。"});
+ if(A3._ld2616)return;A3._ld2616=1;
+ Object.assign(OPS,{
+  fzHaisui2:(x,v,mx)=>{const lost=Math.max(0,G.maxhp-G.hp),d=v+Math.min(mx,Math.round(lost/2));x.attack(G.hp<=G.maxhp/2?d*1.5:d)},
+  fzPurgeAll:()=>{const n0=B.hand.length;B.hand=B.hand.filter(c=>CD(c).t!=="jam");const n=n0-B.hand.length;if(n)addLog(`ジャマを ${n} 枚消した`)},
+  dgNextAtk:(x,a)=>{B.dgNA=(B.dgNA||0)+a;addLog(`次のアタック +${B.dgNA}`)},
+ });
+ H0("before",x=>{if(B&&B.dgNA&&x.d&&x.d.t==="atk"){B.dgNAcur=B.dgNA;B.dgNA=0}});
+ H0("attack",(v,m)=>{if(B&&B.dgNAcur){v+=B.dgNAcur/(m||1);B.dgNAcur=0}return v});
+ H0("after",x=>{if(B)B.dgNAcur=0});
+};
 A3.ougi18=()=>{
  const C6=["SORA","KAEDE","RIN","LUNA","KURO","MIO"];if(!C6.some(has))return;
  const T=(typeof TEXT!=="undefined"&&TEXT)||null,cap=(n,k)=>Math.min(k,Math.round(n));
@@ -425,6 +472,12 @@ const STEPS=[
  ["v2.3 MIO：CVT の芯の倍率 ×1.4→×1.5・最適解の4段目 ×1.6→×1.7（design 26-9）",()=>{if(has("MIO")){rule("MIO",{cvt:Object.assign({},CHARS.MIO.rule.cvt,{cm:1.5})});A3.mioTopCm=1.7}}],
  ["v2.5 夜紅葉（k_nt2）20→15・強化 30→23（design 26-12：1枚で +26.5）",()=>card("k_nt2",{v:15,vu:23})],
  ["v2.6 RIN：弓の倍率の表を全部 +50（−25／0／25／50 → 25／50／75／100・design 26-14 の RIN 1）",()=>{if(has("RIN"))rule("RIN",{bowPct:[25,50,75,100,100]})}],
+ ["v2.7 KURO 電脳の4段目：戦闘のはじめにグリッチ +3（design 26-15・もどす線：鼓動を +5 こえたら +2）",()=>{if(has("KURO"))A3.t4Kuro(3)}],
+ ["v2.8 MIO 解析の4段目：番のはじめに敵の予告が攻撃なら防御 +2（design 26-15・海岸線と 5 をこえてずれたら ±1）",()=>{if(has("MIO"))A3.t4Mio(2)}],
+ ["v2.9 LUNA 満ち欠けの4段目：新月の番のはじめに防御 +5（design 26-15・星座を +5 こえたら +4）",()=>{if(has("LUNA"))A3.t4Luna(5)}],
+ ["v3.0 RIN 成り駒：入口をチェック・伏兵に＋4段目「番の終わりの昇格の枚数がいつも −1」（design 26-15・間合いを +5 こえたら「1回だけ」に）",()=>{if(has("RIN"))A3.t4Rin("always")}],
+ ["v3.1 SORA 強音の4段目：右の2つが同じ色でも強音（design 26-18・上乗せ +2 と締めの決まりはそのまま・もどす線：MT・AT の平均で余韻を +5 こえたら A3.t4Sora(3)＝1戦に3回まで）",()=>{if(has("SORA"))A3.t4Sora(0)}],
+ ["v3.2 LD の本測りの直し（design 26-16）：夜のカード・ディグ 9枚（満天・ナイトクルーズ・夜鷹の矢・終夜楽章・空ぶかし・逆再生・盤の外・月食・星の入れかえ）と合成15組（下げる9・上げる6）。夜紅葉は v2.5 の 15・赤い鎖罠は保留",()=>A3.ld2616()],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
