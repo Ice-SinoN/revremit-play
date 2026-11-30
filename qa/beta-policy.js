@@ -35,7 +35,7 @@ const BETA={
       while(G.row<G.map.length){const j=kind==="random"?Math.floor(Math.random()*G.map[G.row].length):BETA.node(),n=G.map[G.row][j];G.path[G.row]=j;
         if(n.k==="battle"||n.k==="elite"||n.k==="boss"||n.k==="hidden"){/* ★v0.22.3 その子のボス（零号の前に連戦）。o.noAllyBoss で外す */
           const ab=!o.noAllyBoss&&n.k==="boss"&&typeof ALLY_BOSS!=="undefined"&&ALLY_BOSS[G.char]&&AREAS[n.a].boss==="boss3"?ALLY_BOSS[G.char]:null;
-          for(const ek of ab?[ab,nodeEnemy(n)]:[nodeEnemy(n)]){startBattleState(ek);let r=B.over?B.result:"ok";
+          for(const ek of ab?[ab,nodeEnemy(n)]:[nodeEnemy(n)]){BETA.lastEk=ek;BETA.lastKind=n.k;startBattleState(ek);let r=B.over?B.result:"ok";
           const wst=B.e.weakGear&&o.stats?(o.stats[ek]=o.stats[ek]||{n:0,win:0,atk:0,weak:0}):null;if(wst)wst.n++;
           if(BETA.weak===2&&B.e.weakGear){const wg=B.e.weakGear;G.weakSeen=G.weakSeen||{};(Array.isArray(wg)?wg.map((x,i)=>ek+":"+i):[ek]).forEach(k=>G.weakSeen[k]=1)}/* ★v0.22.126 WEAK=2：はじめから知っている（図鑑に残っている2回目からのラン） */
           while(r!=="win"&&r!=="dead"&&r!=="escape"){if(++steps>max)return BETA.out(false,n,steps,"止まった（手数が多すぎる）");const a=BOT.battle(kind);
@@ -58,7 +58,7 @@ const BETA={
   weak:0,WEAK_HIT:25,WEAK_STEP:15,
   weakDist(gear){const w=weakOf(B.e);if(!w)return 0;const g=gear+1,[a,b]=weakRange(w);return g<a?a-g:g>b?g-b:0},
   weakOn(){return BETA.weak>0&&B&&B.e&&B.e.weakGear&&weakKnown(B.e)},
-  out(clear,n,steps,err){const lg=runLog(clear,null);return{rec:{char:G.char,result:clear?"clear":"lose",reach:{area:clear?3:(n.a||0)+1,row:G.row},deck:G.deck.filter(c=>!c.gen).map(c=>({id:c.id,up:c.up?1:0})),parts:(G.parts||[]).filter(x=>!(G.mcParts||[]).includes(x))},ghostMet:G.ghostMet||0,ghostWon:G.ghostWon||0,heatMax:G.heatMax||0,clear,area:clear?3:n.a,row:G.row,hp:G.hp,night:G.night,hidden:G.st.hidden,hiddenCards:(G.hiddenWon||[]).slice(),elites:G.st.elites,log:lg.total,steps,err}},
+  out(clear,n,steps,err){const lg=runLog(clear,null);return{rec:{char:G.char,result:clear?"clear":"lose",reach:{area:clear?3:(n.a||0)+1,row:G.row},deck:G.deck.filter(c=>!c.gen).map(c=>({id:c.id,up:c.up?1:0})),parts:(G.parts||[]).filter(x=>!(G.mcParts||[]).includes(x))},ghostMet:G.ghostMet||0,ghostWon:G.ghostWon||0,heatMax:G.heatMax||0,clear,area:clear?3:n.a,row:G.row,/* ★v0.22.216 LD：エリアごとの突破と負け（design 26-20）。nA＝このランのエリアの数・ai＝負けたエリア（クリアは nA）・aKey＝そのエリアの key・lostTo＝負けた敵・lostKind＝マスの種類 */nA:(G.map||[]).reduce((m,r)=>Math.max(m,...r.map(x=>(x.a|0)+1)),0),ai:clear?(G.map||[]).reduce((m,r)=>Math.max(m,...r.map(x=>(x.a|0)+1)),0):(n.a|0),aKey:!clear&&typeof AREAS!=="undefined"&&AREAS[n.a|0]?AREAS[n.a|0].key:null,lostTo:clear?null:BETA.lastEk||null,lostKind:clear?null:BETA.lastKind||null,hp:G.hp,night:G.night,hidden:G.st.hidden,hiddenCards:(G.hiddenWon||[]).slice(),elites:G.st.elites,log:lg.total,steps,err}},
   /* 解放の状態から ul を作る（ゲームの unlockedCards・unlockedParts と同じ）。prog：{areas,nightMax,sCount,cards,parts} または "start"｜"all" */
   ul(prog){if(prog==="all")return null;const u=Object.assign({chars:["YUKI"],sCountC:{},cards:[],parts:[],story:[],stages:[],nightMax:0,sCount:0,areas:[]},prog==="start"?{}:prog||{});
     const p={unlock:u};return{cards:unlockedCards(p),parts:unlockedParts(p)}},
