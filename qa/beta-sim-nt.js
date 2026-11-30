@@ -8,6 +8,7 @@
 //   POOL=prog（★v0.22.130）           夜ごとの解放の形（balance 10-3）。HIDDEN は N2 から自動で 1（HIDDEN=0／1 で上書き）
 //   HIDDEN=1                          裏道を出す（NIGHT 1 クリア後の状態）。MODE=MT｜AT（既定は両方）
 //   ★②v0.5.31 NTPICK=y_nt1,y_nt2（報酬で先に取る）・NTDECK=y_nt1*2（はじめからデッキに）・NTOFF=1（夜のカードを出さない）
+//   ★v0.22.219 GROW=1／TREE=3,2,0／PTS=n／OG=1｜deck／MC=auto｜JSON／MCRANK（育った形・beta-sim.js と同じ。出力に grow）
 // ★v0.22.216 出力に pass（エリアごとの突破 a1〜a{n} の %）と lose（{"a4:highway":{n,pct,by:{"boss:hw_boss":n,"elite:hw_long":n,…}}}＝どのエリアで・何に負けたか）。LD design 26-20
 // 出力：{MT:{all,a1,a2,err,hidden,log}, AT:{…}}（%・裏道に入った平均回数・ログの平均）。v14 と同じ数え方（a1＝エリア1 突破）。
 const fs=require("fs"),path=require("path"),vm=require("vm");
@@ -35,12 +36,23 @@ POOLS.prog=progOf(night);
 const prog=process.env.PROG?JSON.parse(process.env.PROG):POOLS[pool];if(prog===undefined)throw new Error("POOL がちがう："+pool);
 const HID=process.env.HIDDEN!=null&&process.env.HIDDEN!==""?process.env.HIDDEN!=="0":(pool==="prog"&&night>=2);
 const ul=BETA.ul(prog),modes=process.env.MODE?[process.env.MODE]:["MT","AT"],out={route:process.env.ROUTE||null,hidden:HID,weak:process.env.WEAK!=null?+process.env.WEAK:null,char:process.env.CHAR||"YUKI",night,allyPref:process.env.ALLYPREF==="1"||process.env.PREF==="rp"?"rp":"now",pool:process.env.PROG?"PROG":pool,pref:process.env.PREF||"v14",drive:process.env.DRIVE||"eco",cards:ul?ul.cards.length:40,parts:ul?ul.parts.length:35};
-for(const mode of modes){let clear=0,errs=0,areas=[0,0,0,0,0,0],nAmax=0,reachN={},lose={},hid=0,log=0,hm=0;const t0=Date.now(),stats={};BETA.cnt.fuse=0;BETA.cnt.rot=0;BETA.cnt.pair=0;BETA.cnt.sim=0;BETA.cnt.both=0;
+/* ★v0.22.219 育った形（beta-sim.js の v0.22.204 の GROW・TREE・PTS・OG・MC・MCRANK をそのまま・LD 11-30） */
+const GROW=process.env.GROW==="1",growOut={};
+let TREE=null;{const TC=vm.runInContext("TREE_COST",ctx);if(process.env.TREE)TREE=process.env.TREE.split(",").map(x=>Math.max(0,Math.min(4,+x||0)));
+ else if(GROW||process.env.PTS){let pts=process.env.PTS!=null?+process.env.PTS:Math.max(0,(night-1)*2);const lv=[0,0,0];
+  for(;;){let i=-1;for(let k=0;k<3;k++){if(lv[k]>=3&&!(lv[k]===3&&!lv.includes(4)&&k===lv.indexOf(Math.max(...lv))))continue;if(i<0||lv[k]<lv[i])i=k}if(i<0||lv[i]>=4)break;const c=TC[lv[i]];if(pts<c)break;pts-=c;lv[i]++}TREE=lv}}
+const OG=process.env.OG||(GROW?"1":null);
+function mcAuto(mode){const runs=[];for(let i=0;i<20;i++){try{const r=BETA.run(mode,{kind,night,char:process.env.CHAR||"YUKI",ul,hidden:HID,stats:{},pref:process.env.PREF});if(r.rec)runs.push(r.rec)}catch(e){}}
+ if(!runs.length)return null;const best=runs.reduce((b,x)=>((x.result==="clear"?1e6:0)+x.reach.area*1000+x.reach.row)>((b.result==="clear"?1e6:0)+b.reach.area*1000+b.reach.row)?x:b);
+ const CARDS=vm.runInContext("CARDS",ctx),rk={C:0,R:1,E:2,OG:3};const cs=(best.deck||[]).filter(c=>CARDS[c.id]&&CARDS[c.id].r!=="SK"&&CARDS[c.id].r!=="OG"&&CARDS[c.id].own!=="N").sort((a,b)=>(b.up-a.up)||(rk[CARDS[b.id].r]||0)-(rk[CARDS[a.id].r]||0)).slice(0,2);
+ return{rank:process.env.MCRANK||"B",cards:cs.map(c=>({id:c.id,up:c.up})),part:(best.parts||[])[0]||null}}
+const MCENV=process.env.MC||(GROW?"auto":null);
+for(const mode of modes){const BRING=MCENV==="auto"?[mcAuto(mode)].filter(Boolean):MCENV?[JSON.parse(MCENV)]:[];growOut[mode]={tree:TREE,og:OG,mc:BRING[0]||null};let clear=0,errs=0,areas=[0,0,0,0,0,0],nAmax=0,reachN={},lose={},hid=0,log=0,hm=0;const t0=Date.now(),stats={};BETA.cnt.fuse=0;BETA.cnt.rot=0;BETA.cnt.pair=0;BETA.cnt.sim=0;BETA.cnt.both=0;
   const recs=[];let gm=0,gw=0;/* ★v0.22.137 GHOST=1：前のランの記録（直近5件でいちばん進んだもの）からゴーストを出す */
-  for(let i=0;i<N;i++){try{const gr=process.env.GHOST==='1'&&recs.length?recs.slice(-5).reduce((b,x)=>((x.result==='clear'?1e6:0)+x.reach.area*1000+x.reach.row)>=((b.result==='clear'?1e6:0)+b.reach.area*1000+b.reach.row)?x:b):null;const r=BETA.run(mode,{ghost:gr,kind,night,char:process.env.CHAR||"YUKI",ul,hidden:HID,stats,noAllyBoss:process.env.ALLYBOSS==="0",pref:process.env.PREF});
+  for(let i=0;i<N;i++){try{const gr=process.env.GHOST==='1'&&recs.length?recs.slice(-5).reduce((b,x)=>((x.result==='clear'?1e6:0)+x.reach.area*1000+x.reach.row)>=((b.result==='clear'?1e6:0)+b.reach.area*1000+b.reach.row)?x:b):null;const r=BETA.run(mode,{tree:TREE,og:OG,bring:BRING.map(m=>JSON.parse(JSON.stringify(m))),ghost:gr,kind,night,char:process.env.CHAR||"YUKI",ul,hidden:HID,stats,noAllyBoss:process.env.ALLYBOSS==="0",pref:process.env.PREF});
       if(r.err){errs++;if(process.env.DBG)console.error("ERR",r.err,"area",r.area,"row",r.row,"enemy",ctx.B&&ctx.B.key,"ehp",ctx.B&&ctx.B.e.hp,"eblk",ctx.B&&ctx.B.e.block,"hp",r.hp,"turns",ctx.B&&ctx.B.pTurns)}if(r.clear)clear++;areas[r.area==null?0:r.area]++;{const k=r.nA||3;nAmax=Math.max(nAmax,k);reachN[r.ai==null?0:r.ai]=(reachN[r.ai==null?0:r.ai]||0)+1;if(!r.clear&&!r.err){const ak="a"+((r.ai|0)+1)+":"+(r.aKey||"?"),L=lose[ak]=lose[ak]||{n:0,by:{}},bk=(r.lostKind==="boss"?"boss:":r.lostKind==="elite"?"elite:":"")+(r.lostTo||"?");L.n++;L.by[bk]=(L.by[bk]||0)+1}}hid+=r.hidden;log+=r.log;hm+=r.heatMax||0;if(r.rec)recs.push(r.rec);gm+=r.ghostMet?1:0;gw+=r.ghostWon?1:0}
     catch(e){errs++;if(errs<2)console.error(String(e.stack).split("\n").slice(0,3).join(" | "))}}
   out[mode]={all:Math.round(clear/N*1000)/10,a1:Math.round((N-areas[0])/N*1000)/10,a2:Math.round((N-areas[0]-areas[1])/N*1000)/10,err:errs,hidden:Math.round(hid/N*100)/100,log:Math.round(log/N),heatMax:Math.round(hm/N*100)/100,ghostMet:gm,ghostWon:gw,fused:Math.round(BETA.cnt.fuse/N*100)/100,rot:Math.round(BETA.cnt.rot/N*100)/100,sims:Math.round(BETA.cnt.sim/N*100)/100,pairSims:Math.round(BETA.cnt.both/N*100)/100,pairUp:Math.round(BETA.cnt.pair/N*100)/100/* ★v0.22.151 E14：1ランあたりの合成・ローテーションの数 */,ms:Date.now()-t0};/* ★v0.22.216 LD（design 26-20）：エリアごとの突破 pass と負け lose（beta-sim.js と同じ） */{let past=0;const pass={};for(let i=0;i<nAmax;i++){past+=reachN[i]||0;pass["a"+(i+1)]=Math.round((N-past)/N*1000)/10}out[mode].pass=pass;Object.values(lose).forEach(L=>{L.pct=Math.round(L.n/N*1000)/10;L.by=Object.fromEntries(Object.entries(L.by).sort((a,b)=>b[1]-a[1]))});out[mode].lose=lose}if(process.env.WEAK!=null)out[mode].boss=Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,{n:v.n,win:Math.round(v.win/v.n*1000)/10,weakAtk:v.atk?Math.round(v.weak/v.atk*1000)/10:0,atk:v.atk}]))}
-console.log(JSON.stringify(out));
+if(TREE||OG||MCENV)out.grow=growOut;console.log(JSON.stringify(out));
 console.log("夜のカードを打った回数（全部の回の合計）："+vm.runInContext("JSON.stringify(globalThis.__ntPlay||{})",ctx));
 console.log(vm.runInContext("JSON.stringify([AREAS.map(a=>a.key+a.rows),nightRules(+process.env.NIGHT||1).hpMul,typeof NIGHT2])",ctx))
