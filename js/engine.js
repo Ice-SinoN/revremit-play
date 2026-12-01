@@ -656,6 +656,7 @@ function turnEnd(gasout){
   if(treeTop()==="m_guard"&&B.hougouT&&B.chain>0){const k=Math.min(B.chain,15);B.block+=k;addLog(`花癒：防御 +${k}`);ev({k:"pblk",v:k})}B.hougouT=false;
   if(RULE().chainBlk&&B.chain>0){const k=Math.min(Math.floor(B.chain*(RULE().chainBlkMul||1)),RULE().chainBlk);/* ★v0.22.8 10-6 */B.block+=k;addLog(`チェインの守り：防御 +${k}`);ev({k:"pblk",v:k})}/* ★v0.22.7 MOMO（design 10-3） */
   if(has("m_horo")&&B.chain>=5){B.block+=5;addLog("幌：防御 +5");ev({k:"pblk",v:5})}
+  {const X=RULES.exp||{},n=G.night||0,R=X.atGuardN||[5,7];if(X.atGuard>0&&G.mode==="AT"&&n>=R[0]&&n<=R[1]&&(X.atGuardCvt||!RULE().cvt)){B.block+=X.atGuard;addLog(`AT の守り：防御 +${X.atGuard}`);ev({k:"pblk",v:X.atGuard})}}/* ★v0.22.250 スイッチ atGuard（ふだん 0） */
   B.pTurns++;
   if(B.hidden&&B.pTurns>=UNLOCK.hiddenTurns&&B.e.hp>0){addLog("ロストラインは逃げていった");ev({k:"escape"});return finish("escape")}
   B.rpm=Math.max(car().idle,B.rpm-car().brake-(has("icool")?(G.mode==="AT"?1000:2000):0));

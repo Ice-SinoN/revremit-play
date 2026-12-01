@@ -20,7 +20,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const root=path.join(__dirname,"..");
 const files=["data/rules.js","data/chars.js","data/cards.js","data/enemies.js","data/parts.js","data/nights.js","data/unlock.js","js/engine.js","qa/policy.js","qa/beta-policy.js"].concat(process.env.ALLYPREF==="1"||process.env.PREF==="rp"?["qa/ally-pref.js"]:[]);/* ★LD 11-11：ALLYPREF=1 で仲間の好みを RP の順に */
 const src=files.map(f=>fs.readFileSync(path.join(root,f),"utf8").replace(/^"use strict";/,"")).join("\n;\n")+";globalThis.__B=BETA;";
-const ctx=vm.createContext({console,structuredClone,Math,JSON,Object,Array,Set,String,Number,Infinity});
+const ctx=vm.createContext({console,process,structuredClone,Math,JSON,Object,Array,Set,String,Number,Infinity});/* ★v0.22.250 process＝スイッチ（N57・AT_GUARD）を読むため */
 vm.runInContext(src+";globalThis.__G=()=>({B});",ctx);const BETA=ctx.__B;Object.defineProperty(ctx,"B",{get:()=>ctx.__G().B});
 /* ★v0.22.98 ドライブモード（AT）：DRIVE=eco|sport|alt|smart（なし＝エコのまま）。smart＝エリート・ボス・裏道か、敵の体力が4割以下ならスポーツ */
 if(process.env.DRIVE){const D=process.env.DRIVE;let k=0;vm.runInContext(`globalThis.DRIVE_PICK=()=>{const D=${JSON.stringify(D)};if(D==="alt")return (globalThis.__dk=(globalThis.__dk||0)+1)%2?"eco":"sport";if(D==="smart")return (B.e.rank==="elite"||B.e.rank==="boss"||B.hidden||B.e.hp<=B.e.maxhp*0.4)?"sport":"eco";return D}`,ctx)}
