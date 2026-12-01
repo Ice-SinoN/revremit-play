@@ -233,6 +233,11 @@ function rewardOptions(rank,nn){nn=nn||3;
   {const P=RULES.ogRewardP||{},pr=P[rank];if(pr&&out.length&&Math.random()<pr){const have=new Set(G.deck.map(c=>c.id)),og=Object.keys(CARDS).filter(id=>CARDS[id].r==="OG"&&CARDS[id].own===G.char&&cardOK(id)&&G.ul&&G.ul.cards.includes(id)&&!have.has(id));if(og.length)out[Math.floor(Math.random()*out.length)]=pick(og)}}
   return shuffle(out);
 }
+/* ★v0.22.230 design 26-24：後ろのエリアの報酬のカードが、ときどき強化ずみ。4・5エリアの夜（N5〜）で、いまのエリアが4なら 20%・5なら 30%（1枚ずつ別に引く）。
+   持ちこんだミニカーのカード・SK・OG・合成カードにはつけない。返り値＝強化ずみにする id の Set。画面（showWin）とボットが同じ関数を使う。 */
+function rewardUpP(){try{if(!G||!G.map||!G.map.length)return 0;const nA=G.map[G.map.length-1][0].a+1,a=areaIdx()+1;if(nA<4)return 0;return (RULES.rewardUp||{})[a]||0}catch(e){return 0}}
+function rewardUpRoll(ids){const S2=new Set(),p=rewardUpP();if(!p||!ids)return S2;const carry=new Set((G.bring||[]).filter(m=>m.char!==G.char).flatMap(m=>m.cards.map(c=>c.id)));
+  ids.forEach(id=>{const c=CARDS[id];if(!c||carry.has(id)||c.fused||c.gen)return;const r=rarityOf(id);if(r==="SK"||r==="OG")return;if(Math.random()<p)S2.add(id)});return S2}
 /* ★v0.22.45 合成（design 10-21）：今のデッキにある組み合わせ。強化ずみの材料を先に使う（両方強化ずみ→合成カードも強化ずみ） */
 function fuseOptions(){const out=[];FUSE.forEach(f=>{if(!CARDS[f.id])return;const pickI=id=>{const L=G.deck.map((c,i)=>[c,i]).filter(([c])=>c.id===id);if(!L.length)return -1;const u=L.find(([c])=>c.up);return(u||L[0])[1]};
   const ia=pickI(f.a),ib=pickI(f.b);if(ia<0||ib<0)return;out.push({id:f.id,a:f.a,b:f.b,ia,ib,up:!!(G.deck[ia].up&&G.deck[ib].up)})});return out}

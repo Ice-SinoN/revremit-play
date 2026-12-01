@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.229（β2）";
+const VERSION="試作 v0.22.230（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -486,17 +486,17 @@ function showWin(){SND.red(0);if(S.jw!==B){S.jw=B;if(B.hidden){SND.engineStop();
 function showWinBody(w){if(w.ghost){ghostReward(w);return}if(w.rank==="boss"&&S.duoW!==S.win){S.duoW=S.win;setTimeout(()=>{if(window.SCREEN==="win")duoShow("win")},300)}/* ★v0.22.132 */
   /* ★背景 reward：ライト3つ（x 156・319・483）の下にカード、作業台の前にお金と「もらわない」 */
   let h=hud()+`<div class="sign" ${at(170,20,300,30)}><div class="h">${esc(w.name)} をたおした！${w.otk?"　<span class='gold'>ワンターンキル！</span>":""}</div><div class="small">${w.rank==="hidden"?"裏道のカードを開いた":"カードを1枚もらう（デッキに足す）"}</div></div>`;
-  {const T=G.ticket,four=T&&T.k==="cardPick"&&!T.used&&w.rank!=="hidden";if(four)T.used=1;S.rewards=w.rank==="hidden"?[]:rewardOptions(w.rank,four?4:3)}/* ★v0.22.65 整備チケット：最初の戦闘の報酬を4枚から */
+  {const T=G.ticket,four=T&&T.k==="cardPick"&&!T.used&&w.rank!=="hidden";if(four)T.used=1;S.rewards=w.rank==="hidden"?[]:rewardOptions(w.rank,four?4:3);S.rewardUp=rewardUpRoll(S.rewards)}/* ★v0.22.230 design 26-24 *//* ★v0.22.65 整備チケット：最初の戦闘の報酬を4枚から */
   if(w.rank==="hidden")h+=(w.hidCard?cardBig(w.hidCard,{art:true,cls:"lit",attrs:`${at(LAMP_X[1]-70,52,140,184)}`})+`<div class="sign" ${at(170,240,300,40)}><div class="h">裏道のカード「${esc(CARDS[w.hidCard].n)}」を開いた</div><div class="small"><span class="commk">通信</span>みお：${esc(TEXT.ui.hidden_win.replace(/<br>/g,""))}</div><div class="small">デッキに1枚入った（次のランからも報酬に出る）</div></div>`
     :`<div class="sign" ${at(170,120,300,40)}><div class="h">裏道のカードは全部開いている</div><div class="small">お金とログが多めに入る</div></div>`)+`<button class="main u9" ${at(484,300,120,32)} onclick="takeCard(null)">つぎへ</button>`;
-  h+=S.rewards.map((id,i)=>cardBig(id,{art:true,cls:"lit",attrs:`${at(S.rewards.length>3?30+i*148:LAMP_X[i]-70,52,140,184)} onclick="takeCard('${id}')"`})).join("")+
+  h+=S.rewards.map((id,i)=>{const x=S.rewards.length>3?30+i*148:LAMP_X[i]-70,u=!!(S.rewardUp&&S.rewardUp.has(id));return cardBig(id,{art:true,up:u,cls:"lit",attrs:`${at(x,52,140,184)} onclick="takeCard('${id}')"`})+(u?`<i class="upmk" ${at(x+120,55,16,16)}>＋</i>`:"")}).join("")/* ★v0.22.230 3択の札の右上に小さな「＋」 */+
    (w.rank==="hidden"?"":backBtn("もらわない","takeCard(null)"))+/* ★v0.22.1 BUG-30：裏道は「つぎへ」だけ */
    `<div class="gain sign" ${at(170,284,300,32)}>${itemIcon("money",32)}お金 +${w.gold}${w.ticket?`　${itemIcon("coupon",32)}割引券`:""}${w.heal?`　<b class="heatheal">熱 +${w.heal}</b>`:""}</div>`;/* ★v0.22.153 */
   ui().innerHTML=h;
 }
 const LAMP_X=[156,319,483];
 function takeCard(id){if(id&&CARDS[id]&&CARDS[id].r==="OG"){const o=G.deck.findIndex(c=>rarityOf(c)==="OG");if(o>=0){const old=G.deck.splice(o,1)[0];toast2(((TEXT.ui||{}).og_swap||"奥義を入れかえた：{a} → {b}").replace("{a}",CD(old).n).replace("{b}",CARDS[id].n),56,2500)}}/* ★v0.22.102 奥義は1枚まで＝入れかえ */
-  if(id){const c=inst(id);if(S.ghostUp)c.up=true;G.deck.push(c)}S.ghostUp=false;afterWin()}
+  if(id){const c=inst(id);if(S.ghostUp||(S.rewardUp&&S.rewardUp.has(id))){c.up=true;if(!S.ghostUp&&G.st)G.st.upRew=(G.st.upRew|0)+1}G.deck.push(c)}S.ghostUp=false;S.rewardUp=null;afterWin()}/* ★v0.22.230 強化ずみの報酬 */
 /* その子のボス：サーキットのボスのマスで、その子で走っていて、まだ倒していないとき */
 function allyBossOf(n){const ab=typeof ALLY_BOSS!=="undefined"&&ALLY_BOSS[G.char];return ab&&ENEMIES[ab]&&AREAS[n.a].boss==="boss3"&&!G.allyBossDone?ab:null}
 /* その子のボスに勝ったあと：パーツ → 「○○_boss_post」→ 同じマスで零号へ（段は進めない） */
