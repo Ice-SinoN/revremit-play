@@ -248,4 +248,4 @@ const CDX_ALL_CH=["yuki","hina","momo","nana","sora","kaede","rin","luna","kuro"
 function cdxImgAvail(k){return!k.split("_").some(t=>CDX_ALL_CH.includes(t)&&!(typeof CHARS!=="undefined"&&CHARS[t.toUpperCase()]))}
 
 /* ★v0.22.234 QA：図鑑の「動くたびに攻撃 +1」に、夜で変わる形（nightRules().rageEvery）を足す。今はナイトレイスだけ（N9 から2回ごと） */
-function cdxRageNote(k){try{if(typeof nightRules!=="function")return"";for(let n=1;n<=NIGHTS.length;n++){const r=(nightRules(n).rageEvery||{})[k];if(r>1)return((TEXT.ui||{}).gim_rage_every_from||"（NIGHT {night} からは{n}回動くごとに +1）").replace("{night}",n).replace("{n}",r)}}catch(e){}return""}
+function cdxRageNote(k){try{if(typeof nightRules!=="function")return"";for(let n=1;n<=NIGHTS.length;n++){const r=(nightRules(n).rageEvery||{})[k];if(r>1)return((TEXT.ui||{}).gim_rage_every_from||"（NIGHT {night} からは、{n}回動くごとに +1）").replace("{night}",n).replace("{n}",r)}}catch(e){}return""}

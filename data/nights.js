@@ -9,18 +9,18 @@ const NIGHT_HP0=Object.freeze(Object.assign({},NIGHT_HP));
 const NIGHT_FACE={1:{n:"はじめての夜",l:"いつもの ROAD"},2:{n:"雨の夜",l:"雨のマスが多い・エリートは「スプラッシュ」（泥はね）",wx:{rain:0.5},splash:1},3:{n:"霧の夜",l:"霧のマスが多い・マップは3段先まで",wx:{fog:0.4},fogView:3},4:{n:"雪の夜",l:"雪のマスが多い・凍結のカードが報酬に出やすい",wx:{snow:0.5},frzReward:1.5}};
 function nightFace(n){return NIGHT_FACE[n]||null}
 const NIGHTS=[
- {n:1, add:"（基準）ブローなし",                         open:{chars:["HINA"],story:["n1"]}},
- {n:2, add:"エリートのマスが出やすい・敵の体力 ×2.0",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
- {n:3, add:"ブローあり・敵の体力 ×2.0",                                 open:{chars:["NANA"],story:["n3"],parts:["dogmt","synchro"]}},
+ {n:1, add:"ふつうの夜（ここが基準）・ブローなし",                         open:{chars:["HINA"],story:["n1"]}},
+ {n:2, add:"敵の体力 ×2.0・エリートのマスが出やすい",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
+ {n:3, add:"敵の体力 ×2.0・ブローあり",                                 open:{chars:["NANA"],story:["n3"],parts:["dogmt","synchro"]}},
  {n:4, add:"敵の体力 ×2.0",                              open:{chars:[],next:"SORA",story:["n4"],parts:["studless","spike"]}},
  /* ★v0.22.231 add の数を今の表にそろえた（NIGHT_HP 26-21・エリート 26-22・攻撃 26-22） */
- {n:5, add:"ボスのあとの回復 30% → 10%・敵の体力 ×1.9",                 open:{chars:["KAEDE"],story:["n5"],parts:["subcon","qrelease"]}},
- {n:6, add:"エリートの体力・攻撃 +10%・敵の体力 ×2.0",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
+ {n:5, add:"敵の体力 ×1.9・ボスのあとの回復 30% → 10%",                 open:{chars:["KAEDE"],story:["n5"],parts:["subcon","qrelease"]}},
+ {n:6, add:"敵の体力 ×2.0・エリートの体力と攻撃 +10%",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
  {n:7, add:"敵の体力 ×2.1",                              open:{chars:["LUNA"],story:["n7"]}},
- {n:8, add:"お金が少ない（最初 0・戦闘のお金 −20%）・敵の体力 ×2.2",    open:{chars:["MIO"],story:["n8"]}},
- {n:9, add:"敵の攻撃 +10%・ナイトレイスは2回動くごとに攻撃 +1・敵の体力 ×2.3",                            open:{chars:["KURO"],story:["n9"]}},
- {n:10,add:"初めのデッキに泥はね1枚・敵の体力 ×2.4",                    open:{story:["n10"]}},
- {n:11,add:"エンジン耐久の最大 −10・敵の体力 ×2.5",                     open:{story:["n11"]}},
+ {n:8, add:"敵の体力 ×2.2・お金が少ない（はじめ 0・戦闘のお金 −20%）",    open:{chars:["MIO"],story:["n8"]}},
+ {n:9, add:"敵の体力 ×2.3・敵の攻撃 +10%・ナイトレイスの攻撃の上がりは2回に1回",                            open:{chars:["KURO"],story:["n9"]}},
+ {n:10,add:"敵の体力 ×2.4・はじめのデッキに泥はね1枚",                    open:{story:["n10"]}},
+ {n:11,add:"敵の体力 ×2.5・エンジン耐久の最大 −10",                     open:{story:["n11"]}},
 ];
 /* ★v0.22 β は NIGHT 4 まで（design 9-10・チーフ 11-18 10:26）。NIGHT 4 のクリアで「次の仲間は……？」だけ見せる */
 /* ★v0.22.197 design 26-7 ①：版の切りかえ BUILD＝"beta"（公開β：YUKI・HINA・MOMO・NANA・NIGHT 1〜4）／"full"（全員で遊べる版：10人・NIGHT 1〜11・ZERO）。
@@ -41,6 +41,7 @@ function nightRules(n){n=n||0;return{
   atkMul:n>=9?1.1:1,          // 敵の攻撃（全部）★v0.22.231 design 26-22：×1.1 を N7 → N9 から（クーペが N5 から負けの1〜2番目）
   money0:n>=8?0:null,goldMul:n>=8?0.8:1,
   rageEvery:n>=9?{wraith:2}:{},/* ★v0.22.233 design 26-22 の3つ目：ナイトレイスの「動くたびに攻撃 +1」を N9 から「2回動くごとに +1」に（①の仮の弱め方・数は LD の測りで） */
+  bossKeyHp:n>=9?{boss1:0.85}:{},/* ★v0.22.236 design 26-27：残光（boss1）の体力 ×0.85（N9〜N11・夜の体力の表のあと）。第2形態は割合なのでそのまま */
   bossMul:1,        // ボスの体力（★v0.22.234 design 26-25 の6：N9 からの ×1.15 を外す）
   startJam:n>=10?["mud"]:[],  // 初めのデッキ
   maxHp:n>=11?-10:0}}

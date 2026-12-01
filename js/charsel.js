@@ -80,7 +80,7 @@ function renderReady(){const ch=curChar(),mode=S.flow.mode,ms=csModes(ch),n=curN
     ${TREE[ch]?`<div class="rdr"><span class="rl">${esc(CST("cs_tree","型"))}</span>${[0,1,2].map(i=>`<button class="u9 rdtr${(treeData(ch).cur||0)===i?" main":""}" onclick="readyTree(${i})">${esc(treeName(ch,i))}</button>`).join("")}</div>`:""}
     <div class="rdr"><span class="rl">${esc(CST("cs_mc","ミニカー"))}</span>${[0,1].map(i=>{const m=bring[i];return`<button class="rdmc${m?" on":""}${csPart("minicar_empty")?" img":""}" style="${csPart("minicar_empty")?`--mi:url('${csPart(m?"minicar_filled":"minicar_empty")}')`:""}" onclick="readyMc()">${m?`${typeof mcIcon==="function"?mcIcon(m,24,"mci"):""}<span class="small">${esc(m.char)}・${esc(m.rank)}</span>`:`<span class="small dim">＋</span>`}</button>`}).join("")}</div>
     ${readyTicket()}</div>
-   <div class="small dim rdtap" ${at(176,263,290,14)}>${esc((TEXT.ui||{}).night_info_tap||"夜の名前をタップで、その夜の説明")}</div>
+   <div class="small dim rdtap" ${at(176,263,290,14)}>${esc((TEXT.ui||{}).night_info_tap||"夜の名前をタップで、くわしく")}</div>
    ${csBtn("btn160","rdgo",esc(CST("cs_run","走る")),"readyGo()",false,at(468,300,160,44))}`;
   ui().innerHTML=h;chavStart()}
 function csArrow(d,dis,on){const n=csPart("arrow_"+d+"_normal");if(!n)return`<button class="u9 rda" ${dis?"disabled":`onclick="${on}"`}>${d==="l"?"◀":"▶"}</button>`;
