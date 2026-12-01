@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.223（β2）";
+const VERSION="試作 v0.22.224（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -102,7 +102,7 @@ function nightOpenRepair(p){p=p||PRF();const u=p&&p.unlock;if(!u||typeof NIGHTS=
   for(let n=1;n<=Math.min(u.nightMax||0,NIGHTS.length);n++){const o=NIGHTS[n-1].open||{};(o.chars||[]).forEach(c=>{if(!u.chars.includes(c)){u.chars.push(c);add.push(c)}});(o.story||[]).forEach(s=>{if(!u.story.includes(s))u.story.push(s)})}
   if(add.length||fixed)try{SAVE.auto()}catch(e){}return add}
 function showTitle(){try{if(typeof ensureSpr==="function")ensureSpr(["YUKI",curChar()])}catch(e){}/* ★v0.22.125 今のキャラの戦闘シートを先に */
-  {const add=nightOpenRepair();if(add.length&&typeof playJoins==="function"){playJoins(add.slice(),showTitle);return}}
+  {const add=nightOpenRepair();if(add.length&&typeof playJoins==="function"){playJoins(add.slice(),showTitle);{const rm=()=>{try{if(SCREEN!=="title")document.querySelectorAll("#ui .optT,#ui .cdxBtn").forEach(e=>e.remove())}catch(e){}};Promise.resolve().then(rm)}/* ★v0.22.224 BUG-77：②の rr2_hooks が showTitle のあとに「screen:title」を出し、タイトルの「設定」「図鑑 n%」を足す（話にそれたときも）→ そのあとで、話の画面なら消す */return}}
   setScreen("title");setScene("dim");closeModal();SND.bgm("title");
   const ch=curChar(),mc=loadMinicars(),dk=loadDeck(ch);
   ui().innerHTML=`<div class="logo" ${at(0,6,640)}><div class="t1">.50 CAL GARAGE &amp; BAR</div>${titleLogo()}<div class="t3">${esc(VERSION)}・${esc(TEXT.names[ch]||ch)}・3エリア</div></div>
