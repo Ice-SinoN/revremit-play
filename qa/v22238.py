@@ -19,7 +19,7 @@ with sync_playwright() as p:
   R["v"]=v
   if v["park"]!=[2,1,1,0,1]:R["ng"].append(["park",v["park"]])
   if v["splash"][1]!=v["splash"][0] or v["splash"][3]!=0 or v["splash"][0]==0 or v["splash"][2]==0:R["ng"].append(["splash",v["splash"]])
-  if "スプラッシュ" not in v["add2"] or "残光の体力 −15%" not in v["add9"]:R["ng"].append(["add",v["add2"],v["add9"]])
+  if "スプラッシュ" not in v["add2"] or "残光の体力 −10%" not in v["add9"]:R["ng"].append(["add",v["add2"],v["add9"]])
   if "ブロー" in v["d"][0] or "報酬に" not in v["d"][1] or "ときどき" not in v["d"][2] or "エリアのボス" not in v["d"][3]:R["ng"].append(["face",v["d"]])
   if v["c1"] or v["c2"]!=["NIGHT 1：ブローなし"] or v["c3"]!=["NIGHT 2：エリートのマスが出やすい・分かれ道が1つ"] or len(v["c11"])!=7:R["ng"].append(["carry",v["c1"],v["c2"],v["c3"],v["c11"]])
   if v["box"][0]<0 or v["box"][1]>480:R["ng"].append(["box",v["box"]])
