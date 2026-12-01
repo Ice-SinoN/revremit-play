@@ -100,9 +100,11 @@ if(typeof modeMark==="function"){const _mm=modeMark;modeMark=function(c){const r
 if(typeof modePick==="function"){const _mp=modePick;modePick=function(m){if(curChar()!=="MIO")return _mp(m);const l=PRF().lastMode;_mp("AT");try{if(l&&PRF().lastMode!==l){PRF().lastMode=l;SAVE.auto()}}catch(e){}}}/* ★v0.8 MIO の CVT＝AT。ほかの子の「前に選んだ走りかた」は変えない */
 
 /* ★v0.39 新4人の画面の部品（グラフィック班 newfour・AD OK・revremit_ui_newfour_parts.json）。部品が読めたら字の仮の形を絵に置きかえる（読めなければ仮のまま） */
+/* ★v3.5 絵が読めるかの見方を1つに：見えない <img> を DOM に置く（①の束・embedfix は DOM の <img> を差しかえる＝画面の外の new Image() は1ファイルの版で読めない）。読めたら ok、読めなければ ng */
+A3.probeImg=function(src,ok,ng){try{if(typeof document==="undefined")return;const go=()=>{const im=document.createElement("img");im.alt="";im.style.cssText="position:absolute;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none";
+  im.onload=()=>{im.remove();try{ok&&ok(src)}catch(e){}};im.onerror=()=>{im.remove();try{ng&&ng(src)}catch(e){}};im.src=src;(document.body||document.documentElement).appendChild(im)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}catch(e){}};
 const PP=n=>`assets/c2/ui/c2/newfour/revremit_ui_${n}.png`;A3.partsOK=false;/* ★v3.4 ①の1ファイルの版では、絵は DOM の <img> を①の束が差しかえる＝画面の外の new Image() は読めない。見えない <img> を DOM に置いて、①の束と同じ道で読めるかを見る */
-{const probe=()=>{try{const im=document.createElement("img");im.alt="";im.style.cssText="position:absolute;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none";im.onload=()=>{A3.partsOK=true;im.remove();try{if(typeof SCREEN!=="undefined"&&SCREEN==="battle"&&typeof renderBattle==="function")renderBattle()}catch(e){}};im.onerror=()=>{setTimeout(()=>im.remove(),0)};im.src=PP("sora_staff");(document.body||document.documentElement).appendChild(im)}catch(e){}};
- if(typeof document!=="undefined"){if(document.body)probe();else document.addEventListener("DOMContentLoaded",probe)}}
+A3.probeImg(PP("sora_staff"),()=>{A3.partsOK=true;try{if(typeof SCREEN!=="undefined"&&SCREEN==="battle"&&typeof renderBattle==="function")renderBattle()}catch(e){}});
 const IMG=(n,x,y,w,h,cls)=>`<img class="px a3pi ${cls||""}" src="${PP(n)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" alt="">`;
 A3.skin=function(u){const t=u.querySelector(".a3staff");const ch=G.char;const lab=t?[...t.querySelectorAll("b")].map(b=>b.outerHTML).join(""):"";
   const box=(w,h,inner,extra)=>{const d=document.createElement("div");d.className="a3sk";Object.assign(d.style,{left:t?t.style.left:"184px",top:t?t.style.top:"236px"});d.innerHTML=`<span class="a3box" style="width:${w}px;height:${h}px">${inner}</span>${extra||""}`;if(t)t.replaceWith(d);else u.appendChild(d);return d};
@@ -203,7 +205,7 @@ if(typeof addEventListener==="function")addEventListener("DOMContentLoaded",()=>
    ③が渡す絵は、マニフェストに入るまで、読めたら ART_HAVE に足す（①がマニフェスト／シートに入れたら、この段は何もしない） */
 ALLY3.cardArt=["ku_fumikomi"];
 if(typeof addEventListener==="function")addEventListener("load",()=>{let n=0;const t=setInterval(()=>{if(++n>60)return clearInterval(t);if(!window.ART_HAVE||typeof CARD_ART!=="function")return;clearInterval(t);
-  ALLY3.cardArt.forEach(id=>{const p=CARD_ART(id);if(ART_HAVE.has(p)||(window.CARD_SHEET_ART&&CARD_SHEET_ART[id]))return;const im=new Image();im.onload=()=>{ART_HAVE.add(p);try{if(typeof SCREEN!=="undefined"&&SCREEN==="battle"&&typeof renderBattle==="function")renderBattle()}catch(e){}};im.src=p})},250)});
+  ALLY3.cardArt.forEach(id=>{const p=CARD_ART(id);if(ART_HAVE.has(p)||(window.CARD_SHEET_ART&&CARD_SHEET_ART[id]))return;ALLY3.probeImg(p,()=>{ART_HAVE.add(p);try{if(typeof SCREEN!=="undefined"&&SCREEN==="battle"&&typeof renderBattle==="function")renderBattle()}catch(e){}})})},250)});
 
 {const A3=ALLY3,PP=n=>`assets/c2/ui/c2/newfour/revremit_ui_${n}.png`;
 /* ★v0.80 資源の行（デザイン班・AD の決まり・10人共通）：左下のメーター枠のすぐ上の帯。1段 x4〜176・y233〜250／2段 y214〜250。
@@ -325,17 +327,22 @@ if(window.AUDIO&&typeof AUDIO.cue==="function"){const cu=AUDIO.cue;AUDIO.cue=fun
  const SP=n=>`assets/c2/story/c2/revremit_story_${n}.png`,story=[];
  for(const c of C6){const l=lc(c);["normal","serious","smile","surprise"].forEach(f=>story.push("bust_"+l+"_"+f));story.push("join_"+l,l+"_boss",l+"_boss_after","opening_road_"+l,"ending_"+l,"weapon_"+l)}
  story.push("rin_map","luna_starmap","kuro_map","mio_coastmap","mio_op_garage","ed_after_frame");
+ /* ★v3.5 ★虎雪 12-01：ROAD に入る場面の「キーが光って武器に変わる」絵は、その子の opening_road_{key}（10人ぶんある）。
+    op の場面で opening_road（YUKI の絵）を指していたら、その子の絵を先に見る形にする（③の6人＋β の3人。YUKI はそのまま）。weapon_{key} は使わない＝opening_road_{key} でそろえる */
+ ["hina","momo","nana"].forEach(l=>story.push("opening_road_"+l));
+ if(typeof TEXT!=="undefined"&&TEXT.scenes){["hina","momo","nana","sora","kaede","rin","luna","kuro","mio"].forEach(l=>{const sc=TEXT.scenes[l+"_op"];if(!sc)return;const fix=b=>typeof b==="string"&&/(^|\|)opening_road(\||$)/.test(b)&&!b.includes("opening_road_"+l)?("opening_road_"+l+"|"+b):b;
+   sc.bg=fix(sc.bg);if(Array.isArray(sc.bgs))sc.bgs.forEach(x=>{x[1]=fix(x[1])})})}
  ALLY3.storyArt=story;
  // その子のボスの前＝その子のボスの一枚絵（なければ今の fx:boss_intro）。エンディングの地図の行（text 20-8・21-8・22-8・23-8）
  if(typeof TEXT!=="undefined"&&TEXT.scenes){for(const c of C6){const s=TEXT.scenes[lc(c)+"_boss_pre"];if(s&&s.bg==="fx:boss_intro")s.bg=lc(c)+"_boss|fx:boss_intro"}
   const MAP={rin:["rin_map",8,11],luna:["luna_starmap",8,10],kuro:["kuro_map",9,12],mio:["mio_coastmap",10,11]};
   for(const l in MAP){const s=TEXT.scenes["ed1_"+l];if(!s||!s.bgs)continue;const [m,a,b]=MAP[l],back=s.bgs[s.bgs.length-1][1];if(s.bgs.some(x=>String(x[1]).startsWith(m)))continue;s.bgs.push([a,m+"|"+back],[b,back])}}
  if(typeof addEventListener==="function")addEventListener("load",()=>{let n=0;const t=setInterval(()=>{if(++n>60)return clearInterval(t);if(!window.ART_HAVE)return;clearInterval(t);
-  story.map(SP).forEach(p=>{if(ART_HAVE.has(p))return;const im=new Image();im.onload=()=>ART_HAVE.add(p);im.src=p})},100)})}
+  story.map(SP).forEach(p=>{if(ART_HAVE.has(p))return;ALLY3.probeImg(p,()=>ART_HAVE.add(p))})},100)})}
 /* ★v1.0 奥義18枚のカットイン（グラフィック班が作り始め）：assets/c2/cutin/c2/revremit_og_cutin_<og>.png が読めたら OUGI_ART に足す（なければ白い閃光＝①のまま） */
 if(typeof addEventListener==="function")addEventListener("load",()=>{if(typeof OUGI_ART==="undefined"||typeof CARDS==="undefined")return;
- Object.keys(CARDS).filter(k=>CARDS[k].r==="OG"&&ALLY3.chars.includes(CARDS[k].own)&&!OUGI_ART[CARDS[k].og]).forEach(k=>{const og=CARDS[k].og,p=`assets/c2/cutin/c2/revremit_og_cutin_${og}.png`,im=new Image();
-  im.onload=()=>{OUGI_ART[og]={cutin:p,cutin1:null,spr:null};if(window.ART_HAVE)ART_HAVE.add(p)};im.src=p})});
+ Object.keys(CARDS).filter(k=>CARDS[k].r==="OG"&&ALLY3.chars.includes(CARDS[k].own)&&!OUGI_ART[CARDS[k].og]).forEach(k=>{const og=CARDS[k].og,p=`assets/c2/cutin/c2/revremit_og_cutin_${og}.png`;
+  ALLY3.probeImg(p,()=>{OUGI_ART[og]={cutin:p,cutin1:null,spr:null};if(window.ART_HAVE)ART_HAVE.add(p)})})});
 
 /* ★v1.1 仲間の通信（text v0.22.63 29-8・29-9）：①の duoShow（TEXT.duo・TEXT.banter）にそのまま乗せる。
    ①その組の文（29-2〜29-5・29-7・29-9）があればそれ ②なければ duo_any_{仲間}_{場面}_{n}（仲間の通信の1行だけ・走る子の行は出さない） */
@@ -351,3 +358,8 @@ if(typeof TEXT!=="undefined"&&TEXT.ally3&&TEXT.ally3.duoAny){const X=TEXT.ally3,
 
 /* ★v2.1 audio.js v0.36：車ごとのエンジン音。①の SND.car() に voice（走る子の小文字）を足す（①が足したら同じ値なので何もしない） */
 if(typeof SND!=="undefined"&&typeof SND.car==="function"&&!SND.car.__a3v){const c0=SND.car;SND.car=function(){const r=c0.apply(this,arguments)||{};if(r.voice==null)r.voice=((typeof G!=="undefined"&&G&&G.char)||"YUKI").toLowerCase();return r};SND.car.__a3v=1}
+
+/* ★v3.5 絵の受け渡しの見方（①・QA 用）：読みこみのあとにコンソールで ALLY3.artReport() → 読めていない③の絵の場所の一覧（カード・話の絵・五線の部品） */
+ALLY3.artReport=function(){const H=window.ART_HAVE||new Set(),C=typeof CARD_ART==="function"?CARD_ART:(id=>`assets/c2/cards/c2/revremit_card_art_c2_${id}_50x38.png`),SH=window.CARD_SHEET_ART||{};
+ const cards=(ALLY3.cardArt||[]).filter(id=>!H.has(C(id))&&!SH[id]).map(C),story=(ALLY3.storyArt||[]).map(n=>`assets/c2/story/c2/revremit_story_${n}.png`).filter(p=>!H.has(p));
+ return{cards,story,parts:ALLY3.partsOK?[]:["assets/c2/ui/c2/newfour/revremit_ui_sora_staff.png ほか"],n:{cards:(ALLY3.cardArt||[]).length,story:(ALLY3.storyArt||[]).length}}};
