@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.250（β2）";
+const VERSION="試作 v0.22.251（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -266,9 +266,9 @@ function showMap(){
     h+=`<div class="yogiri${hy?" art":""}" onclick="yogiriHelp()" style="left:${x0}px;top:${YT}px;width:${640-x0}px;height:${H}px">`+
       (hy?`<div class="ygb" style="left:${EW}px;height:${H}px;background:url('${artURL(yg)}') left bottom/640px 168px repeat-x"></div><div class="ygf" style="left:${EW}px;height:${H-168}px;${artHave(yf)?`background:url('${artURL(yf)}') left bottom/128px 64px repeat`:"background:#161b2d"}"></div>`
         +`<div class="yge${artHave(ye)?" art":""}" style="width:${artHave(ye)?48:EW}px;height:${H-18}px;${artHave(ye)?`background:url('${artURL(ye)}') left top/48px 128px repeat-y`:""}"></div>`/* ★v0.22.165 AD v1.26：edge_side は 48×128・右 8 列は fill に重なる（fill は左から 40 で始まる）・下は雲の絵のふち（下から18）まで */:"")+
-      `<div class="ygl small" style="left:${EW+6}px;top:${62-YT}px">${esc(U.fog_map_cloud||U.yogiri_line||`霧の夜：${FV0}段先まで見える`)}</div><div class="ygn" style="left:${EW}px;top:${Math.round(H/2)-14}px">${rubyTxt(U.fog_map_name||U.yogiri_name||"夜霧")}</div></div>`}
+      `<div class="ygl small" style="left:${EW+6}px;top:${62-YT}px" data-ygl="1">${esc(U.fog_map_cloud||U.yogiri_line||`霧の夜：${FV0}段先まで見える`)}</div><div class="ygn" style="left:${EW}px;top:${Math.round(H/2)-14}px">${rubyTxt(U.fog_map_name||U.yogiri_name||"夜霧")}</div></div>`}
   h+=heatBar(476,22,true);/* ★v0.22.131（★v0.22.153 回復の字は炎の左） */
-  {const cur=G.map[G.row]||[],ws=[...new Set(cur.map(n=>n.wx).filter(w=>w&&w!=="dry"))];if(ws.length)h+=`<div class="wxleg small" ${at(8,40,560,16)}>${ws.map(w=>`<b class="wx-${w}">${esc(wxName(w))}${wxFav(w)?"★":""}</b>：${esc(wxFav(w)?wxLine(w).split("／")[0]+"（得意＝悪い所なし）":wxLine(w))}`).join("　")}</div>`}/* ★v0.22.126 今の段の天候の1行 */
+  {const cur=G.map[G.row]||[],ws=[...new Set(cur.map(n=>n.wx).filter(w=>w&&w!=="dry"))];if(ws.length){const lw=560;/* ★v0.22.251 BUG-79：はみ出して切れていた1行を、天候ごとのかたまりで折り返す。夜霧の雲より上（z）に出し、雲の中の1行（.ygl）は天候の行の下へずらす */h+=`<div class="wxleg wrap small" ${at(8,40,lw,16)}>${ws.map(w=>`<span class="wxi"><b class="wx-${w}">${esc(wxName(w))}${wxFav(w)?"★":""}</b>：${esc(wxFav(w)?wxLine(w).split("／")[0]+"（得意＝悪い所なし）":wxLine(w))}</span>`).join(" ")}</div>`}}/* ★v0.22.126 今の段の天候の1行 */
   h+=`<div class="mparts" ${at(8,306,200,24)}>${G.parts.map(p=>`<span title="${esc(PARTS[p].n)}">${partIcon(p,24)}</span>`).join("")}</div><div class="small" ${at(150,312,420)}>チューニング：${Object.keys(TUNE).map(k=>TUNE[k][0]+G.tune[k]).join(" ")}</div>
   <div class="small dim" ${at(150,326,420)}>${G.bring.length?"ミニカー："+G.bring.map(m=>esc(m.rank)).join("・")+`（攻撃 +${Math.round((G.atkBonus||0)*100)}%）`:""}</div>
   <button class="mini" ${at(576,326,56,28)} onclick="showDeckList()">デッキ</button><button class="mini optb" ${at(576,22,56,30)} onclick="showOpts()">設定</button>`;/* ★v0.22.11 */
@@ -1031,3 +1031,7 @@ function ghostPick(k){SND.se("ui_ok");if(k==="part"){partsChoice("ゴースト�
 
 /* ★v0.22.249 text 68章：エコの説明・札をキャラと夜で読みわける。{key}_{CHAR}_N5（N5 から）→ {key}_{CHAR} → {key}（noBase のときは共通の文に落ちない） */
 function driveTxt(key,noBase){const T=TEXT.ui||{},c=G&&G.char,n5=(G&&G.night||0)>=5;return(n5&&T[key+"_"+c+"_N5"])||T[key+"_"+c]||(noBase?"":T[key]||"")}
+/* ★v0.22.251 BUG-79：天候の行が2行以上になったら、夜霧の雲の中の1行（.ygl）をその下へずらす */
+function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg"),Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
+{const _sm=showMap;showMap=function(){const r=_sm.apply(this,arguments);wxLegFit();setTimeout(wxLegFit,0);return r}}
+if(typeof fsAll==="function"){const _fa=fsAll;fsAll=function(){const r=_fa.apply(this,arguments);wxLegFit();return r}}
