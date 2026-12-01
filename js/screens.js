@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.227（β2）";
+const VERSION="試作 v0.22.228（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -247,6 +247,7 @@ const MAP_ART=k=>`assets/c2/map/c2/revremit_map_bg_${AREA_BG[k]||k}.png`;
 function showMap(){
   setScreen("map");setScene("dim");closeModal();saveRun({s:"map"});SND.red(0);SND.areaBgm("map");if(G.row===0&&!G.duoStart){G.duoStart=1;setTimeout(()=>{if(window.SCREEN==="map")duoShow("runstart")},700)}/* ★v0.22.132 ランのはじめ（★v0.22.135 専用の文） */
   const ai=areaIdx(),rows=G.map.map((r,i)=>[r,i]).filter(([r])=>r[0].a===ai),cols=rows.length,step=Math.floor(620/cols),AR=AREAS[ai];
+  {const cap=tuneCap();if(cap>(G.tuneCapN||5)){G.tuneCapN=cap;const U=TEXT.ui||{},a=cap===6?4:5;setTimeout(()=>{if(window.SCREEN==="map")try{toast2((U["tune_cap_up_"+a]||`チューンの上限 +1（エリア${a}）`)+"　"+(U["tune_cap_up_"+a+"_sub"]||""),300,3500)}catch(e){}},900)}}/* ★v0.22.228 design 26-23・text 63-1：その夜のランで初めてエリア4（5）に入ったとき1回 */
   const bgp=MAP_ART(AR.key);
   let h=(artHave(bgp)?`<img class="px" src="${artURL(bgp)}" ${at(0,0,640,360)}>`:"")+hud(4)+`<div class="h" ${at(8,20,400)}>エリア${ai+1}　${esc(AR.n)}<span class="small dim">　${G.row-rows[0][1]+1}/${cols}段</span>${(()=>{const F=typeof nightFace==="function"&&nightFace(G.night);return F&&G.night>=1?`<span class="small nface">　${esc(F.n)}</span>`:""})()}</div>`;/* ★v0.22.139 夜の顔 */
   const FV0=(typeof nightFace==="function"&&nightFace(G.night)||{}).fogView,fogC=FV0?rows.findIndex(([r,i])=>i>G.row+FV0):-1;/* ★v0.22.157 design 24-9 c：見えない所は「夜霧」の雲（1枚）・上に1行 */
@@ -556,7 +557,7 @@ function showShop(n){{const T=G.ticket;if(T&&T.k==="discount"&&!T.shop){T.shop=n
   /* ★背景 shop：奥の壁にメニューの板（チューン5つ）、カウンターの上に目玉商品、カウンターの前に値札・割引券・「店を出る」 */
   let h=hud()+`<div class="hdr" ${at(100,24,440,18)}>チューニングショップ${n.sale?"　セール −30%":""}</div>${n.sale?`<i class="badge sale" ${at(506,27,30,12)}></i>`:""}<div class="sign board" ${at(96,42,448,170)}></div>`;
   Object.keys(TUNE).forEach((k,i)=>{const pr=tunePrice(k,n,ut);
-    h+=`<div class="shoprow two" ${at(104,48+i*32,432,30)}><div class="tx"><b>${TUNE[k][0]}</b> <span class="lv">${"■".repeat(G.tune[k])}${"□".repeat(5-G.tune[k])}</span><br><span class="small dim">${esc(TUNE[k][1])}</span></div>
+    h+=`<div class="shoprow two" ${at(104,48+i*32,432,30)}><div class="tx"><b>${TUNE[k][0]}</b> <span class="lv">${"■".repeat(G.tune[k])}${"□".repeat(Math.max(0,tuneCap()-G.tune[k]))}</span><br><span class="small dim">${esc(TUNE[k][1])}</span></div>
     ${pr!=null?`${priceTag(pr,TUNE_PRICE[G.tune[k]],G.money>=pr)}<button class="u9" ${G.money>=pr?"":"disabled"} onclick="uiBuyTune('${k}')">上げる</button>`:`<span class="dim">最大</span>`}</div>`});
   if(n.feat&&n.featPart){const pr=shopPrice(featCost(),n,ut);
     h+=(n.featBought?"":`<div class="onctr" ${at(124,222,48,48)}>${partIcon(n.featPart,48)}</div>`)+

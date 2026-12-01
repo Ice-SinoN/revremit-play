@@ -240,9 +240,11 @@ function fuseCards(o){const a=G.deck[o.ia],b=G.deck[o.ib];if(!a||!b||a.id!==o.a|
   [o.ia,o.ib].sort((x,y)=>y-x).forEach(i=>G.deck.splice(i,1));const c=inst(o.id);if(o.up)c.up=true;G.deck.push(c);(G.st.fused=G.st.fused||[]).push(o.id);
   try{const p=SAVE.cur.profile;p.codex=p.codex||{};p.codex.fuse=p.codex.fuse||{};p.codex.fuse[o.id]=1}catch(e){}return c}
 function upgradeTargets(){return G.deck.map((c,i)=>[c,i]).filter(([c])=>canUpgrade(c)).map(([,i])=>i)}
-function tunePrice(k,shop,useTicket){const lv=G.tune[k];if(lv>=5)return null;return shopPrice(TUNE_PRICE[lv],shop,useTicket)}
+/* ★v0.22.228 design 26-23：チューンの上限。3エリアの夜はいつも 5、4・5エリアの夜はエリア4 に入ったら 6・エリア5 で 7（5＋max(0, いまのエリアの番号−3)） */
+function tuneCap(){try{if(!G||!G.map||!G.map.length)return 5;const nA=G.map[G.map.length-1][0].a+1;if(nA<=3)return 5;return 5+Math.max(0,Math.min(nA,areaIdx()+1)-3)}catch(e){return 5}}
+function tunePrice(k,shop,useTicket){const lv=G.tune[k];if(lv>=tuneCap())return null;return shopPrice(TUNE_PRICE[lv],shop,useTicket)}
 function shopPrice(x,shop,useTicket){let v=x;if(shop&&shop.sale)v=Math.round(v*RULES.sale);if(has("etc"))v=Math.round(v*0.8);if(useTicket)v=Math.round(v*RULES.ticket);const T=G&&G.ticket;if(T&&T.k==="discount"&&shop&&T.shop===shop)v=Math.max(Math.round(x*0.5),Math.round(v*0.8));/* ★② v0.5.20 design v0.11.153：整備チケットの割引は 20%（ほかと重ねて最大 50%） *//* ★v0.22.65 整備チケット：最初のショップ 30% 引き（ほかと重ねて最大 50% 引き） */return v}
-function buyTune(k,price,useTicket){if(G.tune[k]>=5||G.money<price)return false;G.money-=price;if(useTicket&&G.tickets>0)G.tickets--;G.tune[k]++;
+function buyTune(k,price,useTicket){if(G.tune[k]>=tuneCap()||G.money<price)return false;G.money-=price;if(useTicket&&G.tickets>0)G.tickets--;G.tune[k]++;
   if(k==="engine"){G.maxhp+=10;G.hp+=10}return true}
 /* 目玉商品：お金はパーツが本当に入ったときだけ払う（BUG-01） */
 function buyFeat(shop,price,useTicket,idx){if(shop.featBought||G.money<price)return false;
@@ -290,7 +292,7 @@ function perfChainAdd(n){n=n==null?B.perfChain||0:n;const R=RULES.perfChain||{st
 function grade(rpm){const b=bandRange();if(B.forcePerfect||has("dogmt"))return"perfect";if(has("launch")&&!B.launchUsed)return"perfect";if(rpm>=b.clo&&rpm<=b.chi)return"perfect";if(rpm>=b.lo&&rpm<=b.hi)return"good";return rpm<b.lo?"early":"late"}
 const GRADE_JP={perfect:"パーフェクト",good:"グッド",early:"早すぎ",late:"遅い"};
 /* ★ガソリン（design 0-1） */
-function maxGas(){const g=RULES.gasMax+(G.tune.light>=3?1:0)+(G.tune.light>=5?1:0),D=driveDef(),dg=D?driveGas(B.drive||"eco"):0;return dg?Math.max(g,Math.min(RULES.driveGasCap||7,g+dg)):g}
+function maxGas(){const g=RULES.gasMax+(G.tune.light>=3?1:0)+(G.tune.light>=5?1:0)+(G.tune.light>=7?1:0)/* ★v0.22.228 段7 */,D=driveDef(),dg=D?driveGas(B.drive||"eco"):0;return dg?Math.max(g,Math.min(RULES.driveGasCap||7,g+dg)):g}
 /* ★v0.22.98 design 14-3③ ドライブモード（AT だけ）：B.drive＝"eco"|"sport"（番のはじめに1回だけ切りかえ・初めはエコ・次の番もそのまま） */
 function driveOn(){return !!(G&&G.mode==="AT"&&RULES.drive&&G.char!=="MIO"&&!RULE().noDrive)}/* ★design 14章の追記：MIO（CVT）にはドライブモードを出さない（③のキャラは rule.noDrive でも外せる） */
 function driveDef(){return driveOn()&&B?RULES.drive[B.drive||"eco"]:null}
