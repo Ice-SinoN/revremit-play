@@ -9,7 +9,7 @@ with sync_playwright() as p:
   pg.evaluate("()=>{qaSetProgress({slot:1,nightMax:3,chars:['HINA','MOMO','NANA'],tutorial:true});OPTS.banter=false}")
   o={}
   for ch in ["HINA","NANA","YUKI","MOMO"]:
-    o[ch]=pg.evaluate("""()=>{const R={};qaNewRun({mode:'MT',night:2});G.ghostRec=%s;G.ghostP=1;ghostRoll(1);startBattleState('__ghost');const e=B.e;R.gg=e.gg&&e.gg.k;R.gim=e.gimTxt;
+    o[ch]=pg.evaluate("""()=>{const R={};delete ENEMIES.__ghost;for(let i=0;i<20;i++){qaNewRun({mode:'MT',night:2});if(G.map.flat().some(n=>n.a===1&&n.k==='elite'))break}/* ★v0.22.242 QA：エリア2にエリートがないマップでは作り直す・前のゴーストを消す */G.ghostRec=%s;G.ghostP=1;ghostRoll(1);startBattleState('__ghost');const e=B.e;R.gg=e.gg&&e.gg.k;R.gim=e.gimTxt;
       const h0=e.hp;B.pTurns=0;hitEnemy(20);R.t0=h0-e.hp;B.pTurns=2;const h1=e.hp;hitEnemy(20);R.t2=h1-e.hp;
       const bl=[];e.hp=e.maxhp;e.gLow=0;e.gAct=0;for(let i=0;i<3;i++){B.cards=i===0?9:3;B.over=false;enemyStep();bl.push(e.block)}R.bl=bl;e.hp=Math.floor(e.maxhp*0.4);B.cards=0;enemyStep();R.low=e.block;enemyStep();R.low2=e.block;return R}"""%rec(ch))
   R["o"]=o

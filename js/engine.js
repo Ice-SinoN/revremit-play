@@ -343,7 +343,7 @@ function startPlayerTurn(first){
   // AT：番のはじめに回転が低ければ自動で1段シフトダウン（design 0-7）
   if(!first&&G.mode==="AT"&&RULES.atAutoDown&&B.gear>0&&B.rpm<RULES.atAutoDown){B.gear--;B.rpm=Math.round(B.rpm/car().downDiv/100)*100;addLog(`自動シフトダウン → ${B.gear+1}速`);ev({k:"down",auto:1})}
   // ★v0.22.1 MT の詰みの救済（design 0-8・5-1b mtLockDraw）：MT・1速・手札に打てるカードが1枚もない番だけ1枚引く
-  if(!first&&RULES.mtLockDraw&&G.mode==="MT"&&B.gear===0&&B.hand.length&&!B.hand.some(c=>preview(c).ok)&&drawN(1))addLog("打てるカードがないので1枚引いた（救済）");
+  if(!first&&RULES.mtLockDraw&&G.mode==="MT"&&B.hand.length&&!B.hand.some(c=>preview(c).ok)&&drawN(1))/* ★v0.22.242 ③の見つけ（SORA N10・11 で戦闘が終わらない）：ギアによらず（いちばん上のギアでクイックシフトだけ、など） */addLog("打てるカードがないので1枚引いた（救済）");
   addLog(`— あなたの番（${B.gear+1}速・${B.rpm}回転・ガソリン ${B.gas}）`);
 }
 /* 自動シフト（AT）／シフトできるか（MT） */
@@ -631,7 +631,7 @@ function playCard(i,shift){
 function finish(r){if(!B.over)ev({k:r});B.over=true;B.result=r;if(r==="dead")G.hp=Math.max(0,G.hp);return r}
 /* ガソリン0で、0目盛りで打てるカードがないなら相手の番 */
 function checkAP(){if(B.gas<=0&&!B.hand.some(c=>gasOf(c)===0&&preview(c).ok)){addLog("ガソリンを使い切った → 相手の番へ");ev({k:"gasout"});return turnEnd(true)}return"ok"}
-function parkBase(){const P=RULES.atParkGas,cvt=typeof RULE==="function"&&(RULE()||{}).cvt;return P&&!cvt?((G&&G.night||0)>=8?P.n8:P.base):RULES.gasPark}/* ★v0.22.238 design 26-28・★v0.22.240 MIO（CVT）は 2 のまま（26-28「MIO はさわらない」） */
+function parkBase(){const P=RULES.atParkGas,R=typeof RULE==="function"&&RULE()||{},keep=R.cvt||R.atParkKeep||(P&&P.keep||[]).includes(G&&G.char);return P&&!keep?((G&&G.night||0)>=8?P.n8:P.base):RULES.gasPark}/* ★v0.22.238 design 26-28・★v0.22.240 MIO（CVT）は 2 のまま（26-28「MIO はさわらない」） */
 function parkCost(){const k=parkBase();return B.htTurn?Math.max(0,k-1):k}
 function downCost(){return has("seq")||B.htTurn?0:RULES.gasDown}
 function parking(){
