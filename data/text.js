@@ -317,3 +317,6 @@ Object.assign(TEXT.scenes,{
 
 /* ★v0.22.228 text-add v0.22.89 63章（チューンの上限・強化ずみの報酬） */
 Object.assign(TEXT.ui,{tune_cap_up_4:"チューンの上限 +1（エリア4）",tune_cap_up_4_sub:"ショップで、6段目まで上げられる。",tune_cap_up_5:"チューンの上限 +1（エリア5）",tune_cap_up_5_sub:"ショップで、7段目まで上げられる。",reward_up_note:"強化ずみで見つかった（シムで強化はできない）",sim_up_already:"もう強化ずみ"});
+
+/* ★v0.22.233 夜の説明（準備の画面で夜の名前をタップ）・ナイトレイスの N9 からの文 */
+try{Object.assign(TEXT.ui,{night_rule_head:"夜の決まり",night_info_tap:"夜の名前をタップで、その夜の説明",gim_rage_every:"{n}回動くごとに攻撃 +1"})}catch(e){}

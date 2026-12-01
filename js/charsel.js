@@ -76,7 +76,7 @@ function renderReady(){const ch=curChar(),mode=S.flow.mode,ms=csModes(ch),n=curN
    <div class="sign rdy" ${at(172,30,456,230)}>
     <div class="rdr"><span class="rl">${esc(CST("cs_mode","走りかた"))}</span>${ms.map(m=>csBtn(m===mode?"btn120":"btn120sub","rdm",m==="BIKE"?"自転車":m,`readyMode('${m}')`)).join("")}</div>
     <div class="small dim rdt">${esc(CST("cs_mode_"+mode,CS_MODE_TXT[mode]||""))}</div>
-    <div class="rdr"><span class="rl">${esc(CST("cs_night","夜"))}</span>${csArrow("l",n<=1,"readyNight(-1)")}<b class="rdn">${esc(lab)}</b>${csArrow("r",n>=mx,"readyNight(1)")}${starHTML(clearedNight(ch,mode==="AT"?"AT":"MT",n),"")}<span class="small dim">${nightRules(n).noBlow||n<3?"ブローなし":"ブローあり"}</span>${(()=>{const F=typeof nightFace==="function"&&nightFace(n);return F?`<span class="small nface" title="${esc(F.l)}">　${esc(F.n)}</span>`:""})()}</div>
+    <div class="rdr"><span class="rl">${esc(CST("cs_night","夜"))}</span>${csArrow("l",n<=1,"readyNight(-1)")}<b class="rdn" style="cursor:pointer" onclick="showNightInfo(${n})">${esc(lab)}</b>${csArrow("r",n>=mx,"readyNight(1)")}${starHTML(clearedNight(ch,mode==="AT"?"AT":"MT",n),"")}<span class="small dim">${nightRules(n).noBlow||n<3?"ブローなし":"ブローあり"}</span>${(()=>{const F=typeof nightFace==="function"&&nightFace(n);return F?`<span class="small nface" style="cursor:pointer" onclick="showNightInfo(${n})" title="${esc(F.l)}">　${esc(F.n)}</span>`:""})()}</div>
     ${TREE[ch]?`<div class="rdr"><span class="rl">${esc(CST("cs_tree","型"))}</span>${[0,1,2].map(i=>`<button class="u9 rdtr${(treeData(ch).cur||0)===i?" main":""}" onclick="readyTree(${i})">${esc(treeName(ch,i))}</button>`).join("")}</div>`:""}
     <div class="rdr"><span class="rl">${esc(CST("cs_mc","ミニカー"))}</span>${[0,1].map(i=>{const m=bring[i];return`<button class="rdmc${m?" on":""}${csPart("minicar_empty")?" img":""}" style="${csPart("minicar_empty")?`--mi:url('${csPart(m?"minicar_filled":"minicar_empty")}')`:""}" onclick="readyMc()">${m?`${typeof mcIcon==="function"?mcIcon(m,24,"mci"):""}<span class="small">${esc(m.char)}・${esc(m.rank)}</span>`:`<span class="small dim">＋</span>`}</button>`}).join("")}</div>
     ${readyTicket()}</div>
@@ -93,3 +93,7 @@ function readyTicket(){if(typeof farmData!=="function")return"";const t=farmData
 function readyTk(){const t=[...new Set((farmData().tickets||[]))],L=[null].concat(t),i=L.indexOf(S.flowTicket||null);S.flowTicket=L[(i+1)%L.length];SND.se("ui_ok");renderReady()}
 function readyBack(){SND.se("ui_cancel");S.flowReady=false;showCharSel()}
 function readyGo(){S.flowReady=false;runGo()}
+
+/* ★v0.22.233 QA・窓口のおすすめ：夜を選ぶ準備の画面で、夜の名前（NIGHT n・夜の顔）をタップすると、その夜の説明（text 44章の夜の顔＝見出し・説明・一言）と夜の決まりの1行（NIGHTS[n-1].add）を出す */
+function showNightInfo(n){try{const U=TEXT.ui||{},N=NIGHTS[n-1]||{},lab=n===NIGHTS.length?U.night_last:(U.night_label||"NIGHT {n}").replace("{n}",n),fc=U["night_face_"+n],fd=U["night_face_"+n+"_d"],ff=U["night_face_"+n+"_f"];SND.se("ui_ok");
+  modal(`<div class="h">${esc(lab)}${fc?"　"+esc(fc):""}</div>${fd?`<div class="small">${esc(fd)}</div>`:""}${ff?`<div class="small dim">${esc(ff)}</div>`:""}${N.add?`<div class="small" style="margin-top:6px">${esc(U.night_rule_head||"夜の決まり")}：${esc(N.add)}</div>`:""}<div style="margin-top:8px;text-align:center"><button class="u9 main" onclick="closeModal()">${esc(U.ok||"OK")}</button></div>`)}catch(e){}}

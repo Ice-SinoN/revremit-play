@@ -272,6 +272,7 @@ function startBattleState(key){
      redT:0,limitGuard:false,turnAtkAdd:0,ftStep:0,ftAcc:0,openAir:0,chainNext2:false,jinbaT:false,nextGas:0,paddleT:false,lastGrade:null,perfStreak:0,onPerf:[],phoenix:0,phoenixUsed:false,retry:false,lastHitRaw:0,lastHitThru:0,atkAdd:0,dryT:0,spikeUsed:false,chainCarry:0,qrN:0,qrT:0,studUid:null,playRed:false,
      enemyActed:false,log:[],ev:[],over:false,result:null};
   G.st.battles++;
+  {const re=(NR()||{}).rageEvery||{};if(re[key]&&B.e.rage){B.e.rageEvery=re[key];B.e.gimTxt=((TEXT.ui||{}).gim_rage_every||"{n}回動くごとに攻撃 +1").replace("{n}",re[key])}}/* ★v0.22.233 */
   if(hid){B.e.n="ロストライン";/* ★v0.22.5 text 12-5・17-2 #7 */addLog(`裏道：${UNLOCK.hiddenTurns}ターン以内に倒す（こえたら逃げられる）`)}
   addLog(`${B.e.n} があらわれた。${E.gimTxt?"（"+E.gimTxt+"）":""}`);
   if(E.first){addLog(`${E.n} が先に動いた`);const r=enemyStep();if(r)return finish(r),B}
@@ -702,7 +703,7 @@ function enemyStep(){
   if(e.morph&&e.pi>=pat.length){e.pi=0;e.mi++}
   ev({k:"eact",p:p[0]});
   ENEMY_OPS[p[0]](e,...p.slice(1));
-  if(e.rage)e.atkUp+=e.rage;
+  if(e.rage){const ev2=e.rageEvery|0;if(ev2>1){e.rageN=(e.rageN|0)+1;if(e.rageN%ev2===0)e.atkUp+=e.rage}else e.atkUp+=e.rage}/* ★v0.22.233 rageEvery（N9 からのナイトレイス） */
   if(e.accel&&e.spdUp<6)e.spdUp+=e.accel;
   if(e.noise>0)e.noise--;
   e.next+=100/(e.spd+e.spdUp);
