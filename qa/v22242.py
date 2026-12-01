@@ -13,9 +13,10 @@ with sync_playwright() as p:
   for ch,x in v["park"].items():
     want=[2,2,2] if ch in("HINA","RIN") else [2,1,1]
     if x!=want:R["ng"].append(["park",ch,x])
+  # ★v0.22.247 design 26-33：救済は1速だけにもどした＝いちばん上のギアでは引かない（シフトダウンで引ける＝qa/v22247.py）
   for k in ("top","top2"):
     x=v[k]
-    if x[0]=="err" or (x[0] is False and x[2]<=x[1]):R["ng"].append([k,x])
+    if x[0]=="err" or x[2]!=x[1]:R["ng"].append([k,x])
   b.close()
 R["errs"]=errs[:5]
 if errs:R["ng"].append(["errs",errs[:3]])
