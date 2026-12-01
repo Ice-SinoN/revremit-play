@@ -631,7 +631,7 @@ function playCard(i,shift){
 function finish(r){if(!B.over)ev({k:r});B.over=true;B.result=r;if(r==="dead")G.hp=Math.max(0,G.hp);return r}
 /* ガソリン0で、0目盛りで打てるカードがないなら相手の番 */
 function checkAP(){if(B.gas<=0&&!B.hand.some(c=>gasOf(c)===0&&preview(c).ok)){addLog("ガソリンを使い切った → 相手の番へ");ev({k:"gasout"});return turnEnd(true)}return"ok"}
-function parkBase(){const P=RULES.atParkGas;return P?((G&&G.night||0)>=8?P.n8:P.base):RULES.gasPark}/* ★v0.22.238 design 26-28 */
+function parkBase(){const P=RULES.atParkGas,cvt=typeof RULE==="function"&&(RULE()||{}).cvt;return P&&!cvt?((G&&G.night||0)>=8?P.n8:P.base):RULES.gasPark}/* ★v0.22.238 design 26-28・★v0.22.240 MIO（CVT）は 2 のまま（26-28「MIO はさわらない」） */
 function parkCost(){const k=parkBase();return B.htTurn?Math.max(0,k-1):k}
 function downCost(){return has("seq")||B.htTurn?0:RULES.gasDown}
 function parking(){

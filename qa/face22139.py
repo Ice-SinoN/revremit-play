@@ -12,7 +12,7 @@ with sync_playwright() as p:
     if w==640:
       e=pg.evaluate("""()=>{const R={};const cnt=n=>{const c={};for(let i=0;i<40;i++){newRunState('MT','YUKI',[],null,{night:n});G.map.flat().forEach(x=>{if(x.wx){c[x.wx]=(c[x.wx]||0)+1}})}const t=Object.values(c).reduce((a,b)=>a+b,0);return Object.fromEntries(Object.entries(c).map(([k,v])=>[k,Math.round(v/t*100)]))};
         R.n1=cnt(1);R.n2=cnt(2);R.n3=cnt(3);R.n4=cnt(4);
-        newRunState('MT','YUKI',[],null,{night:2});const el=G.map.flat().find(x=>x.k==='elite');R.sp=nodeEnemy(el);R.spE=ENEMIES[R.sp]&&[ENEMIES[R.sp].n,JSON.stringify(ENEMIES[R.sp].pat).includes('mud')];
+        newRunState('MT','YUKI',[],null,{night:2});let el=null;for(let i=0;i<30&&!el;i++){newRunState('MT','YUKI',[],null,{night:2});el=G.map.flat().find(x=>x.k==='elite'&&x.wx==='rain')}/* ★v0.22.239 design 26-29：雨のマスのエリートだけ */;R.sp=nodeEnemy(el);R.spE=ENEMIES[R.sp]&&[ENEMIES[R.sp].n,JSON.stringify(ENEMIES[R.sp].pat).includes('mud')];
         newRunState('MT','YUKI',[],null,{night:1});R.n1el=nodeEnemy(G.map.flat().find(x=>x.k==='elite'));
         const fr=n=>{newRunState('MT','YUKI',[],null,{night:n});G.ul=null;let f=0,t=0;for(let i=0;i<1500;i++)rewardOptions('battle').forEach(id=>{t++;if(JSON.stringify(CARDS[id].fx||[]).includes('"frz'))f++});return f/t};R.f3=fr(3);R.f4=fr(4);return R}""")
       R["eng"]=e
