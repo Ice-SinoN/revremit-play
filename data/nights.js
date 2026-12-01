@@ -10,7 +10,7 @@ const NIGHT_FACE={1:{n:"はじめての夜",l:"いつもの ROAD"},2:{n:"雨の�
 function nightFace(n){return NIGHT_FACE[n]||null}
 const NIGHTS=[
  {n:1, add:"ふつうの夜（ここが基準）・ブローなし",                         open:{chars:["HINA"],story:["n1"]}},
- {n:2, add:"敵の体力 ×2.0・エリートのマスが出やすい（エリートはスプラッシュ）",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
+ {n:2, add:"敵の体力 ×2.0・エリートのマスが出やすい・分かれ道が1つ（雨のエリートはスプラッシュ）",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
  {n:3, add:"敵の体力 ×2.0・ブローあり",                                 open:{chars:["NANA"],story:["n3"],parts:["dogmt","synchro"]}},
  {n:4, add:"敵の体力 ×2.0",                              open:{chars:[],next:"SORA",story:["n4"],parts:["studless","spike"]}},
  /* ★v0.22.231 add の数を今の表にそろえた（NIGHT_HP 26-21・エリート 26-22・攻撃 26-22） */
