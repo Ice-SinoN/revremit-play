@@ -13,13 +13,14 @@ const NIGHTS=[
  {n:2, add:"エリートのマスが出やすい・敵の体力 ×2.0",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
  {n:3, add:"ブローあり・敵の体力 ×2.0",                                 open:{chars:["NANA"],story:["n3"],parts:["dogmt","synchro"]}},
  {n:4, add:"敵の体力 ×2.0",                              open:{chars:[],next:"SORA",story:["n4"],parts:["studless","spike"]}},
- {n:5, add:"ボスのあとの回復 30% → 10%・敵の体力 ×2.7",                 open:{chars:["KAEDE"],story:["n5"],parts:["subcon","qrelease"]}},
- {n:6, add:"エリートの体力・攻撃 +20%・敵の体力 ×2.9",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
- {n:7, add:"敵の攻撃 +10%・敵の体力 ×3.1",                              open:{chars:["LUNA"],story:["n7"]}},
- {n:8, add:"お金が少ない（最初 0・戦闘のお金 −20%）・敵の体力 ×3.3",    open:{chars:["MIO"],story:["n8"]}},
- {n:9, add:"ボスの体力 +15%・敵の体力 ×3.5",                            open:{chars:["KURO"],story:["n9"]}},
- {n:10,add:"初めのデッキに泥はね1枚・敵の体力 ×3.7",                    open:{story:["n10"]}},
- {n:11,add:"エンジン耐久の最大 −10・敵の体力 ×3.9",                     open:{story:["n11"]}},
+ /* ★v0.22.231 add の数を今の表にそろえた（NIGHT_HP 26-21・エリート 26-22・攻撃 26-22） */
+ {n:5, add:"ボスのあとの回復 30% → 10%・敵の体力 ×1.9",                 open:{chars:["KAEDE"],story:["n5"],parts:["subcon","qrelease"]}},
+ {n:6, add:"エリートの体力・攻撃 +10%・敵の体力 ×2.0",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
+ {n:7, add:"敵の体力 ×2.1",                              open:{chars:["LUNA"],story:["n7"]}},
+ {n:8, add:"お金が少ない（最初 0・戦闘のお金 −20%）・敵の体力 ×2.2",    open:{chars:["MIO"],story:["n8"]}},
+ {n:9, add:"ボスの体力 +15%・敵の攻撃 +10%・敵の体力 ×2.3",                            open:{chars:["KURO"],story:["n9"]}},
+ {n:10,add:"初めのデッキに泥はね1枚・敵の体力 ×2.4",                    open:{story:["n10"]}},
+ {n:11,add:"エンジン耐久の最大 −10・敵の体力 ×2.5",                     open:{story:["n11"]}},
 ];
 /* ★v0.22 β は NIGHT 4 まで（design 9-10・チーフ 11-18 10:26）。NIGHT 4 のクリアで「次の仲間は……？」だけ見せる */
 /* ★v0.22.197 design 26-7 ①：版の切りかえ BUILD＝"beta"（公開β：YUKI・HINA・MOMO・NANA・NIGHT 1〜4）／"full"（全員で遊べる版：10人・NIGHT 1〜11・ZERO）。
@@ -37,7 +38,7 @@ function nightRules(n){n=n||0;return{
   hpMul:n>0&&NIGHT_HP[n]||1,  // 敵の体力（全部）★v0.22.77 design 10-23 の表（v0.22.72 の N2 ×2.2・9-4 の N4 ×1.1 を置きかえ）
   areaHeal:n>=5?0.1:null,     // ボスのあとの回復
   eliteMul:n>=6?1.1:1,        // エリートの体力・攻撃（★v0.22.222 design 26-22：N6 から ×1.2 → ×1.1。N5 以下は 1。②の夜の顔・③の ld はエリートの倍率を持たない＝ここだけ）
-  atkMul:n>=7?1.1:1,          // 敵の攻撃（全部）
+  atkMul:n>=9?1.1:1,          // 敵の攻撃（全部）★v0.22.231 design 26-22：×1.1 を N7 → N9 から（クーペが N5 から負けの1〜2番目）
   money0:n>=8?0:null,goldMul:n>=8?0.8:1,
   bossMul:n>=9?1.15:1,        // ボスの体力
   startJam:n>=10?["mud"]:[],  // 初めのデッキ
