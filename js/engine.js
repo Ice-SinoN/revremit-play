@@ -303,7 +303,7 @@ function maxGas(){const g=RULES.gasMax+(G.tune.light>=3?1:0)+(G.tune.light>=5?1:
 /* ★v0.22.98 design 14-3③ ドライブモード（AT だけ）：B.drive＝"eco"|"sport"（番のはじめに1回だけ切りかえ・初めはエコ・次の番もそのまま） */
 function driveOn(){return !!(G&&G.mode==="AT"&&RULES.drive&&G.char!=="MIO"&&!RULE().noDrive)}/* ★design 14章の追記：MIO（CVT）にはドライブモードを出さない（③のキャラは rule.noDrive でも外せる） */
 function driveDef(){return driveOn()&&B?RULES.drive[B.drive||"eco"]:null}
-function driveGas(k){const D=RULES.drive[k];if(!D)return 0;const r=RULE()[k+"Gas"];return r!=null?r:(D.gas||0)}/* ★v0.22.110 ★虎雪 11-24 17:15・LD 11-65①：MOMO はエコのガソリン +1 なし（ecoGas:0） */
+function driveGas(k){const D=RULES.drive[k];if(!D)return 0;const R0=RULE(),r5=(G&&G.night||0)>=5?R0[k+"GasN5"]:null,r=r5!=null?r5:R0[k+"Gas"];/* ★v0.22.248 {k}GasN5（HINA） */return r!=null?r:(D.gas||0)}/* ★v0.22.110 ★虎雪 11-24 17:15・LD 11-65①：MOMO はエコのガソリン +1 なし（ecoGas:0） */
 function driveMult(k){const D=RULES.drive[k];if(!D)return RULES.atMult;const r=RULE()[k+"Mult"];if(r!=null)return r;return D.multN5!=null&&G&&(G.night|0)>=5?D.multN5:D.mult}/* ★v0.22.226 design 26-25：NIGHT 5 から multN5（エコ ×0.95）。キャラの決まり（HINA の sportMult など）が先 *//* ★v0.22.110 LD balance 11-65：キャラごとの倍率（HINA sportMult 0.9） */
 function atMultNow(){if(G.mode!=="AT")return 1;const D=driveDef();return D?driveMult(B.drive||"eco"):RULES.atMult}
 function canDrive(){return driveOn()&&B&&!B.over&&B.cards===0&&!B.driveT}
