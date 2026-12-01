@@ -40,7 +40,7 @@ const CARDS={
  tsurara:{yomi:"つららおとし",r:"R",mo:"atk_heavy",own:"YUKI",n:"氷柱落とし",t:"atk",c:3500,costGear:[3500,500,1000],gas:2,v:14,vu:21,band:"R",fx:[["atk","v"]],d:"{v}ダメージ。ギアが上がるほど回転が少なくてすむ（レッドゾーンで ×1.5）"},
  rinkai:{yomi:"りんかいひょうか",r:"E",mo:"atk_finisher",own:"YUKI",n:"臨界氷華",t:"atk",c:500,gas:1,v:30,vu:45,redOnly:1,fx:[["atk","v"]],d:"レッドゾーンのときだけ打てる。{v}ダメージ"},
  shimo:{yomi:"しもまとい",r:"C",mo:"guard",own:"YUKI",n:"霜纏い",t:"grd",c:2000,gas:1,v:3,vu:5,band:"M",fx:[["blkGear","v"]],d:"ギア×{v}の防御（今：{gv}）"},
- fubuki:{yomi:"ふぶきのおり",r:"R",own:"YUKI",n:"吹雪の檻",t:"dbf",c:2500,gas:1,v:3,vu:5,band:"M",fx:[["frz","v"],["noise",2]],d:"凍結 {v}・ノイズ 2"},
+ fubuki:{yomi:"ふぶきのおり",r:"R",own:"YUKI",n:"吹雪の檻",t:"dbf",c:2500,gas:1,v:3,vu:5,band:"M",fx:[["frz","v"],["noise",1]],d:"凍結 {v}・ノイズ 1"}/* ★v0.22.241 design 26-30 の2：ノイズ 2 → 1（強化しても 1） */,
  kazahana:{yomi:"かざはな",r:"C",mo:"atk_light",own:"YUKI",n:"風花",t:"atk",c:1500,gas:1,v:4,vu:6,band:"L",fx:[["atkHits","v",2,3]],d:"{v}ダメージを2回（このターンにシフトしていたら3回）"},
  hyoujin:{yomi:"ひょうじんがえし",r:"R",mo:"atk_heavy",own:"YUKI",n:"氷刃返し",t:"atk",c:2000,gas:1,v:0.5,vu:0.75,fx:[["atkBlk","v"]],d:"今の防御×{v}のダメージ"},
  eikyu:{yomi:"えいきゅうとうど",r:"E",mo:"atk_finisher",own:"YUKI",n:"永久凍土",t:"atk",c:4500,gas:2,v:20,vu:30,fx:[["atk","v"],["atkFrz",2]],d:"{v}ダメージ＋この戦闘で与えた凍結×2（40まで）",num:"sum"},
