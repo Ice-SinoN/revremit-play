@@ -325,7 +325,7 @@ if(window.AUDIO&&typeof AUDIO.cue==="function"){const cu=AUDIO.cue;AUDIO.cue=fun
  // カード：③の6人のカードぜんぶ（own）。spare_* は design のカードがないので読まない
  if(typeof CARDS!=="undefined"){const ids=Object.keys(CARDS).filter(k=>C6.includes(CARDS[k].own));ALLY3.cardArt=[...new Set(ALLY3.cardArt.concat(ids))]}
  const SP=n=>`assets/c2/story/c2/revremit_story_${n}.png`,story=[];
- for(const c of C6){const l=lc(c);["normal","serious","smile","surprise"].forEach(f=>story.push("bust_"+l+"_"+f));story.push("join_"+l,l+"_boss",l+"_boss_after","opening_road_"+l,"ending_"+l,"weapon_"+l)}
+ for(const c of C6){const l=lc(c);["normal","serious","smile","surprise"].forEach(f=>story.push("bust_"+l+"_"+f));story.push("join_"+l,l+"_boss",l+"_boss_after","opening_road_"+l,"ending_"+l)}/* ★v3.6 weapon_{子} は使わない（v3.5 で opening_road_{子} にそろえた）＝見る一覧からも外した */
  story.push("rin_map","luna_starmap","kuro_map","mio_coastmap","mio_op_garage","ed_after_frame");
  /* ★v3.5 ★虎雪 12-01：ROAD に入る場面の「キーが光って武器に変わる」絵は、その子の opening_road_{key}（10人ぶんある）。
     op の場面で opening_road（YUKI の絵）を指していたら、その子の絵を先に見る形にする（③の6人＋β の3人。YUKI はそのまま）。weapon_{key} は使わない＝opening_road_{key} でそろえる */
