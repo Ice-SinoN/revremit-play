@@ -80,6 +80,7 @@ function renderReady(){const ch=curChar(),mode=S.flow.mode,ms=csModes(ch),n=curN
     ${TREE[ch]?`<div class="rdr"><span class="rl">${esc(CST("cs_tree","型"))}</span>${[0,1,2].map(i=>`<button class="u9 rdtr${(treeData(ch).cur||0)===i?" main":""}" onclick="readyTree(${i})">${esc(treeName(ch,i))}</button>`).join("")}</div>`:""}
     <div class="rdr"><span class="rl">${esc(CST("cs_mc","ミニカー"))}</span>${[0,1].map(i=>{const m=bring[i];return`<button class="rdmc${m?" on":""}${csPart("minicar_empty")?" img":""}" style="${csPart("minicar_empty")?`--mi:url('${csPart(m?"minicar_filled":"minicar_empty")}')`:""}" onclick="readyMc()">${m?`${typeof mcIcon==="function"?mcIcon(m,24,"mci"):""}<span class="small">${esc(m.char)}・${esc(m.rank)}</span>`:`<span class="small dim">＋</span>`}</button>`}).join("")}</div>
     ${readyTicket()}</div>
+   <div class="small dim rdtap" ${at(176,263,290,14)}>${esc((TEXT.ui||{}).night_info_tap||"夜の名前をタップで、その夜の説明")}</div>
    ${csBtn("btn160","rdgo",esc(CST("cs_run","走る")),"readyGo()",false,at(468,300,160,44))}`;
   ui().innerHTML=h;chavStart()}
 function csArrow(d,dis,on){const n=csPart("arrow_"+d+"_normal");if(!n)return`<button class="u9 rda" ${dis?"disabled":`onclick="${on}"`}>${d==="l"?"◀":"▶"}</button>`;
@@ -95,5 +96,5 @@ function readyBack(){SND.se("ui_cancel");S.flowReady=false;showCharSel()}
 function readyGo(){S.flowReady=false;runGo()}
 
 /* ★v0.22.233 QA・窓口のおすすめ：夜を選ぶ準備の画面で、夜の名前（NIGHT n・夜の顔）をタップすると、その夜の説明（text 44章の夜の顔＝見出し・説明・一言）と夜の決まりの1行（NIGHTS[n-1].add）を出す */
-function showNightInfo(n){try{const U=TEXT.ui||{},N=NIGHTS[n-1]||{},lab=n===NIGHTS.length?U.night_last:(U.night_label||"NIGHT {n}").replace("{n}",n),fc=U["night_face_"+n],fd=U["night_face_"+n+"_d"],ff=U["night_face_"+n+"_f"];SND.se("ui_ok");
-  modal(`<div class="h">${esc(lab)}${fc?"　"+esc(fc):""}</div>${fd?`<div class="small">${esc(fd)}</div>`:""}${ff?`<div class="small dim">${esc(ff)}</div>`:""}${N.add?`<div class="small" style="margin-top:6px">${esc(U.night_rule_head||"夜の決まり")}：${esc(N.add)}</div>`:""}<div style="margin-top:8px;text-align:center"><button class="u9 main" onclick="closeModal()">${esc(U.ok||"OK")}</button></div>`)}catch(e){}}
+function showNightInfo(n){try{const U=TEXT.ui||{},N=NIGHTS[n-1]||{},lab=n===NIGHTS.length?U.night_last:(U.night_label||"NIGHT {n}").replace("{n}",n),fc=U["night_face_"+n],fc2=fc&&!String(lab).includes(fc)&&!String(fc).includes(lab)?fc:"",fd=U["night_face_"+n+"_d"],ff=U["night_face_"+n+"_f"];SND.se("ui_ok");
+  modal(`<div class="h">${esc(lab)}${fc2?"　"+esc(fc2):""}</div>${fd?`<div class="small">${esc(fd)}</div>`:""}${ff?`<div class="small dim">${esc(ff)}</div>`:""}${N.add?`<div class="small" style="margin-top:6px">${esc(U.night_rule_head||"夜の決まり")}：${esc(N.add)}</div>`:""}<div style="margin-top:8px;text-align:center"><button class="u9 main" onclick="closeModal()">${esc(U.ok||"OK")}</button></div>`)}catch(e){}}

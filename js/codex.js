@@ -172,7 +172,7 @@ function cdxDetailHTML(t,L){const x=L.find(y=>y.id===CDX.sel);
       <div class="small dim cdxfoot">解放：${rr2Esc(cdxCardHint(x.id))}　使った回数 ${RR2.num("use",x.id)}</div>`}
   if(t==="part"){const d=PARTS[x.id];return`<div class="cdxtop"><span class="cdxa big">${cdxArt("part",x.id,true,48)}</span><div><div class="cdxh">${rr2Esc(d.n)}</div><div class="small">${d.own==="N"?"共通":rr2Esc(rr2Name(d.own))+"の専用"}</div></div></div>
       <div class="cdxd" data-gloss>${rr2Esc(d.d)}</div><div class="small dim cdxfoot">解放：${rr2Esc(cdxPartHint(x.id))}</div>`}
-  if(t==="enemy"||t==="boss"){const E=ENEMIES[x.key],gim=E.gimTxt||"";const hp=E.hp;
+  if(t==="enemy"||t==="boss"){const E=ENEMIES[x.key],gim=(E.gimTxt||"")+cdxRageNote(x.key);const hp=E.hp;
     return`<div class="cdxtop en"><span class="cdxa big">${cdxArt("enemy",x.key,true,96)}</span><div><div class="cdxh">${x.hidden?"裏道の":""}${rr2Esc(E.n)}</div><div class="small">${rr2Esc(cdxEnemyHint(x))}</div>
       <div class="small">体力のもと ${hp}${x.hidden?"（×1.1）":""}・速さ ${E.spd}</div></div></div>${gim?`<div class="cdxd" data-gloss>${rr2Esc(gim)}</div>`:""}${(E.desc||(TEXT.edesc&&TEXT.edesc[x.key]))?`<div class="cdxflav">${rr2Esc(E.desc||TEXT.edesc[x.key])}</div>`:""}
       <div class="small dim cdxfoot">倒した数 ${RR2.num("k",x.id)}</div>`}
@@ -246,3 +246,6 @@ function cdxSndAvail(id){if(/_v\d+$/.test(id))return false;
 /* v0.5.18 イラストライブラリも同じ：この版にいないキャラの名前が入った絵（join_sora・ending_rin・kaede_lap など）は出さない */
 const CDX_ALL_CH=["yuki","hina","momo","nana","sora","kaede","rin","luna","kuro","mio"];
 function cdxImgAvail(k){return!k.split("_").some(t=>CDX_ALL_CH.includes(t)&&!(typeof CHARS!=="undefined"&&CHARS[t.toUpperCase()]))}
+
+/* ★v0.22.234 QA：図鑑の「動くたびに攻撃 +1」に、夜で変わる形（nightRules().rageEvery）を足す。今はナイトレイスだけ（N9 から2回ごと） */
+function cdxRageNote(k){try{if(typeof nightRules!=="function")return"";for(let n=1;n<=NIGHTS.length;n++){const r=(nightRules(n).rageEvery||{})[k];if(r>1)return((TEXT.ui||{}).gim_rage_every_from||"（NIGHT {night} からは{n}回動くごとに +1）").replace("{night}",n).replace("{n}",r)}}catch(e){}return""}
