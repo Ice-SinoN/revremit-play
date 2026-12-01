@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.248（β2）";
+const VERSION="試作 v0.22.249（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -438,7 +438,7 @@ function renderBattle(){if(G&&B&&!B.over&&!B.sim&&!G.duoLow&&G.hp>0&&G.hp<=G.max
 }
 /* ★v0.22.95 design 14-3①：MT と AT の差の見せ方 */
 function modeMark(c){const r=CARDS[c.id||c];return r&&(r.at||r.atShift)?G.mode:""}
-function modeBanner(){const T=TEXT.ui||{};if(G.mode==="AT"){if(driveOn()){const k=B.drive||"eco",D=RULES.drive[k];return[T.mode_ban_at1d||"AT：シフトは自動・ブローしない",((T["drive_ban_"+k+"_"+G.char]||"").replace("×0.85","×{m}")/* ★v0.22.226 MOMO の文の ×0.85 も今の数に */||(k==="eco"&&!driveGas("eco")?"エコ：火力 ×{m}":"")||T["drive_ban_"+k]||(k==="eco"?"エコ：火力 ×{m}・ガソリン +{g}":"スポーツ：火力 ×{m}")).replace("{m}",(m=>m%1?m:m.toFixed(1))(driveMult(k))).replace("{g}",driveGas(k))]}return[T.mode_ban_at1||"AT：シフトは自動",T.mode_ban_at2||"ブローしない・火力 ×0.9"]}
+function modeBanner(){const T=TEXT.ui||{};if(G.mode==="AT"){if(driveOn()){const k=B.drive||"eco",D=RULES.drive[k];return[T.mode_ban_at1d||"AT：シフトは自動・ブローしない",((driveTxt("drive_ban_"+k,1)||"").replace("×0.85","×{m}")/* ★v0.22.226 MOMO の文の ×0.85 も今の数に */||(k==="eco"&&!driveGas("eco")?"エコ：火力 ×{m}":"")||T["drive_ban_"+k]||(k==="eco"?"エコ：火力 ×{m}・ガソリン +{g}":"スポーツ：火力 ×{m}")).replace("{m}",(m=>m%1?m:m.toFixed(1))(driveMult(k))).replace("{g}",driveGas(k))]}return[T.mode_ban_at1||"AT：シフトは自動",T.mode_ban_at2||"ブローしない・火力 ×0.9"]}
   return[T.mode_ban_mt1||"MT：パーフェクトで伸びる",noBlow()?(T.mode_ban_mt2a||"ブローなし（オーバーレブだけ）"):(T.mode_ban_mt2||"回しすぎるとブロー")]}
 /* MT：シフトできるカードの上に札（色＝出来）。選んだカードは下に「シフトで打つ」（2回目のタップでシフトを選べる） */
 /* ★v0.22.142 C6（残りの宿題）：手札に「弱点のギアで打てる」印。弱点を見つけたボスだけ（見つける前は出さない）。今のギアで打つと弱点＝「弱」、MT でシフトして打つと弱点＝「弱▲」、AT は自動シフトのあとのギアで見る。印だけ（強さは変わらない） */
@@ -454,7 +454,7 @@ function shiftTabs(n,stepX,locked){if(G.mode!=="MT"||locked||window.TUTORIAL_ON)
 function driveCtl(locked){const T=TEXT.ui||{},cur=B.drive||"eco",can=!locked&&canDrive();
   return `<div class="drvc${can?"":" off"}" ${at(4,198,172,24)}><span class="dl">${esc(T.drive_pick||"ドライブモード")}</span>`+["eco","sport"].map(k=>`<button class="dv${k===cur?" on":""}" onclick="drivePick('${k}')">${esc(T["drive_"+k]||(k==="eco"?"エコ":"スポーツ"))}</button>`).join("")+`</div>`}
 function drivePick(k){const T=TEXT.ui||{};if(B.over)return;if(busy())uiSkip();
-  if((B.drive||"eco")===k||!canDrive()){SND.se(canDrive()?"ui_cancel":"card_cant");toast2(`${T.drive_pick_d||"ターンのはじめに、エコかスポーツを選ぶ（AT だけ）。"}　${T["drive_"+(B.drive||"eco")+"_d"]||""}`,56,3000);return}
+  if((B.drive||"eco")===k||!canDrive()){SND.se(canDrive()?"ui_cancel":"card_cant");toast2(`${T.drive_pick_d||"ターンのはじめに、エコかスポーツを選ぶ（AT だけ）。"}　${driveTxt("drive_"+(B.drive||"eco")+"_d")||""}`,56,3000);return}
   if(setDrive(k)){SND.se(k==="eco"?"drive_eco":"drive_sport");A.pv=null;if(S.sel>=0)setPreview(S.sel);renderBattle();driveNote(k)}}
 /* ★v0.22.133 design 23-2：切りかえた直後に札の上に1行を1秒（AD：上の行に重ねない） */
 /* ★v0.22.157 design 24-9 b：霧でシフトしたとき、資源の帯の上に「霧 防御 +2」を1秒 */
@@ -1028,3 +1028,6 @@ function ghostPick(k){SND.se("ui_ok");if(k==="part"){partsChoice("ゴースト�
   S.ghostUp=k==="up";S.rewards=k==="epic"?ghostEpicOpts():ghostUpOpts();if(!S.rewards.length){S.ghostUp=false;partsChoice("ゴーストの報酬：パーツを1つ選ぶ",nextRow,ghostPartOpts());return}
   ui().innerHTML=hud()+`<div class="sign" ${at(170,20,300,30)}><div class="h">${k==="epic"?"エピックのカード":"強化ずみのカード"}を1枚</div><div class="small">デッキに足す</div></div>`+
     S.rewards.map((id,i)=>cardBig(id,{art:true,up:k==="up",cls:"lit",attrs:`${at(LAMP_X[i]-70,52,140,184)} onclick="takeCard('${id}')"`})).join("")+backBtn("もらわない","takeCard(null)")}
+
+/* ★v0.22.249 text 68章：エコの説明・札をキャラと夜で読みわける。{key}_{CHAR}_N5（N5 から）→ {key}_{CHAR} → {key}（noBase のときは共通の文に落ちない） */
+function driveTxt(key,noBase){const T=TEXT.ui||{},c=G&&G.char,n5=(G&&G.night||0)>=5;return(n5&&T[key+"_"+c+"_N5"])||T[key+"_"+c]||(noBase?"":T[key]||"")}
