@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.233（β2）";
+const VERSION="試作 v0.22.234（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -245,7 +245,7 @@ function hud(x){const full=FULL_SCREENS.includes(window.SCREEN);return `<div cla
 /* ---- マップ（左から右へ・今のエリアの段だけ。640 いっぱい）。背景はグラフィック班の map\c2 があれば ---- */
 const MAP_ART=k=>`assets/c2/map/c2/revremit_map_bg_${AREA_BG[k]||k}.png`;
 /* ★v0.22.231 QA の気になる：知らせは出せたときだけ「出した」にする（0.9秒より早くマスを選んでも、次のマップ・ショップで出る） */
-function tuneCapNotice(scr){try{const cap=tuneCap();if(!(cap>(G.tuneCapN||5)))return;const U=TEXT.ui||{};setTimeout(()=>{if(window.SCREEN!==scr||!(tuneCap()>(G.tuneCapN||5)))return;G.tuneCapN=tuneCap();const a=G.tuneCapN===6?4:5;try{toast2((U["tune_cap_up_"+a]||`チューンの上限 +1（エリア${a}）`)+"　"+(U["tune_cap_up_"+a+"_sub"]||""),300,3500)}catch(e){}},scr==="map"?900:300)}catch(e){}}
+function tuneCapNotice(scr){try{const cap=tuneCap();if(!(cap>(G.tuneCapN||5)))return;const U=TEXT.ui||{};setTimeout(()=>{if(window.SCREEN!==scr||!(tuneCap()>(G.tuneCapN||5)))return;G.tuneCapN=tuneCap();try{const R=SAVE.cur&&SAVE.cur.run;if(R&&R.G&&!window.TUTORIAL_ON){R.G.tuneCapN=G.tuneCapN;SAVE.auto()}}catch(e){}/* ★v0.22.234 QA：知らせを出したらセーブにも書く（中断→再開で2回出ない） */const a=G.tuneCapN===6?4:5;try{toast2((U["tune_cap_up_"+a]||`チューンの上限 +1（エリア${a}）`)+"　"+(U["tune_cap_up_"+a+"_sub"]||""),300,3500)}catch(e){}},scr==="map"?900:300)}catch(e){}}
 function showMap(){
   setScreen("map");setScene("dim");closeModal();saveRun({s:"map"});SND.red(0);SND.areaBgm("map");if(G.row===0&&!G.duoStart){G.duoStart=1;setTimeout(()=>{if(window.SCREEN==="map")duoShow("runstart")},700)}/* ★v0.22.132 ランのはじめ（★v0.22.135 専用の文） */
   const ai=areaIdx(),rows=G.map.map((r,i)=>[r,i]).filter(([r])=>r[0].a===ai),cols=rows.length,step=Math.floor(620/cols),AR=AREAS[ai];
