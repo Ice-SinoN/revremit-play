@@ -193,7 +193,7 @@ function mcBonus(m){const i=Math.max(0,RANKS.indexOf(m.rank));return{hp:MC_BONUS
 function areaIdx(){const r=G.map[Math.min(G.row,G.map.length-1)];return r[0].a}
 function curArea(){return AREAS[areaIdx()]}
 /* マスの敵：最初の3段はやさしい雑魚だけ */
-function nodeEnemy(n){const a=AREAS[n.a];if(n.ghost&&ghostReady())return"__ghost";if(n.k==="elite"&&typeof nightFace==="function"&&G&&(nightFace(G.night)||{}).splash)return splashKey(n.a);/* ★v0.22.139 雨の夜 *//* ★v0.22.137 */if(n.k==="elite"||n.k==="hidden")return a.elite;if(n.k==="boss")return a.boss;return n.r<3?pick(a.easy):pick(a.pool)}
+function nodeEnemy(n){const a=AREAS[n.a];if(n.ghost&&ghostReady())return"__ghost";if(n.k==="elite"&&n.wx==="rain"&&typeof nightFace==="function"&&G&&(nightFace(G.night)||{}).splash)return splashKey(n.a);/* ★v0.22.238 design 26-29：雨のマスのエリートだけ *//* ★v0.22.139 雨の夜 *//* ★v0.22.137 */if(n.k==="elite"||n.k==="hidden")return a.elite;if(n.k==="boss")return a.boss;return n.r<3?pick(a.easy):pick(a.pool)}
 /* 次の段へ。ボスのあとは耐久を 30% 回復（design 付録）。戻り値 "map"｜"area"（次のエリアに入った）｜"clear" */
 function advanceRow(){{const nd=G.map[G.row]&&G.map[G.row][G.path[G.row]];if(nd){const H=RULES.heat;if(nd.k==="garage")heatSet(H.garage,"ガレージで冷めた");else if(/^(shop|sim|lucky)$/.test(nd.k))heatSet((G.heat||0)+H.shop)}}/* ★v0.22.131 ヒートが冷める */const prev=G.map[G.row][0];G.row++;G.st.rowsDone=G.row;
   if(G.row>=G.map.length){G.st.clear=true;return"clear"}
@@ -631,7 +631,8 @@ function playCard(i,shift){
 function finish(r){if(!B.over)ev({k:r});B.over=true;B.result=r;if(r==="dead")G.hp=Math.max(0,G.hp);return r}
 /* ガソリン0で、0目盛りで打てるカードがないなら相手の番 */
 function checkAP(){if(B.gas<=0&&!B.hand.some(c=>gasOf(c)===0&&preview(c).ok)){addLog("ガソリンを使い切った → 相手の番へ");ev({k:"gasout"});return turnEnd(true)}return"ok"}
-function parkCost(){return B.htTurn?RULES.gasPark-1:RULES.gasPark}
+function parkBase(){const P=RULES.atParkGas;return P?((G&&G.night||0)>=8?P.n8:P.base):RULES.gasPark}/* ★v0.22.238 design 26-28 */
+function parkCost(){const k=parkBase();return B.htTurn?Math.max(0,k-1):k}
 function downCost(){return has("seq")||B.htTurn?0:RULES.gasDown}
 function parking(){
   if(B.over||G.mode!=="AT"||!canDraw())return"ok";const k=parkCost();if(B.gas<k)return"ok";

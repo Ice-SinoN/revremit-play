@@ -97,4 +97,9 @@ function readyGo(){S.flowReady=false;runGo()}
 
 /* ★v0.22.233 QA・窓口のおすすめ：夜を選ぶ準備の画面で、夜の名前（NIGHT n・夜の顔）をタップすると、その夜の説明（text 44章の夜の顔＝見出し・説明・一言）と夜の決まりの1行（NIGHTS[n-1].add）を出す */
 function showNightInfo(n){try{const U=TEXT.ui||{},N=NIGHTS[n-1]||{},lab=n===NIGHTS.length?U.night_last:(U.night_label||"NIGHT {n}").replace("{n}",n),fc=U["night_face_"+n],fc2=fc&&!String(lab).includes(fc)&&!String(fc).includes(lab)?fc:"",fd=U["night_face_"+n+"_d"],ff=U["night_face_"+n+"_f"];SND.se("ui_ok");
-  modal(`<div class="h">${esc(lab)}${fc2?"　"+esc(fc2):""}</div>${fd?`<div class="small">${esc(fd)}</div>`:""}${ff?`<div class="small dim">${esc(ff)}</div>`:""}${N.add?`<div class="small" style="margin-top:6px">${esc(U.night_rule_head||"夜の決まり")}：${esc(N.add)}</div>`:""}<div style="margin-top:8px;text-align:center"><button class="u9 main" onclick="closeModal()">${esc(U.ok||"OK")}</button></div>`)}catch(e){}}
+  modal(`<div class="h">${esc(lab)}${fc2?"　"+esc(fc2):""}</div>${fd?`<div class="small">${esc(fd)}</div>`:""}${ff?`<div class="small dim">${esc(ff)}</div>`:""}${N.add?`<div class="small" style="margin-top:6px">${esc(U.night_rule_head||"夜の決まり")}：${esc(N.add)}</div>`:""}${nightCarryHTML(n)}<div style="margin-top:8px;text-align:center"><button class="u9 main" onclick="closeModal()">${esc(U.ok||"OK")}</button></div>`)}catch(e){}}
+
+/* ★v0.22.238 design 26-29：夜の窓に「これまでの夜の決まりも、そのままつづく」＋つづいている決まり（前の夜ごとに1行）。文は TEXT.ui.night_carry_head・night_carry_{m}（シナリオ班）。ないときは下の仮の文。空の夜（体力だけの夜）は出さない */
+const NIGHT_CARRY0={1:"ブローなし",2:"エリートのマスが出やすい",3:"ブローあり",5:"ボスのあとの回復 30% → 10%",6:"エリートの体力と攻撃 +10%",8:"お金が少ない（はじめ 0・戦闘のお金 −20%）",9:"敵の攻撃 +10%・ナイトレイスの攻撃の上がりは2回に1回・残光の体力 −15%",10:"はじめのデッキに泥はね1枚"};
+function nightCarryHTML(n){try{const U=TEXT.ui||{},L=[];for(let m=n===2?1:2;m<n;m++){/* NIGHT 1 の「ブローなし」は NIGHT 2 までつづく（NIGHT 3 でブローあり） */const t=U["night_carry_"+m]!=null?U["night_carry_"+m]:NIGHT_CARRY0[m];if(t)L.push(`<div class="small dim nc">NIGHT ${m}：${esc(t)}</div>`)}
+  return L.length?`<div class="small" style="margin-top:6px">${esc(U.night_carry_head||"これまでの夜の決まりも、そのままつづく")}</div>${L.join("")}`:""}catch(e){return""}}

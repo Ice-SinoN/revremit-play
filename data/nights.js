@@ -10,7 +10,7 @@ const NIGHT_FACE={1:{n:"はじめての夜",l:"いつもの ROAD"},2:{n:"雨の�
 function nightFace(n){return NIGHT_FACE[n]||null}
 const NIGHTS=[
  {n:1, add:"ふつうの夜（ここが基準）・ブローなし",                         open:{chars:["HINA"],story:["n1"]}},
- {n:2, add:"敵の体力 ×2.0・エリートのマスが出やすい",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
+ {n:2, add:"敵の体力 ×2.0・エリートのマスが出やすい（エリートはスプラッシュ）",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},
  {n:3, add:"敵の体力 ×2.0・ブローあり",                                 open:{chars:["NANA"],story:["n3"],parts:["dogmt","synchro"]}},
  {n:4, add:"敵の体力 ×2.0",                              open:{chars:[],next:"SORA",story:["n4"],parts:["studless","spike"]}},
  /* ★v0.22.231 add の数を今の表にそろえた（NIGHT_HP 26-21・エリート 26-22・攻撃 26-22） */
@@ -18,7 +18,7 @@ const NIGHTS=[
  {n:6, add:"敵の体力 ×2.0・エリートの体力と攻撃 +10%",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
  {n:7, add:"敵の体力 ×2.1",                              open:{chars:["LUNA"],story:["n7"]}},
  {n:8, add:"敵の体力 ×2.2・お金が少ない（はじめ 0・戦闘のお金 −20%）",    open:{chars:["MIO"],story:["n8"]}},
- {n:9, add:"敵の体力 ×2.3・敵の攻撃 +10%・ナイトレイスの攻撃の上がりは2回に1回",                            open:{chars:["KURO"],story:["n9"]}},
+ {n:9, add:"敵の体力 ×2.3・敵の攻撃 +10%・ナイトレイスの攻撃の上がりは2回に1回・残光の体力 −15%",                            open:{chars:["KURO"],story:["n9"]}},
  {n:10,add:"敵の体力 ×2.4・はじめのデッキに泥はね1枚",                    open:{story:["n10"]}},
  {n:11,add:"敵の体力 ×2.5・エンジン耐久の最大 −10",                     open:{story:["n11"]}},
 ];
