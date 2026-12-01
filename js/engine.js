@@ -217,7 +217,8 @@ function addPart(p,idx){let old=null;if(G.parts.length<RULES.partsMax)G.parts.pu
   if(old==="forged"){G.maxhp+=10}if(p==="forged"){G.maxhp-=10;G.hp=Math.min(G.hp,G.maxhp)}// 鍛造ピストン：最大 −10（外したらもどす）
   return true}
 /* 戦闘のあとの3択。先にレア度を C60・R30・E10 で引く。エリートは R 以上を1枚、ボスは E を1枚約束 */
-function rewardOptions(rank,nn){nn=nn||3;
+let REWARD_CARRY=null;/* ★v0.22.232 QA：この回の報酬で、持ちこんだミニカーから来た枠の id（なければ null） */
+function rewardOptions(rank,nn){nn=nn||3;REWARD_CARRY=null;
   const pool=[...new Set(CHARS[G.char].pool)].filter(id=>CARDS[id]&&!CARDS[id].gen&&rarityOf(id)!=="SK"&&rarityOf(id)!=="OG"&&cardOK(id));
   const out=[];
   const hh=G.heat||0,RW={C:RULES.rarityW.C+RULES.heat.rar[0]*hh,R:RULES.rarityW.R+RULES.heat.rar[1]*hh,E:RULES.rarityW.E+RULES.heat.rar[2]*hh};/* ★v0.22.131 ヒートでレア度アップ */
@@ -228,7 +229,7 @@ function rewardOptions(rank,nn){nn=nn||3;
   while(out.length<nn){const rest=pool.filter(id=>!out.includes(id));if(!rest.length)break;out.push(draw(rest))}
   /* ★v0.22.37 design 10-14：持ちこんだミニカー（ほかのキャラのもの）のカード2種だけが、3枚のうち1枚まで出る。1台 15%（2台で 30%）。強化前の形・2種（2台なら4種）から等しく1つ */
   const other=(G.bring||[]).filter(m=>m.char!==G.char),carry=[...new Set(other.flatMap(m=>m.cards.map(c=>c.id)))].filter(id=>CARDS[id]&&!CARDS[id].gen&&!CARDS[id].fused&&!out.includes(id));/* ★v0.22.51 BUG-51：合成カードは持ちこみの候補に出さない */
-  if(carry.length&&out.length&&Math.random()<RULES.carryCardP*other.length){const k=(rank==="elite"||rank==="boss")&&out.length>1?out.length-1:Math.floor(Math.random()*out.length);out[k]=pick(carry)}
+  if(carry.length&&out.length&&Math.random()<RULES.carryCardP*other.length){const k=(rank==="elite"||rank==="boss")&&out.length>1?out.length-1:Math.floor(Math.random()*out.length);out[k]=pick(carry);REWARD_CARRY=out[k]}
   /* ★v0.22.102 奥義（design 10-15-1）：ボス 3%・エリート 1%。3枚のうち1枚。解放ずみの自分の奥義から（デッキにある奥義は出さない） */
   {const P=RULES.ogRewardP||{},pr=P[rank];if(pr&&out.length&&Math.random()<pr){const have=new Set(G.deck.map(c=>c.id)),og=Object.keys(CARDS).filter(id=>CARDS[id].r==="OG"&&CARDS[id].own===G.char&&cardOK(id)&&G.ul&&G.ul.cards.includes(id)&&!have.has(id));if(og.length)out[Math.floor(Math.random()*out.length)]=pick(og)}}
   return shuffle(out);
@@ -236,7 +237,7 @@ function rewardOptions(rank,nn){nn=nn||3;
 /* ★v0.22.230 design 26-24：後ろのエリアの報酬のカードが、ときどき強化ずみ。4・5エリアの夜（N5〜）で、いまのエリアが4なら 20%・5なら 30%（1枚ずつ別に引く）。
    持ちこんだミニカーのカード・SK・OG・合成カードにはつけない。返り値＝強化ずみにする id の Set。画面（showWin）とボットが同じ関数を使う。 */
 function rewardUpP(){try{if(!G||!G.map||!G.map.length)return 0;const nA=G.map[G.map.length-1][0].a+1,a=areaIdx()+1;if(nA<4)return 0;return (RULES.rewardUp||{})[a]||0}catch(e){return 0}}
-function rewardUpRoll(ids){const S2=new Set(),p=rewardUpP();if(!p||!ids)return S2;const carry=new Set((G.bring||[]).filter(m=>m.char!==G.char).flatMap(m=>m.cards.map(c=>c.id)));
+function rewardUpRoll(ids){const S2=new Set(),p=rewardUpP();if(!p||!ids)return S2;const carry=new Set(REWARD_CARRY?[REWARD_CARRY]:[]);/* ★v0.22.232 QA：id ではなく「持ちこみの枠から来たか」で外す（自分のカードと同じ id でも、自分の枠なら強化ずみになれる） */
   ids.forEach(id=>{const c=CARDS[id];if(!c||carry.has(id)||c.fused||c.gen)return;const r=rarityOf(id);if(r==="SK"||r==="OG")return;if(Math.random()<p)S2.add(id)});return S2}
 /* ★v0.22.45 合成（design 10-21）：今のデッキにある組み合わせ。強化ずみの材料を先に使う（両方強化ずみ→合成カードも強化ずみ） */
 function fuseOptions(){const out=[];FUSE.forEach(f=>{if(!CARDS[f.id])return;const pickI=id=>{const L=G.deck.map((c,i)=>[c,i]).filter(([c])=>c.id===id);if(!L.length)return -1;const u=L.find(([c])=>c.up);return(u||L[0])[1]};

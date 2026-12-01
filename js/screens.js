@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.231（β2）";
+const VERSION="試作 v0.22.232（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -600,7 +600,7 @@ function showSim(){
     h+=`<div class="monitor simmon" ${at(104,28,424,214)}></div>`+simCard(false,112,"いま")+`<div class="simarr" ${at(312,110,16,20)}>→</div>`+simCard(true,328,"強化したあと")+
      `<button class="main u9 simgo" ${at(250,210,140,28)} onclick="uiUpgrade(${S.simSel})">強化する</button>`}
   h+=`<button class="mini arr" ${at(4,256,28,72)} onclick="simScroll(-1)">◀</button><div class="simrow scroll" id="simrow" ${at(36,246,568,96)}>`+
-   idx.map(i=>{const c=G.deck[i],d=CD(c);return `<span class="sw${i===S.simSel?" on":""}">`+cardSmall(c,{cost:baseCost(c,false,0),gas:gasRaw(d,false),band:false,cls:i===S.simSel?"sel":"",attrs:`onclick="simPick(${i})"`})+`</span>`}).join("")+
+   G.deck.map((c,i)=>[c,i]).filter(([c,i])=>idx.includes(i)||(c.up&&!CD(c).gen)).map(([c,i])=>{const d=CD(c);if(!idx.includes(i))return `<span class="sw simdone">`+cardSmall(c,{cost:baseCost(c,true,0),gas:gasRaw(d,true),band:false,cls:"done",attrs:`onclick="toast2((TEXT.ui||{}).sim_up_already||'もう強化ずみ',300,1500)"`})+`<i class="simdonet">${esc((TEXT.ui||{}).sim_up_already||"もう強化ずみ")}</i></span>`;/* ★v0.22.232 QA：強化ずみは灰色で残し、理由を出す（text 63-3 sim_up_already） */return `<span class="sw${i===S.simSel?" on":""}">`+cardSmall(c,{cost:baseCost(c,false,0),gas:gasRaw(d,false),band:false,cls:i===S.simSel?"sel":"",attrs:`onclick="simPick(${i})"`})+`</span>`}).join("")+
    `</div><button class="mini arr" ${at(608,256,28,72)} onclick="simScroll(1)">▶</button>`;
   h+=simTabs(fo.length);
   h+=backBtn("強化しない","S.simSel=null;S.simTab=null;nextRow()");
