@@ -492,6 +492,7 @@ const STEPS=[
  ["v3.11 KURO：エリアのボス ×0.75 を N8 からだけ（design 26-34・N7 までは ×1.0・もどす線：N8〜N11 のどれかで YUKI +5 をこえたら A3.kuroBoss(0.8,8)）",()=>{if(has("KURO"))A3.kuroBoss(0.75,8)}],
  ["v3.12 SORA：シフトアップの白の音符 +1（1→2・パーフェクト 2→3・design 26-34・全部の夜・もどす線：どこかの夜で YUKI +5 をこえたら A3.soraWhite(1,true)＝パーフェクトのときだけ +1）",()=>{if(has("SORA"))A3.soraWhite(1)}],
  ["v3.13 KURO：バグらせちゃえの1発 ×5→×6（強化後 ×6→×7）を N8 から（design 26-38・N7 までは今のまま・もどす線：N8〜N11 のどれかで YUKI +5 をこえたら A3.kuroBug(1,0,8)＝強化後だけ ×6 にもどす）",()=>{if(has("KURO"))A3.kuroBug(1,1,8)}],
+ ["v3.15 SORA：6速の倍率 1.6→1.7（1.0／1.14／1.28／1.42／1.56／1.7・design 26-38 のもどす線：1.8 で N7 が YUKI +9.2 をこえた・全部の夜）",()=>{if(has("SORA"))A3.soraGear(1.7)}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
