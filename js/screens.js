@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.275（β2）";
+const VERSION="試作 v0.22.276（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -173,7 +173,9 @@ function renderDeck(){const ch=curChar(),dk=S.deck,pool=deckPool(ch).sort((a,b)=
   <div class="col" ${at(474,262,158)}><button class="main u9" ${err.length?"disabled":""} onclick="saveDeck(S.deck,curChar());S.deck=null;S.dkSel=S.dkCmp=null;showTitle()">${err.length?esc(err[0]):"これで決める"}</button>
    <button class="u9" onclick="S.deck=defaultDeck(curChar());renderDeck()">最初のデッキ</button></div>`;
   if($("#dkl"))$("#dkl").scrollTop=sc;
-  const dd=$(".dkdet"),mo=$(".dkmore");if(dd&&mo){const up=()=>mo.classList.toggle("on",dd.scrollTop+dd.clientHeight<dd.scrollHeight-2);dd.onscroll=up;up()}}
+  const dd=$(".dkdet"),mo=$(".dkmore");if(dd&&mo){const up=()=>mo.classList.toggle("on",dd.scrollTop+dd.clientHeight<dd.scrollHeight-2);dd.onscroll=up;up();
+    /* ★v0.22.276 BUG-82：文字の大きさの設定は次のフレームで効くので、そのあとと、中の高さが変わったときにも判定しなおす */
+    try{requestAnimationFrame(()=>requestAnimationFrame(up));if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{if(!dd.isConnected){ro.disconnect();return}up()});[...dd.children].forEach(c=>ro.observe(c))}}catch(e){}}}
 /* ★v0.22.13（★虎雪 20:10「デッキ構築画面でカードの効果が見られない」）：行をタップで選ぶ → 効果を右の窓に。
    別のカードを続けて選ぶと、前に選んだカードと並べて見せ、「入れ替える」（前のを1枚抜いて、選んだのを1枚入れる） */
 function deckPick(id){if(S.dkSel===id)return;SND.se("ui_ok");if(S.dkSel)S.dkCmp=S.dkSel;S.dkSel=id;renderDeck()}
