@@ -326,3 +326,5 @@ try{Object.assign(TEXT.ui,{"night_carry_head": "これまでの夜の決まり�
 
 /* ★v0.22.259 text 72章：ランの外で、夜で変わる数をまとめて出す形 */
 try{Object.assign(TEXT.ui,{night_from:"（NIGHT {n} から {x}）",night_from_only:"（NIGHT {n} から）",night_from_line:"NIGHT {n} から：{x}"})}catch(e){}
+/* ★v0.22.263 text 73章：その夜だけ変わる数の形・LUNA の月（ランの外） */
+try{Object.assign(TEXT.ui,{night_only:"（NIGHT {n} だけ {x}）",night_only_line:"NIGHT {n} だけ：{x}",luna_moon_only_out:"（NIGHT {n} だけ、どれも +{x}）"})}catch(e){}

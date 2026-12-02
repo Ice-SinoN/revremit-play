@@ -42,3 +42,9 @@ try{const A3=globalThis.ALLY3,c=typeof CARDS!=="undefined"&&CARDS.ku_bagurase;
 try{const A3=globalThis.ALLY3,L=A3&&A3.T4&&A3.T4.lunaMoonN;
   if(L&&Array.isArray(L[1])){const ns=L[1].slice();L[1]={includes:n=>!(typeof outOfRun==="function"&&outOfRun())&&ns.includes(n),slice:()=>ns.slice()}}
 }catch(e){console.warn("ally3_fix1 luna moon",e)}
+/* ★v0.22.263 text 73章：LUNA の決まりの文の月の所。ランの中はその夜の数（③の getter）。ランの外は今の数のあとに「（NIGHT 5 だけ、どれも +0.15）」 */
+try{const A3=globalThis.ALLY3;
+  if(A3&&A3.T4&&A3.T4.lunaMoonN&&typeof ruleTxtOf==="function"){const _rt3=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt3.apply(this,arguments);try{
+    if(ch==="LUNA"&&t&&typeof outOfRun==="function"&&outOfRun()){const L=A3.T4.lunaMoonN,ns=L[1].slice?L[1].slice():[],U=TEXT.ui||{};
+      if(ns.length===1&&L[0]){const a=(U.luna_moon_only_out||"（NIGHT {n} だけ、どれも +{x}）").replace("{n}",ns[0]).replace("{x}",L[0]);if(!t.includes(a))t=t.replace(/(満月 ×[\d.]+)/,"$1"+a)}}}catch(e){}return t}}
+}catch(e){console.warn("ally3_fix1 luna moon txt",e)}
