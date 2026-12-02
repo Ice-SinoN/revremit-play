@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.268（β2）";
+const VERSION="試作 v0.22.269（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -818,9 +818,13 @@ function charsOpen(){const u=PRF().unlock;return CHAR_ORDER.filter(c=>(c==="YUKI
 function curChar(){const c=PRF().char;return charsOpen().includes(c)?c:"YUKI"}
 /* ★v0.22.156 showChars（前のキャラ画面）は外した */
 /* ★v0.22.25 キャラの決まりの文（AT を選んでいるとき＝最後に選んだ走り方が AT なら atRuleTxt を3つ目に） */
+/* ★text 74章：夜の範囲の数のかっこ。1夜＝night_only・NIGHT 1 から＝night_until・ほか＝night_range（line=1 で _line の形） */
+function nightSpanTxt(a,b,x,line){const U=TEXT.ui||{},L=line?"_line":"";if(a===b)return(U["night_only"+L]||(line?"NIGHT {n} だけ：{x}":"（NIGHT {n} だけ {x}）")).replace("{n}",a).replace("{x}",x);
+  if(a<=1)return(U["night_until"+L]||(line?"NIGHT {b} まで：{x}":"（NIGHT {b} まで {x}）")).replace("{b}",b).replace("{x}",x);
+  return(U["night_range"+L]||(line?"NIGHT {a}〜{b} だけ：{x}":"（NIGHT {a}〜{b} だけ {x}）")).replace("{a}",a).replace("{b}",b).replace("{x}",x)}
 function ruleTxtOf(ch){const C=CHARS[ch]||{},at=(PRF().lastMode||"MT")==="AT"&&C.atRuleTxt;let t=C.ruleTxt?(at?C.ruleTxt+"・"+C.atRuleTxt:C.ruleTxt):"";
   /* ★v0.22.267 最初のターンのガソリンが夜で変わる子（HINA の firstGasN）：ランの中はその夜の数、ランの外は今の数＋「（NIGHT 5〜7 だけ +1）」（text 73-1 の night_only の形） */
-  try{const R=C.rule||{},F=R.firstGasN;if(t&&F&&R.firstGas){const s0="ガソリン +"+R.firstGas;if(t.includes(s0)){if(outOfRun()){const U=TEXT.ui||{};t=t.replace(s0,s0+(U.night_only||"（NIGHT {n} だけ {x}）").replace("{n}",F.from+"〜"+F.to).replace("{x}","+"+F.v))}else if(typeof G!=="undefined"&&G&&G.char===ch){const k=G.night||0;if(k>=F.from&&k<=F.to)t=t.replace(s0,"ガソリン +"+F.v)}}}}catch(e){}
+  try{const R=C.rule||{},F=R.firstGasN;if(t&&F&&R.firstGas){const s0="ガソリン +"+R.firstGas;if(t.includes(s0)){if(outOfRun()){const U=TEXT.ui||{};t=t.replace(s0,s0+nightSpanTxt(F.from,F.to,"+"+F.v))}else if(typeof G!=="undefined"&&G&&G.char===ch){const k=G.night||0;if(k>=F.from&&k<=F.to)t=t.replace(s0,"ガソリン +"+F.v)}}}}catch(e){}
   return t}
 /* キャラ選択は js/charsel.js（v0.22.108） */
 /* ランの終わり：解放・夜・ログをスロットに書く（1ランに1回）。戻り値＝このランのログ */

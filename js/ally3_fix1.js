@@ -38,13 +38,17 @@ try{const A3=globalThis.ALLY3,c=typeof CARDS!=="undefined"&&CARDS.ku_bagurase;
     const K=A3.T4.kuroBug;c.nightFrom={n:K[2],x:"×"+(A3._kuroBugBase[0]+K[0]),xu:"×"+(A3._kuroBugBase[1]+K[1])}}
   if(typeof ruleTxtOf==="function"){const _rt2=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt2.apply(this,arguments);try{if(ch==="KURO"&&t&&typeof nightFromTxt==="function"){const R=(CHARS.KURO.rule||{}).heart||{};if(R.fallHp3&&R.fallHp!==R.fallHp3)t=t.replace(`体力 −${R.fallHp}、NIGHT 3 から −${R.fallHp3}`,`体力 −${R.fallHp}${nightFromTxt(3,"−"+R.fallHp3)}`)}}catch(e){}return t}}
 }catch(e){console.warn("ally3_fix1 night_from",e)}
-/* ★v0.22.262 ③ v3.18（ld 84）・design 26-42：LUNA の N5 の月の倍率は、ランの外では今の数（N1 の数）に。ランの中・測りの道具は③のまま */
-try{const A3=globalThis.ALLY3,L=A3&&A3.T4&&A3.T4.lunaMoonN;
-  if(L&&Array.isArray(L[1])){const ns=L[1].slice();L[1]={includes:n=>!(typeof outOfRun==="function"&&outOfRun())&&ns.includes(n),slice:()=>ns.slice()}}
+/* ★v0.22.262→269 ③ v3.18・v3.19（ld 84・85）・design 26-42：LUNA の夜ごとの月の倍率（A3.T4.lunaMoonMap＝{夜:足し}）は、ランの外では足さない（今の数＝N1 の数）。ランの中・測りの道具は③のまま */
+try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.lunaMoonMap;
+  if(MP){A3._lunaMoonRaw=Object.assign({},MP);}
+  if(MP)Object.keys(MP).forEach(k=>{const v=MP[k];Object.defineProperty(MP,k,{configurable:true,enumerable:true,get(){return typeof outOfRun==="function"&&outOfRun()?0:v},set(x){}})})
 }catch(e){console.warn("ally3_fix1 luna moon",e)}
-/* ★v0.22.263 text 73章：LUNA の決まりの文の月の所。ランの中はその夜の数（③の getter）。ランの外は今の数のあとに「（NIGHT 5 だけ、どれも +0.15）」 */
-try{const A3=globalThis.ALLY3;
-  if(A3&&A3.T4&&A3.T4.lunaMoonN&&typeof ruleTxtOf==="function"){const _rt3=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt3.apply(this,arguments);try{
-    if(ch==="LUNA"&&t&&typeof outOfRun==="function"&&outOfRun()){const L=A3.T4.lunaMoonN,ns=L[1].slice?L[1].slice():[],U=TEXT.ui||{};
-      if(ns.length===1&&L[0]){const a=(U.luna_moon_only_out||"（NIGHT {n} だけ、どれも +{x}）").replace("{n}",ns[0]).replace("{x}",L[0]);if(!t.includes(a))t=t.replace(/(満月 ×[\d.]+)/,"$1"+a)}}}catch(e){}return t}}
+/* ★v0.22.263→269 text 73章・74章：LUNA の決まりの文の月の所。ランの中はその夜の数（③の getter）。ランの外は今の数のあとに、夜の範囲ごとの数をかっこで（「満月 ×1.4（NIGHT 2〜4 だけ ×1.7・NIGHT 5 だけ ×1.55）」・新月・半月・満月それぞれ） */
+try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.lunaMoonMap;
+  if(MP&&typeof ruleTxtOf==="function"){
+    const spans=()=>{const raw=A3._lunaMoonRaw||{},out=[];let cur=null;Object.keys(raw).map(Number).sort((x,y)=>x-y).forEach(n=>{const v=raw[n];if(cur&&cur.v===v&&cur.b===n-1)cur.b=n;else{cur={a:n,b:n,v};out.push(cur)}});return out.filter(q=>q.v)};
+    const _rt3=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt3.apply(this,arguments);try{
+      if(ch==="LUNA"&&t&&typeof outOfRun==="function"&&outOfRun()&&typeof nightSpanTxt==="function"){const S=spans();if(S.length){
+        const one=re=>{t=t.replace(re,(all,num)=>{const b=+num;if(t.includes(all+"（"))return all;const inner=S.map(s=>nightSpanTxt(s.a,s.b,"×"+(Math.round((b+s.v)*100)/100)).replace(/^（|）$/g,"")).join("・");return all+"（"+inner+"）"})};
+        one(/新月 アタック ×([\d.]+)/);one(/半月 ×([\d.]+)/);one(/満月 ×([\d.]+)/)}}}catch(e){}return t}}
 }catch(e){console.warn("ally3_fix1 luna moon txt",e)}
