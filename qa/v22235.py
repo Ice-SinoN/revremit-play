@@ -16,7 +16,7 @@ with sync_playwright() as p:
   if "タップ" not in v["tap"] or v["overlap"]:R["ng"].append(["tap",v["tap"],v["overlap"]])
   if v["h11"].count("最後の夜")!=1:R["ng"].append(["h11",v["h11"]])
   if "NIGHT 9" not in v["h9"] or "　" not in v["h9"]:R["ng"].append(["h9",v["h9"]])
-  if "NIGHT 9 からは、2回" not in v["w"] or v["l"] or v["v"]:R["ng"].append(["cdx",v["w"],v["l"],v["v"]])
+  if "NIGHT 9 から 2回動くごと" not in v["w"] or v["l"] or v["v"]:R["ng"].append(["cdx",v["w"],v["l"],v["v"]])
   b.close()
 R["errs"]=errs[:5]
 if errs:R["ng"].append(["errs",errs[:3]])

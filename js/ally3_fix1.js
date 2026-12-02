@@ -29,3 +29,12 @@ try{if(typeof TEXT!=="undefined"){TEXT.ui=TEXT.ui||{};Object.assign(TEXT.ui,Obje
   if(typeof ruleTxtOf==="function"){const _rt=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt.apply(this,arguments);try{const n=nW();if(ch==="SORA"&&n&&(PRF().lastMode||"MT")==="AT"&&t){const a=((TEXT.ui||{}).rule_sora_at_top||"").replace("{n}",n);if(a&&!t.includes(a)){const m=t.match(/シフトアップで、白の音符 \+\d+（パーフェクトは \+\d+）/);t=m?t.replace(m[0],m[0]+"・"+a):t+"・"+a}}}catch(e){}return t}}
   if(typeof addLog==="function"){const _al=addLog;addLog=function(s){try{if(typeof s==="string"&&/^6速の番：白の音符 \+\d+$/.test(s)){const n=s.match(/\d+$/)[0],f=(TEXT.ui||{}).log_sora_at_top;if(f)s=f.replace("{n}",n)}}catch(e){}return _al.apply(this,[s].concat([].slice.call(arguments,1)))}}
 }catch(e){console.warn("ally3_fix1 sora at top",e)}
+/* ★v0.22.259 design 26-42・text 72章：③の夜で変わる数を、ランの外では NIGHT 1 の数に（ランの中・測りの道具は今のまま）。
+   バグらせちゃえ（③ v3.13 の A3.kuroBug）＝説明の下に「NIGHT 8 から：×6」（強化 ×7）。KURO の転倒の文を「体力 −8（NIGHT 3 から −16）」の形に */
+try{const A3=globalThis.ALLY3,c=typeof CARDS!=="undefined"&&CARDS.ku_bagurase;
+  if(A3&&c&&A3._kuroBugBase&&A3.T4&&A3.T4.kuroBug){const on=()=>typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBug[2]&&!(typeof outOfRun==="function"&&outOfRun());
+    Object.defineProperty(c,"v",{configurable:true,enumerable:true,get(){return A3._kuroBugBase[0]+(on()?A3.T4.kuroBug[0]:0)},set(v){A3._kuroBugBase[0]=v}});
+    Object.defineProperty(c,"vu",{configurable:true,enumerable:true,get(){return A3._kuroBugBase[1]+(on()?A3.T4.kuroBug[1]:0)},set(v){A3._kuroBugBase[1]=v}});
+    const K=A3.T4.kuroBug;c.nightFrom={n:K[2],x:"×"+(A3._kuroBugBase[0]+K[0]),xu:"×"+(A3._kuroBugBase[1]+K[1])}}
+  if(typeof ruleTxtOf==="function"){const _rt2=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt2.apply(this,arguments);try{if(ch==="KURO"&&t&&typeof nightFromTxt==="function"){const R=(CHARS.KURO.rule||{}).heart||{};if(R.fallHp3&&R.fallHp!==R.fallHp3)t=t.replace(`体力 −${R.fallHp}、NIGHT 3 から −${R.fallHp3}`,`体力 −${R.fallHp}${nightFromTxt(3,"−"+R.fallHp3)}`)}}catch(e){}return t}}
+}catch(e){console.warn("ally3_fix1 night_from",e)}

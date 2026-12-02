@@ -319,7 +319,10 @@ Object.assign(TEXT.scenes,{
 Object.assign(TEXT.ui,{tune_cap_up_4:"チューンの上限 +1（エリア4）",tune_cap_up_4_sub:"ショップで、6段目まで上げられる。",tune_cap_up_5:"チューンの上限 +1（エリア5）",tune_cap_up_5_sub:"ショップで、7段目まで上げられる。",reward_up_note:"強化ずみで見つかった（シムで強化はできない）",sim_up_already:"もう強化ずみ"});
 
 /* ★v0.22.233 夜の説明（準備の画面で夜の名前をタップ）・ナイトレイスの N9 からの文 */
-try{Object.assign(TEXT.ui,{night_rule_head:"夜の決まり",night_info_tap:"夜の名前をタップで、くわしく",gim_rage_every:"{n}回動くごとに攻撃 +1",gim_rage_every_from:"（NIGHT {night} からは、{n}回動くごとに +1）"})}catch(e){}
+try{Object.assign(TEXT.ui,{night_rule_head:"夜の決まり",night_info_tap:"夜の名前をタップで、くわしく",gim_rage_every:"{n}回動くごとに攻撃 +1",gim_rage_every_from:"（NIGHT {night} から {n}回動くごと）"/* ★v0.22.259 text 72章 */})}catch(e){}
 
 /* ★v0.22.239 text 66章：夜の窓の「つづいている決まり」 */
 try{Object.assign(TEXT.ui,{"night_carry_head": "これまでの夜の決まりも、つづいている", "night_carry_note": "夜の顔と敵の体力は、その夜だけ。", "night_carry_1": "NIGHT 1：ブローなし", "night_carry_2": "NIGHT 2：エリートのマスが出やすい・分かれ道が1つ", "night_carry_3": "NIGHT 3：ブローあり", "night_carry_5": "NIGHT 5：ボスのあとの回復 10%", "night_carry_6": "NIGHT 6：エリートの体力と攻撃 +10%", "night_carry_8": "NIGHT 8：お金が少ない", "night_carry_9": "NIGHT 9：敵の攻撃 +10%・ナイトレイスの上がりは2回に1回・残光の体力 −10%", "night_carry_10": "NIGHT 10：はじめのデッキに泥はね"})}catch(e){}
+
+/* ★v0.22.259 text 72章：ランの外で、夜で変わる数をまとめて出す形 */
+try{Object.assign(TEXT.ui,{night_from:"（NIGHT {n} から {x}）",night_from_only:"（NIGHT {n} から）",night_from_line:"NIGHT {n} から：{x}"})}catch(e){}

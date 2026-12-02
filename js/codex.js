@@ -168,7 +168,7 @@ function cdxDetailHTML(t,L){const x=L.find(y=>y.id===CDX.sel);
     const cost=d.costGear?`${d.costGear[0]}〜${d.costGear[2]}`:(up&&d.cu!=null?d.cu:d.c),gas=up&&d.gasu!=null?d.gasu:d.gas;
     return`<div class="cdxtop"><span class="cdxa big"${d.dig?' style="box-shadow:0 0 0 2px #FFD34D"':""}>${cdxArt("card",x.id,true,50)}</span><div><div class="cdxh">${cdxRuby(d.n,cdxYomi(x.id))}${up?"+":""}${cdxStarter(x.id)?'<i class="cdxst">はじめから</i>':""}</div>
       <div class="small">${TYPE_JP[d.t]||""}・${RARITY_JP[d.r]||""}・${d.own==="N"?"共通":rr2Esc(rr2Name(d.own))}</div><div class="small">回転 ${cost}　ガソリン ${gas}${d.band?`　帯 ${d.band}`:""}</div></div></div>
-      <div class="cdxd" data-gloss>${rr2Esc(desc)}</div>${du?`<div class="cdxd up" data-gloss><span class="gold">強化すると</span> ${rr2Esc(du)}</div>`:""}${cdxFlav(x.id)?`<div class="cdxflav">${rr2Esc(cdxFlav(x.id)).replace(/&lt;br&gt;/g,"<br>")}</div>`:""}
+      <div class="cdxd" data-gloss>${rr2Esc(desc)}</div>${typeof cardNightLine==="function"?cardNightLine(x.id,up):""}${du?`<div class="cdxd up" data-gloss><span class="gold">強化すると</span> ${rr2Esc(du)}</div>${typeof cardNightLine==="function"?cardNightLine(x.id,true):""}`:""}${cdxFlav(x.id)?`<div class="cdxflav">${rr2Esc(cdxFlav(x.id)).replace(/&lt;br&gt;/g,"<br>")}</div>`:""}
       <div class="small dim cdxfoot">解放：${rr2Esc(cdxCardHint(x.id))}　使った回数 ${RR2.num("use",x.id)}</div>`}
   if(t==="part"){const d=PARTS[x.id];return`<div class="cdxtop"><span class="cdxa big">${cdxArt("part",x.id,true,48)}</span><div><div class="cdxh">${rr2Esc(d.n)}</div><div class="small">${d.own==="N"?"共通":rr2Esc(rr2Name(d.own))+"の専用"}</div></div></div>
       <div class="cdxd" data-gloss>${rr2Esc(d.d)}</div><div class="small dim cdxfoot">解放：${rr2Esc(cdxPartHint(x.id))}</div>`}
@@ -248,4 +248,4 @@ const CDX_ALL_CH=["yuki","hina","momo","nana","sora","kaede","rin","luna","kuro"
 function cdxImgAvail(k){return!k.split("_").some(t=>CDX_ALL_CH.includes(t)&&!(typeof CHARS!=="undefined"&&CHARS[t.toUpperCase()]))}
 
 /* ★v0.22.234 QA：図鑑の「動くたびに攻撃 +1」に、夜で変わる形（nightRules().rageEvery）を足す。今はナイトレイスだけ（N9 から2回ごと） */
-function cdxRageNote(k){try{if(typeof nightRules!=="function")return"";for(let n=1;n<=NIGHTS.length;n++){const r=(nightRules(n).rageEvery||{})[k];if(r>1)return((TEXT.ui||{}).gim_rage_every_from||"（NIGHT {night} からは、{n}回動くごとに +1）").replace("{night}",n).replace("{n}",r)}}catch(e){}return""}
+function cdxRageNote(k){try{if(typeof nightRules!=="function")return"";for(let n=1;n<=NIGHTS.length;n++){const r=(nightRules(n).rageEvery||{})[k];if(r>1)return((TEXT.ui||{}).gim_rage_every_from||"（NIGHT {night} から {n}回動くごと）").replace("{night}",n).replace("{n}",r)}}catch(e){}return""}

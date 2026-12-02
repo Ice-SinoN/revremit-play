@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.258（β2）";
+const VERSION="試作 v0.22.259（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -180,7 +180,7 @@ function deckPick(id){if(S.dkSel===id)return;SND.se("ui_ok");if(S.dkSel)S.dkCmp=
 function deckCardBox(id,dk,lab){const d=CARDS[id],r=rarityOf(id),cost=d.costGear?`${d.costGear[0]}〜${d.costGear[2]}`:baseCost(id,false,0),
    du=descOf(id,true,0),dn=descOf(id,false,0);
   return `<div class="dkc r-${r}"><div class="small dim">${lab}</div><div class="h">${esc(d.n)}</div><div class="small"><span class="nw">${typeRar(d.t,r)}</span>　<span class="nw">デッキ ${dk[id]||0}/${deckLimitOf(id)}</span></div>
-   <div class="small"><span class="nw">回転 ${cost}</span>　<span class="nw">ガソリン ${gasLabel(d,false)}</span>${d.band?`　<span class="nw">帯 ${d.band}</span>`:""}</div><div class="dkd">${d.dDeck?esc(d.dDeck).replace(/\n/g,"<br>"):esc(dn)}</div>${du!==dn?`<div class="small dim">強化：${esc(du)}</div>`:""}</div>`}
+   <div class="small"><span class="nw">回転 ${cost}</span>　<span class="nw">ガソリン ${gasLabel(d,false)}</span>${d.band?`　<span class="nw">帯 ${d.band}</span>`:""}</div><div class="dkd">${d.dDeck?esc(d.dDeck).replace(/\n/g,"<br>"):esc(dn)}</div>${cardNightLine(id,false)}${du!==dn?`<div class="small dim">強化：${esc(du)}</div>${cardNightLine(id,true)}`:""}</div>`}
 function deckDetail(dk){const s=S.dkSel&&CARDS[S.dkSel]?S.dkSel:null,c=s&&S.dkCmp&&CARDS[S.dkCmp]&&S.dkCmp!==s?S.dkCmp:null;
   if(!s)return `<div class="sign dkdet" ${at(316,56,316,200)}><div class="small dim">カードをタップすると、ここに効果が出ます。<br>続けて別のカードをタップすると、2枚を並べて入れ替えられます。</div>${ruleTxtOf(curChar())?`<div class="small" style="margin-top:8px"><span class="gold">キャラの決まり</span><br>${esc(ruleTxtOf(curChar()))}</div>`:""}</div>`;/* ★v0.22.24 text 27-2：キャラの決まり（MOMO は花の便りの1行） */
   const can=c&&(dk[c]||0)>0&&(dk[s]||0)<deckLimitOf(s);
@@ -1032,6 +1032,14 @@ function ghostPick(k){SND.se("ui_ok");if(k==="part"){partsChoice("ゴースト�
 /* ★v0.22.249 text 68章：エコの説明・札をキャラと夜で読みわける。{key}_{CHAR}_N5（N5 から）→ {key}_{CHAR} → {key}（noBase のときは共通の文に落ちない） */
 function driveTxt(key,noBase){const T=TEXT.ui||{},c=G&&G.char,n5=(G&&G.night||0)>=5;return(n5&&T[key+"_"+c+"_N5"])||T[key+"_"+c]||(noBase?"":T[key]||"")}
 /* ★v0.22.251 BUG-79：天候の行が2行以上になったら、夜霧の雲の中の1行（.ygl）をその下へずらす */
-function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg");if(L&&!L.classList.contains("tight")){const lh=parseFloat(getComputedStyle(L).lineHeight)||16;if(L.offsetHeight>lh*2.5)L.classList.add("tight")}/* ★v0.22.257 QA：3行になるときは字を少し小さく（いちばん上のマスの絵にかからない） */const Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
+function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg");if(L&&!L.classList.contains("tight")){const lh=parseFloat(getComputedStyle(L).lineHeight)||16;if(L.offsetHeight>lh*2.5){L.classList.add("tight");const lh2=parseFloat(getComputedStyle(L).lineHeight)||14;if(L.offsetHeight>lh2*2.5)L.classList.add("tight2")}}/* ★v0.22.259 tight＝字を小さく・かたまりも流す／tight2＝もう一段小さく（N11 の天候4つ） *//* ★v0.22.257 QA：3行になるときは字を少し小さく（いちばん上のマスの絵にかからない） */const Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
 {const _sm=showMap;showMap=function(){const r=_sm.apply(this,arguments);wxLegFit();setTimeout(wxLegFit,0);return r}}
 if(typeof fsAll==="function"){const _fa=fsAll;fsAll=function(){const r=_fa.apply(this,arguments);wxLegFit();return r}}
+
+/* ★v0.22.259 design 26-42：ランの外（タイトル・図鑑・デッキ・キャラ選択など）か。ランの外では「夜で変わる数」を夜で読みわけず、NIGHT 1 の数＋（NIGHT n から x）の形で出す。
+   画面のない所（node の測り・window.SCREEN なし）はいつも「ランの中」＝数は夜で変わる */
+const RUN_SCR=/^(map|battle|shop|sim|rest|win|scene|remitfx|runok|result|betaend|startpick)$/;
+function outOfRun(){return typeof window!=="undefined"&&!!window.SCREEN&&!RUN_SCR.test(window.SCREEN)}
+function nightFromTxt(n,x){const U=TEXT.ui||{};return x==null?(U.night_from_only||"（NIGHT {n} から）").replace("{n}",n):(U.night_from||"（NIGHT {n} から {x}）").replace("{n}",n).replace("{x}",x)}
+/* カードの説明の下の1行（CARDS[id].nightFrom＝{n,x,xu}）。ランの中では出さない */
+function cardNightLine(id,up){try{const f=CARDS[id]&&CARDS[id].nightFrom;if(!f||!outOfRun())return"";const U=TEXT.ui||{};return`<div class="small dim nfl">${esc((U.night_from_line||"NIGHT {n} から：{x}").replace("{n}",f.n).replace("{x}",up&&f.xu!=null?f.xu:f.x))}</div>`}catch(e){return""}}
