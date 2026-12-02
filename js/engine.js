@@ -135,7 +135,7 @@ function deckCount(dk){return Object.values(dk).reduce((a,b)=>a+b,0)}
 function deckLimitOf(id){return RULES.deckLimit[rarityOf(id)]||1}
 /* 組んだデッキの確認。問題がなければ []（文で返す） */
 function deckErrors(dk,charId){const e=[],pool=deckPool(charId);
-  Object.entries(dk).forEach(([id,n])=>{if(!n)return;if(!pool.includes(id))e.push(`${id} は使えない`);else if(n>deckLimitOf(id))e.push(`${CARDS[id].n} は${deckLimitOf(id)}枚まで`)});
+  Object.entries(dk).forEach(([id,n])=>{if(!n)return;if(!pool.includes(id))e.push(`${CARDS[id]&&CARDS[id].n||id} は使えない`)/* ★v0.22.275 BUG-81（QA の案）：id ではなくカードの名前で */;else if(n>deckLimitOf(id))e.push(`${CARDS[id].n} は${deckLimitOf(id)}枚まで`)});
   if(deckOgCount(dk)>(RULES.ogDeckMax||1))e.push(`奥義は${RULES.ogDeckMax||1}枚まで`);/* ★v0.22.102 */
   const t=deckCount(dk);if(t!==RULES.deckSize)e.push(`デッキは${RULES.deckSize}枚（今 ${t}枚）`);return e}
 /* ★v0.22.102 デバッグ（QA）：?dbg=ogall か DBG.ogAll=true。DBG.og＝入れる奥義の id（なければその子の1枚目） */
