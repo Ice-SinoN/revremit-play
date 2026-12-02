@@ -38,3 +38,7 @@ try{const A3=globalThis.ALLY3,c=typeof CARDS!=="undefined"&&CARDS.ku_bagurase;
     const K=A3.T4.kuroBug;c.nightFrom={n:K[2],x:"×"+(A3._kuroBugBase[0]+K[0]),xu:"×"+(A3._kuroBugBase[1]+K[1])}}
   if(typeof ruleTxtOf==="function"){const _rt2=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt2.apply(this,arguments);try{if(ch==="KURO"&&t&&typeof nightFromTxt==="function"){const R=(CHARS.KURO.rule||{}).heart||{};if(R.fallHp3&&R.fallHp!==R.fallHp3)t=t.replace(`体力 −${R.fallHp}、NIGHT 3 から −${R.fallHp3}`,`体力 −${R.fallHp}${nightFromTxt(3,"−"+R.fallHp3)}`)}}catch(e){}return t}}
 }catch(e){console.warn("ally3_fix1 night_from",e)}
+/* ★v0.22.262 ③ v3.18（ld 84）・design 26-42：LUNA の N5 の月の倍率は、ランの外では今の数（N1 の数）に。ランの中・測りの道具は③のまま */
+try{const A3=globalThis.ALLY3,L=A3&&A3.T4&&A3.T4.lunaMoonN;
+  if(L&&Array.isArray(L[1])){const ns=L[1].slice();L[1]={includes:n=>!(typeof outOfRun==="function"&&outOfRun())&&ns.includes(n),slice:()=>ns.slice()}}
+}catch(e){console.warn("ally3_fix1 luna moon",e)}

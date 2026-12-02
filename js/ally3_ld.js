@@ -263,6 +263,10 @@ A3.soraGear=top=>{const C=CHARS.SORA;if(!C||!C.car)return;const n=C.car.gears||6
 A3.soraAtWhite=n=>{A3.T4.soraAtWhite=n;if(A3._soraAtWhiteHooked)return;A3._soraAtWhiteHooked=1;H0("turn",first=>{try{if(first||!B||G.mode!=="AT"||!A3.isChar("SORA")||!A3.notes||!A3.T4.soraAtWhite)return;if(B.gear>=car().gears-1){for(let i=0;i<A3.T4.soraAtWhite;i++)A3.notes.push("w");addLog(`6速の番：白の音符 +${A3.T4.soraAtWhite}`)}}catch(e){}})};
 /* ★v3.17 design 26-41：SORA の N1〜toN のエリアのボスの体力を ×mul（ふだんの ×0.75〈N2〜〉のかわり・N1 にも効く）。toN より上の夜は今のまま */
 A3.soraBossEarly=(mul,toN)=>{A3.T4.soraBossEarly=[mul,toN];if(A3._soraBossEarlyHooked)return;A3._soraBossEarlyHooked=1;const sb=startBattleState;startBattleState=function(key){const r=sb.apply(this,arguments);try{const t=A3.T4.soraBossEarly,n=(G&&G.night)||0;if(t&&B&&B.e&&A3.isChar("SORA")&&n<=t[1]&&typeof AREAS!=="undefined"&&AREAS.some(a=>a.boss===key)){const cur=n>=2&&RULE().areaBossHp?RULE().areaBossHp:1,f=t[0]/cur;B.e.maxhp=Math.round(B.e.maxhp*f);B.e.hp=Math.min(B.e.hp,B.e.maxhp)}}catch(e){}return r}};
+/* ★v3.18 design 26-43：LUNA の月の倍率（新月・三日月・半月・満月）を、nights の夜だけ +add。決まりの文（ruleTxt）の数もその夜の数で読む */
+A3.lunaMoonN=(add,nights)=>{const C=CHARS.LUNA;if(!C||!C.rule||!C.rule.moon)return;A3.T4.lunaMoonN=[add,nights||[5]];const on=()=>typeof G!=="undefined"&&G&&A3.T4.lunaMoonN[1].includes(G.night||0);
+ if(!A3._lunaMoonNHooked){A3._lunaMoonNHooked=1;const m=C.rule.moon;let base=m.mul.slice();Object.defineProperty(m,"mul",{configurable:true,enumerable:true,get(){return on()?base.map(x=>Math.round((x+A3.T4.lunaMoonN[0])*100)/100):base},set(v){base=v.slice()}});
+  let txt=C.ruleTxt;Object.defineProperty(C,"ruleTxt",{configurable:true,enumerable:true,get(){if(!on()||!txt)return txt;const M=m.mul,f=x=>"×"+x;return txt.replace(/新月 アタック ×[\d.]+/,"新月 アタック "+f(M[0])).replace(/半月 ×[\d.]+/,"半月 "+f(M[2])).replace(/満月 ×[\d.]+/,"満月 "+f(M[3]))},set(v){txt=v}})}};
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
@@ -499,6 +503,7 @@ const STEPS=[
  ["v3.15 SORA：6速の倍率 1.6→1.7（1.0／1.14／1.28／1.42／1.56／1.7・design 26-38 のもどす線：1.8 で N7 が YUKI +9.2 をこえた・全部の夜）",()=>{if(has("SORA"))A3.soraGear(1.7)}],
  ["v3.16 SORA：AT で6速で始まる番は、白の音符 +1（design 26-39・③の下見 A・MT は変わらない）",()=>{if(has("SORA"))A3.soraAtWhite(1)}],
  ["v3.17 SORA：N1〜N3 だけ、エリアのボスの体力 ×0.6（ふだんは N2 から ×0.75・design 26-41・窓口と③で案1 に決め・N4 まで入れると N4 が YUKI +11 をこえたので N1〜N3 にしぼった・N4 から先は今のまま）",()=>{if(has("SORA"))A3.soraBossEarly(0.6,3)}],
+ ["v3.18 LUNA：N5 だけ、月の倍率 +0.15（新月 0.8→0.95・三日月 1.0→1.15・半月 1.15→1.3・満月 1.4→1.55・design 26-43 の案2・+0.2 は N5 が YUKI +5.3 でもどす線、+0.1 は −11.5 で線の下だったので、あいだの +0.15＝+2.3）",()=>{if(has("LUNA"))A3.lunaMoonN(0.15,[5])}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
