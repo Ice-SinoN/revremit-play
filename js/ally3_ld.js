@@ -268,6 +268,8 @@ A3.lunaMoonN=(add,nights)=>{const C=CHARS.LUNA;if(!C||!C.rule||!C.rule.moon)retu
  const ad=()=>typeof G!=="undefined"&&G?(MP[G.night||0]||0):0;
  if(!A3._lunaMoonNHooked){A3._lunaMoonNHooked=1;const m=C.rule.moon;let base=m.mul.slice();Object.defineProperty(m,"mul",{configurable:true,enumerable:true,get(){const a=ad();return a?base.map(x=>Math.round((x+a)*100)/100):base},set(v){base=v.slice()}});
   let txt=C.ruleTxt;Object.defineProperty(C,"ruleTxt",{configurable:true,enumerable:true,get(){if(!ad()||!txt)return txt;const M=m.mul,f=x=>"×"+x;return txt.replace(/新月 アタック ×[\d.]+/,"新月 アタック "+f(M[0])).replace(/半月 ×[\d.]+/,"半月 "+f(M[2])).replace(/満月 ×[\d.]+/,"満月 "+f(M[3]))},set(v){txt=v}})}};
+/* ★v3.20 design 26-47：キャラのカードの開き方の表で、a を「はじめから」に、b を a がいた所に入れかえる */
+A3.unlockSwap=(ch,a,b)=>{const U=(typeof UNLOCK!=="undefined"&&UNLOCK.chars&&UNLOCK.chars[ch])||(CHARS[ch]&&CHARS[ch].unlock);if(!U)return;const ka=Object.keys(U).find(k=>Array.isArray(U[k])&&U[k].includes(a));if(!ka||!U.start||!U.start.includes(b))return;U[ka]=U[ka].map(x=>x===a?b:x);U.start=U.start.map(x=>x===b?a:x)};
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
@@ -506,6 +508,7 @@ const STEPS=[
  ["v3.17 SORA：N1〜N3 だけ、エリアのボスの体力 ×0.6（ふだんは N2 から ×0.75・design 26-41・窓口と③で案1 に決め・N4 まで入れると N4 が YUKI +11 をこえたので N1〜N3 にしぼった・N4 から先は今のまま）",()=>{if(has("SORA"))A3.soraBossEarly(0.6,3)}],
  ["v3.18 LUNA：N5 だけ、月の倍率 +0.15（新月 0.8→0.95・三日月 1.0→1.15・半月 1.15→1.3・満月 1.4→1.55・design 26-43 の案2・+0.2 は N5 が YUKI +5.3 でもどす線、+0.1 は −11.5 で線の下だったので、あいだの +0.15＝+2.3）",()=>{if(has("LUNA"))A3.lunaMoonN(0.15,[5])}],
  ["v3.19 LUNA：N2〜N4 だけ、月の倍率 +0.3（新月 0.8→1.1・三日月 1.0→1.3・半月 1.15→1.45・満月 1.4→1.7・design 26-46・窓口と③で案B に決め・N1 と N5 から上は今のまま〈N5 は v3.18 の +0.15〉）",()=>{if(has("LUNA"))A3.lunaMoonN(0.3,[2,3,4])}],
+ ["v3.20 RIN：黒猫を「はじめから」に、手帳を黒猫がいた所（エリア2 突破）に入れかえ（design 26-47・もどす線：N1 で YUKI +5 をこえたら もとに）",()=>{if(has("RIN"))A3.unlockSwap("RIN","r_kuroneko","r_techou")}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
