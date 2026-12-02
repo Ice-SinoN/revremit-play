@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{qaSetProgress({slot:1,nightMax:11,tutorial:true});PRF().unlock.chars=CHAR_ORDER.slice()}")
     out={}
     for fz in ["s","m","l"]:
-      for ch in ["KURO","LUNA","YUKI"]:
+      for ch in ["KURO","LUNA","YUKI","RIN"]:
         pg.evaluate("([fz,ch])=>{OPTS.fsz=fz;try{saveOpts&&saveOpts()}catch(e){};PRF().char=ch;G=null;setScreen('title');showDeck()}",[fz,ch])
         pg.wait_for_timeout(350)
         r=pg.evaluate("()=>{const D=document.querySelector('.dkdet'),M=document.querySelector('.dkmore');return [D.scrollHeight,D.clientHeight,!!(M&&M.classList.contains('on')),parseFloat(getComputedStyle(D.querySelector('.small')).fontSize),curChar()]}")

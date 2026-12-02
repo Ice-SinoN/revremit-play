@@ -53,3 +53,15 @@ try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.lunaMoonMap;
         const U=TEXT.ui||{},all=d=>(U.night_all_add||"どれも {d}").replace("{d}",d),inner=S.map(q=>nightSpanTxt(q.a,q.b,all("+"+q.v)).replace(/^（|）$/g,"")).join("・");
         t=t.replace(/(満月 ×[\d.]+)(?!（)/,"$1（"+inner+"）")}}}catch(e){}return t}}
 }catch(e){console.warn("ally3_fix1 luna moon txt",e)}
+/* ★v0.22.277 ③ v3.22（ld 87・LD 11-181）：RIN の弓の倍率の夜ごとの表（A3.T4.rinBowN＝{夜:足し}）。
+   ①：ランの外では足さない（outOfRun を見る・前のランの G が残っていても今の数）。決まりの文のランの外は、③の文の終わりの注のかわりに text 74・75章の形で
+   「近 +25%（NIGHT 2〜4 だけ どれも −13%・NIGHT 5〜6 だけ どれも −25%）」（4つとも同じだけ変わるので、かっこ1つ・数のすぐあと） */
+try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.rinBowN;
+  if(MP){A3._rinBowRaw=Object.assign({},MP);Object.keys(MP).forEach(k=>{const v=MP[k];Object.defineProperty(MP,k,{configurable:true,enumerable:true,get(){return typeof outOfRun==="function"&&outOfRun()?undefined:v},set(x){}})});
+    if(typeof ruleTxtOf==="function"){const _rt4=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt4.apply(this,arguments);try{
+      if(ch==="RIN"&&t&&outOfRun()&&typeof nightSpanTxt==="function"){t=t.replace(/（NIGHT [^（）]*遠 [^（）]*）/g,"");
+        const raw=A3._rinBowRaw,U=TEXT.ui||{},out=[];let cur=null;Object.keys(raw).map(Number).sort((a,b)=>a-b).forEach(n=>{const v=raw[n];if(cur&&cur.v===v&&cur.b===n-1)cur.b=n;else{cur={a:n,b:n,v};out.push(cur)}});
+        const d=v=>{const x=v-50;return(x<0?"−"+(-x):"+"+x)+"%"},all=s=>(U.night_all_add||"どれも {d}").replace("{d}",s);
+        const inner=out.filter(q=>q.v!==50).map(q=>nightSpanTxt(q.a,q.b,all(d(q.v))).replace(/^（|）$/g,"")).join("・");
+        if(inner)t=t.replace(/(近 [+−×][\d.]+%?)(?![（\d])/,"$1（"+inner+"）")}}catch(e){}return t}}}
+}catch(e){console.warn("ally3_fix1 rin bow",e)}
