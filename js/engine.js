@@ -261,7 +261,7 @@ function restAmount(){return Math.round(G.maxhp*RULES.restRate)}
 function startBattleState(key){
   const E=ENEMIES[key];const C=car();const AR=curArea(),nr=NR(),node=G.map&&G.map[G.row]&&G.map[G.row][G.path[G.row]]||null,hid=!!(node&&node.k==="hidden");
   const el=E.rank==="elite"?nr.eliteMul:1,hm=hid?UNLOCK.hiddenMul:1;
-  const abm=RULE().areaBossHp&&(G.night||0)>=2&&!(RULE().areaBossOff&&(G.night||0)>=RULE().areaBossOff[0]&&(G.night||0)<=RULE().areaBossOff[1])&&AREAS.some(a=>a.boss===key)?RULE().areaBossHp:1;/* ★v0.22.255 areaBossOff＝その夜はかけない（HINA の N5〜N7） *//* ★v0.22.90 LD 11-47 A：HINA・NANA は NIGHT 2 からエリアのボス（残光・白夜・零号）×0.75 */
+  const abOff=RULE().areaBossOff||(RULES.areaBossOff||{})[G.char],abm=RULE().areaBossHp&&(G.night||0)>=2&&!(abOff&&(G.night||0)>=abOff[0]&&(G.night||0)<=abOff[1])&&AREAS.some(a=>a.boss===key)?RULE().areaBossHp:1;/* ★v0.22.255 areaBossOff＝その夜はかけない（HINA の N5〜N7） *//* ★v0.22.90 LD 11-47 A：HINA・NANA は NIGHT 2 からエリアのボス（残光・白夜・零号）×0.75 */
   const hp=Math.round(E.hp*(AR.hpMul||1)*(E.rank==="boss"?(AR.bossMul||1)*nr.bossMul*((nr.bossKeyHp||{})[key]||1):1)*nr.hpMul*el*hm*abm*heatMul());/* ★v0.22.131 ヒート +3%／段 */
   const wx=(node&&node.wx)||"dry";if(E.ghost)G.ghostMet=1;/* ★v0.22.137 */
   B={key,wx,am:(AR.atkMul||1)*nr.atkMul*el*hm*heatMul(),hidden:hid,pTurns:0,perf0:G.st.perfect,/* ★v0.22.45 この戦闘のパーフェクトの数（誇りの紅突） */e:{...E,hp,maxhp:hp,block:0,burn:0,noise:0,atkUp:0,pi:0,mi:0,spdUp:0,mAdd:0,next:100/E.spd,phased:false,mirrorArm:false},
