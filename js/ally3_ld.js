@@ -250,6 +250,9 @@ A3.t4Rin=mode=>{A3.T4.rinTh=mode;T4b("RIN","r_qmove",b=>{b.entry=["r_check","r_f
    if(A3.T4.rinTh==="once"){const t0=tf.apply(this,arguments),t1=tf.call(this,n+1),cur=["rook","bishop","knight","queen"].indexOf(B.piece);if(!B.komaDownUsed&&t1>t0&&t1>cur){B.komaDownUsed=1;return t1}return t0}return tf.call(this,n+1)};
   const te=turnEnd;turnEnd=function(){if(B)B.__rinTE4=1;try{return te.apply(this,arguments)}finally{if(B)B.__rinTE4=0}}}};
 /* ★v3.11 design 26-34：KURO のエリアのボスの体力を、from の夜からだけ ×mul（それより前は ×1.0）。①の engine は RULE().areaBossHp を戦闘のはじめに読むので、夜で読みかえる */
+/* ★v3.12 design 26-34：SORA のシフトアップの白の音符 +n（ふだん 1・パーフェクト 2 に足す）。perfOnly＝パーフェクトのときだけ（もどす線） */
+A3.soraWhite=(n,perfOnly)=>{A3.T4.soraWhite=n;A3.T4.soraWhitePerf=!!perfOnly;if(!A3._soraWhiteHooked&&typeof onShiftUp==="function"){A3._soraWhiteHooked=1;const su=onShiftUp;onShiftUp=function(g){const r=su.apply(this,arguments);try{if(B&&A3.isChar("SORA")&&A3.notes&&A3.T4.soraWhite&&(!A3.T4.soraWhitePerf||g==="perfect"))for(let i=0;i<A3.T4.soraWhite;i++)A3.notes.push("w")}catch(e){}return r}}
+ const C=CHARS.SORA;if(C&&C.ruleTxt)C.ruleTxt=C.ruleTxt.replace(/シフトアップで白（パーフェクトは\d+つ）|シフトアップで白\d+つ（パーフェクトは\d+つ）/,perfOnly?`シフトアップで白（パーフェクトは${2+n}つ）`:`シフトアップで白${1+n}つ（パーフェクトは${2+n}つ）`)};
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
@@ -481,6 +484,7 @@ const STEPS=[
  ["v3.1 SORA 強音の4段目：右の2つが同じ色でも強音（design 26-18・4段目の上乗せ +3 と締めの決まりはそのまま・もどす線：MT・AT の平均で余韻を +5 こえたら A3.t4Sora(3)＝1戦に3回まで）",()=>{if(has("SORA"))A3.t4Sora(0)}],
  ["v3.2 LD の本測りの直し（design 26-16）：夜のカード・ディグ 9枚（満天・ナイトクルーズ・夜鷹の矢・終夜楽章・空ぶかし・逆再生・盤の外・月食・星の入れかえ）と合成15組（下げる9・上げる6）。夜紅葉は v2.5 の 15・赤い鎖罠は保留",()=>A3.ld2616()],
  ["v3.11 KURO：エリアのボス ×0.75 を N8 からだけ（design 26-34・N7 までは ×1.0・もどす線：N8〜N11 のどれかで YUKI +5 をこえたら A3.kuroBoss(0.8,8)）",()=>{if(has("KURO"))A3.kuroBoss(0.75,8)}],
+ ["v3.12 SORA：シフトアップの白の音符 +1（1→2・パーフェクト 2→3・design 26-34・全部の夜・もどす線：どこかの夜で YUKI +5 をこえたら A3.soraWhite(1,true)＝パーフェクトのときだけ +1）",()=>{if(has("SORA"))A3.soraWhite(1)}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);

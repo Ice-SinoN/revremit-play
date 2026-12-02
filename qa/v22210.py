@@ -9,7 +9,9 @@ with sync_playwright() as p:
   v=pg.evaluate("""()=>{const A3=ALLY3;return {step:A3.LD.step,last:A3.LD.steps[A3.LD.step],T4:Object.assign({},A3.T4),
     hai:(CARDS.f_k_haisuinohi||{}).d,kt:((TREE.KURO||[]).find(b=>b.id==='ku_t1')||{}).top||'',dig:(CARDS.k_dig1||{}).d,nuke:(CARDS.f_ku_nukemichikoumori||{}).d}}""")
   R.update(v);R["want"]=want
-  if v["step"]!=want or not v["last"].startswith(["v2.7","v2.8","v2.9","v3.0","v3.1","v3.2"][want-72]):R["ng"].append(["step",v["step"],want])
+  if ver>=252: # ★v0.22.252 ld 78〜（③ v3.11〜）は v22252.py ほかで見る＝ここは 77 より前にもどっていないかだけ
+    if v["step"]<77:R["ng"].append(["step",v["step"],">=77"])
+  elif v["step"]!=want or not v["last"].startswith(["v2.7","v2.8","v2.9","v3.0","v3.1","v3.2"][want-72]):R["ng"].append(["step",v["step"],want])
   T=v["T4"];exp={"kuroGl":3,"mioBlk":2,"lunaBlk":5}
   for i,(k,x) in enumerate(exp.items()):
     on=want>=72+i

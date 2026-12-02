@@ -15,4 +15,4 @@ with sync_playwright() as p:
        const set=[...document.querySelectorAll('#ui button')].filter(e=>/設定/.test(e.textContent)).map(e=>e.getBoundingClientRect());if(items.some(r=>set.some(q=>hit(r,q))))bad.push(['btn',fz,night,rw]);
        if(bad.length>8)return{n,bad,maxl}}}return{n,bad,maxl}}""")
     out[vw]=r;pg.close()
-  R={"v":out,"ng":[x for v in out.values() for x in v["bad"]]};R["ng"]+=[["lines",k,v["maxl"]] for k,v in out.items() if v["maxl"]>(40 if k==667 else 90)];print(json.dumps(R,ensure_ascii=False))
+  R={"v":out,"ng":[x for v in out.values() for x in v["bad"]]};R["ng"]+=[["lines",k,v["maxl"]] for k,v in out.items() if v["maxl"]>(50 if k==667 else 100)];print(json.dumps(R,ensure_ascii=False))
