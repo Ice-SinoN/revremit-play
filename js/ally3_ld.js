@@ -249,6 +249,8 @@ A3.t4Rin=mode=>{A3.T4.rinTh=mode;T4b("RIN","r_qmove",b=>{b.entry=["r_check","r_f
  if(!A3._t4r&&A3.rin){A3._t4r=1;const R=A3.rin,tf=R.tierFor;R.tierFor=function(n){if(!(B&&B.__rinTE4&&A3.isChar("RIN")&&T4top("r_qmove")&&A3.T4.rinTh))return tf.apply(this,arguments);
    if(A3.T4.rinTh==="once"){const t0=tf.apply(this,arguments),t1=tf.call(this,n+1),cur=["rook","bishop","knight","queen"].indexOf(B.piece);if(!B.komaDownUsed&&t1>t0&&t1>cur){B.komaDownUsed=1;return t1}return t0}return tf.call(this,n+1)};
   const te=turnEnd;turnEnd=function(){if(B)B.__rinTE4=1;try{return te.apply(this,arguments)}finally{if(B)B.__rinTE4=0}}}};
+/* ★v3.11 design 26-34：KURO のエリアのボスの体力を、from の夜からだけ ×mul（それより前は ×1.0）。①の engine は RULE().areaBossHp を戦闘のはじめに読むので、夜で読みかえる */
+A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
   N.pats=function(){const r=pf.apply(this,arguments);if(r.strong||!(B&&A3.isChar("SORA")&&T4top("s_tempo")&&A3.T4.soraTwo))return r;const cap=A3.T4.soraTwoCap;if(cap&&(B.soraTwoN||0)>=cap)return r;
@@ -478,6 +480,7 @@ const STEPS=[
  ["v3.0 RIN 成り駒：入口をチェック・伏兵に＋4段目「番の終わりの昇格の枚数がいつも −1」（design 26-15・間合いを +5 こえたら「1回だけ」に）",()=>{if(has("RIN"))A3.t4Rin("always")}],
  ["v3.1 SORA 強音の4段目：右の2つが同じ色でも強音（design 26-18・4段目の上乗せ +3 と締めの決まりはそのまま・もどす線：MT・AT の平均で余韻を +5 こえたら A3.t4Sora(3)＝1戦に3回まで）",()=>{if(has("SORA"))A3.t4Sora(0)}],
  ["v3.2 LD の本測りの直し（design 26-16）：夜のカード・ディグ 9枚（満天・ナイトクルーズ・夜鷹の矢・終夜楽章・空ぶかし・逆再生・盤の外・月食・星の入れかえ）と合成15組（下げる9・上げる6）。夜紅葉は v2.5 の 15・赤い鎖罠は保留",()=>A3.ld2616()],
+ ["v3.11 KURO：エリアのボス ×0.75 を N8 からだけ（design 26-34・N7 までは ×1.0・もどす線：N8〜N11 のどれかで YUKI +5 をこえたら A3.kuroBoss(0.8,8)）",()=>{if(has("KURO"))A3.kuroBoss(0.75,8)}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
