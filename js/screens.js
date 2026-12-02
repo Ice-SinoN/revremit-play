@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.259（β2）";
+const VERSION="試作 v0.22.260（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -1032,7 +1032,15 @@ function ghostPick(k){SND.se("ui_ok");if(k==="part"){partsChoice("ゴースト�
 /* ★v0.22.249 text 68章：エコの説明・札をキャラと夜で読みわける。{key}_{CHAR}_N5（N5 から）→ {key}_{CHAR} → {key}（noBase のときは共通の文に落ちない） */
 function driveTxt(key,noBase){const T=TEXT.ui||{},c=G&&G.char,n5=(G&&G.night||0)>=5;return(n5&&T[key+"_"+c+"_N5"])||T[key+"_"+c]||(noBase?"":T[key]||"")}
 /* ★v0.22.251 BUG-79：天候の行が2行以上になったら、夜霧の雲の中の1行（.ygl）をその下へずらす */
-function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg");if(L&&!L.classList.contains("tight")){const lh=parseFloat(getComputedStyle(L).lineHeight)||16;if(L.offsetHeight>lh*2.5){L.classList.add("tight");const lh2=parseFloat(getComputedStyle(L).lineHeight)||14;if(L.offsetHeight>lh2*2.5)L.classList.add("tight2")}}/* ★v0.22.259 tight＝字を小さく・かたまりも流す／tight2＝もう一段小さく（N11 の天候4つ） *//* ★v0.22.257 QA：3行になるときは字を少し小さく（いちばん上のマスの絵にかからない） */const Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
+function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg");if(L)wxLegShrink(L);const Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
+/* ★v0.22.260 BUG-80：天候の行が2.5行をこえたら、字の大きさを px で 0.88 倍ずつ下げる（4回まで）。% だと親の 12px が基準になって逆に大きくなっていた（10px→10.56px）。文字の大きさの設定（fsApply）がつけた大きさの上からかける */
+function wxLegShrink(L){const els=[L,...L.querySelectorAll("*")],lines=()=>{const rg=document.createRange();rg.selectNodeContents(L);const ys=[...rg.getClientRects()].filter(r=>r.width>1).map(r=>Math.round(r.top+r.height/2));const u=[];ys.sort((a,b)=>a-b).forEach(y=>{if(!u.length||y-u[u.length-1]>3)u.push(y)});return u.length};/* 行の数＝字の箱の高さのちがう数 */
+  els.forEach(e=>{if(e.dataset.wk){e.style.removeProperty("font-size");delete e.dataset.wk}});L.classList.remove("tight","tight2");
+  if(lines()<=2)return;const base=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||10);/* 先に全部の元の大きさを読む（親を先にちぢめると子が受けついで小さく読める） */
+  let k=1;L.classList.add("tight");for(let n=0;n<6&&lines()>2;n++){k*=0.88;els.forEach((e,i)=>{e.dataset.wf=base[i];e.dataset.wk=1;e.style.setProperty("font-size",Math.max(6,base[i]*k).toFixed(2)+"px","important")})}}
+function wxLegUnshrink(){try{const L=document.querySelector("#ui > .wxleg");if(!L)return null;[L,...L.querySelectorAll("*")].forEach(e=>{if(e.dataset.wk){e.style.removeProperty("font-size");delete e.dataset.wk}});return L}catch(e){return null}}
+/* 文字の大きさの設定（fsApply）は、ちぢめる前の大きさを元にする＝fsAll の前にいったんもどし、あとでちぢめなおす */
+if(typeof addEventListener==="function")addEventListener("load",()=>{if(typeof fsAll==="function"){const _fa=fsAll;fsAll=function(){const L=wxLegUnshrink();const r=_fa.apply(this,arguments);try{if(L)wxLegFit()}catch(e){}return r}}});
 {const _sm=showMap;showMap=function(){const r=_sm.apply(this,arguments);wxLegFit();setTimeout(wxLegFit,0);return r}}
 if(typeof fsAll==="function"){const _fa=fsAll;fsAll=function(){const r=_fa.apply(this,arguments);wxLegFit();return r}}
 
