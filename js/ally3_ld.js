@@ -261,6 +261,8 @@ A3.kuroBug=(add,addUp,from)=>{const c=CARDS.ku_bagurase;if(!c)return;A3.T4.kuroB
 A3.soraGear=top=>{const C=CHARS.SORA;if(!C||!C.car)return;const n=C.car.gears||6,m=[];for(let i=0;i<n;i++)m.push(Math.round((1+(top-1)*i/(n-1))*100)/100);C.car.mult=m;A3.T4.soraGear=top};
 /* ★v3.16 design 26-39（③の下見 A）：AT の SORA は、6速で始まる番（最初の番はのぞく）に白の音符 +n */
 A3.soraAtWhite=n=>{A3.T4.soraAtWhite=n;if(A3._soraAtWhiteHooked)return;A3._soraAtWhiteHooked=1;H0("turn",first=>{try{if(first||!B||G.mode!=="AT"||!A3.isChar("SORA")||!A3.notes||!A3.T4.soraAtWhite)return;if(B.gear>=car().gears-1){for(let i=0;i<A3.T4.soraAtWhite;i++)A3.notes.push("w");addLog(`6速の番：白の音符 +${A3.T4.soraAtWhite}`)}}catch(e){}})};
+/* ★v3.17 design 26-41：SORA の N1〜toN のエリアのボスの体力を ×mul（ふだんの ×0.75〈N2〜〉のかわり・N1 にも効く）。toN より上の夜は今のまま */
+A3.soraBossEarly=(mul,toN)=>{A3.T4.soraBossEarly=[mul,toN];if(A3._soraBossEarlyHooked)return;A3._soraBossEarlyHooked=1;const sb=startBattleState;startBattleState=function(key){const r=sb.apply(this,arguments);try{const t=A3.T4.soraBossEarly,n=(G&&G.night)||0;if(t&&B&&B.e&&A3.isChar("SORA")&&n<=t[1]&&typeof AREAS!=="undefined"&&AREAS.some(a=>a.boss===key)){const cur=n>=2&&RULE().areaBossHp?RULE().areaBossHp:1,f=t[0]/cur;B.e.maxhp=Math.round(B.e.maxhp*f);B.e.hp=Math.min(B.e.hp,B.e.maxhp)}}catch(e){}return r}};
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
@@ -496,6 +498,7 @@ const STEPS=[
  ["v3.13 KURO：バグらせちゃえの1発 ×5→×6（強化後 ×6→×7）を N8 から（design 26-38・N7 までは今のまま・もどす線：N8〜N11 のどれかで YUKI +5 をこえたら A3.kuroBug(1,0,8)＝強化後だけ ×6 にもどす）",()=>{if(has("KURO"))A3.kuroBug(1,1,8)}],
  ["v3.15 SORA：6速の倍率 1.6→1.7（1.0／1.14／1.28／1.42／1.56／1.7・design 26-38 のもどす線：1.8 で N7 が YUKI +9.2 をこえた・全部の夜）",()=>{if(has("SORA"))A3.soraGear(1.7)}],
  ["v3.16 SORA：AT で6速で始まる番は、白の音符 +1（design 26-39・③の下見 A・MT は変わらない）",()=>{if(has("SORA"))A3.soraAtWhite(1)}],
+ ["v3.17 SORA：N1〜N3 だけ、エリアのボスの体力 ×0.6（ふだんは N2 から ×0.75・design 26-41・窓口と③で案1 に決め・N4 まで入れると N4 が YUKI +11 をこえたので N1〜N3 にしぼった・N4 から先は今のまま）",()=>{if(has("SORA"))A3.soraBossEarly(0.6,3)}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
