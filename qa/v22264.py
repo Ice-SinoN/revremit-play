@@ -1,10 +1,10 @@
 # ★v0.22.264〜266 design 26-43・26-44（LD 11-176 A）：仲間のエリアのボス ×0.75 を夜でかけない（RIN N5〜N8・MIO N5〜N7・NANA N5〜N8）。ほかの夜・ほかの子はそのまま。python qa/v22264.py dist/x.html [版]
 import sys,json,pathlib
 from playwright.sync_api import sync_playwright
-html=pathlib.Path(sys.argv[1]).resolve().as_uri();V=int(sys.argv[2]) if len(sys.argv)>2 else 266;R={"ng":[]};errs=[]
+html=pathlib.Path(sys.argv[1]).resolve().as_uri();V=int(sys.argv[2]) if len(sys.argv)>2 else 268;R={"ng":[]};errs=[]
 NS=[2,4,5,6,7,8,9,11]
 def want(lo,hi):return [1 if lo<=n<=hi else 0.75 for n in NS]
-W={"RIN":want(5,8),"MIO":want(5,7) if V>=265 else want(0,0),"NANA":want(5,8) if V>=266 else want(0,0),"HINA":want(5,7),"KAEDE":want(0,0),"LUNA":want(0,0)}
+W={"RIN":want(5,8),"MIO":want(5,7) if V>=265 else want(0,0),"NANA":want(5,8) if V>=266 else want(0,0),"HINA":want(5,7),"KAEDE":([0.9 if 5<=n<=7 else 0.75 for n in NS] if V>=268 else want(0,0)),"LUNA":want(0,0)}
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={"width":854,"height":480});pg.on("pageerror",lambda e:errs.append(str(e)))
   pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)
