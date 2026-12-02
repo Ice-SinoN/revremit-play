@@ -17,7 +17,7 @@ const NIGHTS=[
  {n:5, add:"敵の体力 ×1.8・ボスのあとの回復 30% → 10%",                 open:{chars:["KAEDE"],story:["n5"],parts:["subcon","qrelease"]}},
  {n:6, add:"敵の体力 ×1.9・エリートの体力と攻撃 +10%",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
  {n:7, add:"敵の体力 ×2.0",                              open:{chars:["LUNA"],story:["n7"]}},
- {n:8, add:"敵の体力 ×2.2・お金が少ない（はじめ 0・戦闘のお金 −20%）",    open:{chars:["MIO"],story:["n8"]}},
+ {n:8, add:"敵の体力 ×2.2・はじめのお金 0",    open:{chars:["MIO"],story:["n8"]}},
  {n:9, add:"敵の体力 ×2.3・敵の攻撃 +10%・ナイトレイスの攻撃の上がりは2回に1回・残光の体力 −10%",                            open:{chars:["KURO"],story:["n9"]}},
  {n:10,add:"敵の体力 ×2.4・はじめのデッキに泥はね1枚",                    open:{story:["n10"]}},
  {n:11,add:"敵の体力 ×2.5・エンジン耐久の最大 −10",                     open:{story:["n11"]}},
@@ -39,7 +39,7 @@ function nightRules(n){n=n||0;return{
   areaHeal:n>=5?0.1:null,     // ボスのあとの回復
   eliteMul:n>=6?1.1:1,        // エリートの体力・攻撃（★v0.22.222 design 26-22：N6 から ×1.2 → ×1.1。N5 以下は 1。②の夜の顔・③の ld はエリートの倍率を持たない＝ここだけ）
   atkMul:n>=9?1.1:1,          // 敵の攻撃（全部）★v0.22.231 design 26-22：×1.1 を N7 → N9 から（クーペが N5 から負けの1〜2番目）
-  money0:n>=8?0:null,goldMul:n>=8?0.8:1,
+  money0:n>=8?0:null,goldMul:1,
   rageEvery:n>=9?{wraith:2}:{},/* ★v0.22.233 design 26-22 の3つ目：ナイトレイスの「動くたびに攻撃 +1」を N9 から「2回動くごとに +1」に（①の仮の弱め方・数は LD の測りで） */
   bossKeyHp:n>=9?{boss1:0.9}:{},/* ★v0.22.246 design 26-30 の3・26-33：×0.85 → ×0.9 *//* ★v0.22.236 design 26-27：残光（boss1）の体力 ×0.85（N9〜N11・夜の体力の表のあと）。第2形態は割合なのでそのまま */
   bossMul:1,        // ボスの体力（★v0.22.234 design 26-25 の6：N9 からの ×1.15 を外す）
