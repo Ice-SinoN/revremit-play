@@ -697,3 +697,4 @@ button.lpbtn{display:inline-block;font-size:10px;padding:0 6px;margin-left:4px;v
 /* ★v0.22.251 BUG-79：天候の1行は折り返す（天候ごとのかたまりは折らない・長いかたまりだけ中で折れる） */
 #ui > .wxleg.wrap{white-space:normal;overflow:visible;height:auto!important;line-height:1.25;z-index:3}
 #ui > .wxleg.wrap .wxi{display:inline-block;max-width:100%;margin-right:.8em;vertical-align:top}
+#ui > .wxleg.wrap.tight{font-size:88%!important;line-height:1.1}

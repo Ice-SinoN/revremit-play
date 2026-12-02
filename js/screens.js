@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.256（β2）";
+const VERSION="試作 v0.22.257（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -1032,6 +1032,6 @@ function ghostPick(k){SND.se("ui_ok");if(k==="part"){partsChoice("ゴースト�
 /* ★v0.22.249 text 68章：エコの説明・札をキャラと夜で読みわける。{key}_{CHAR}_N5（N5 から）→ {key}_{CHAR} → {key}（noBase のときは共通の文に落ちない） */
 function driveTxt(key,noBase){const T=TEXT.ui||{},c=G&&G.char,n5=(G&&G.night||0)>=5;return(n5&&T[key+"_"+c+"_N5"])||T[key+"_"+c]||(noBase?"":T[key]||"")}
 /* ★v0.22.251 BUG-79：天候の行が2行以上になったら、夜霧の雲の中の1行（.ygl）をその下へずらす */
-function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg"),Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
+function wxLegFit(){try{const L=document.querySelector("#ui > .wxleg");if(L&&!L.classList.contains("tight")){const lh=parseFloat(getComputedStyle(L).lineHeight)||16;if(L.offsetHeight>lh*2.5)L.classList.add("tight")}/* ★v0.22.257 QA：3行になるときは字を少し小さく（いちばん上のマスの絵にかからない） */const Y=document.querySelector("#ui .yogiri"),g=Y&&Y.querySelector("[data-ygl]");if(!L||!g)return;const want=L.offsetTop+L.offsetHeight+3-Y.offsetTop;if(want>g.offsetTop)g.style.top=want+"px"}catch(e){}}
 {const _sm=showMap;showMap=function(){const r=_sm.apply(this,arguments);wxLegFit();setTimeout(wxLegFit,0);return r}}
 if(typeof fsAll==="function"){const _fa=fsAll;fsAll=function(){const r=_fa.apply(this,arguments);wxLegFit();return r}}

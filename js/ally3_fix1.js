@@ -22,3 +22,10 @@ try{const A3=globalThis.ALLY3;if(A3&&typeof A3.artReport==="function"){const _ar
   const ca=A3.cardArtAll||A3.cardArt||[],sa=A3.storyArtAll||A3.storyArt||[];
   const cards=ca.filter(id=>!(typeof cardArtTag==="function"&&cardArtTag(id))).map(C),story=sa.map(n=>`assets/c2/story/c2/revremit_story_${n}.png`).filter(p=>!H.has(p));
   return Object.assign({},r,{cards,story,n:{cards:ca.length,story:sa.length}})}}}catch(e){console.warn("ally3_fix1 artReport",e)}
+/* ★v0.22.257 text 71章（③ v3.16＝ld 82 の文）：SORA の AT「最高ギアのまま始まる番は、白の音符 +{n}」。
+   決まりの文は「シフトアップで、白の音符 +n（パーフェクトは +p）」のすぐあとに「・」でつなぐ（AT のときだけ）。戦闘の記録は③の「6速の番：…」を text の文にかえる */
+try{if(typeof TEXT!=="undefined"){TEXT.ui=TEXT.ui||{};Object.assign(TEXT.ui,Object.assign({rule_sora_at_top:"AT：最高ギアのまま始まる番は、白の音符 +{n}",log_sora_at_top:"最高ギアの番：白の音符 +{n}",rule_sora_at_top_lp:"ギアが上がりきったまま番が始まると、白の音符が +{n} 並ぶ（戦闘の最初の番はのぞく）。"},TEXT.ui.rule_sora_at_top?{}:{}))}
+  const nW=()=>{const A3=globalThis.ALLY3;return A3&&A3.T4&&A3.T4.soraAtWhite||0};
+  if(typeof ruleTxtOf==="function"){const _rt=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt.apply(this,arguments);try{const n=nW();if(ch==="SORA"&&n&&(PRF().lastMode||"MT")==="AT"&&t){const a=((TEXT.ui||{}).rule_sora_at_top||"").replace("{n}",n);if(a&&!t.includes(a)){const m=t.match(/シフトアップで、白の音符 \+\d+（パーフェクトは \+\d+）/);t=m?t.replace(m[0],m[0]+"・"+a):t+"・"+a}}}catch(e){}return t}}
+  if(typeof addLog==="function"){const _al=addLog;addLog=function(s){try{if(typeof s==="string"&&/^6速の番：白の音符 \+\d+$/.test(s)){const n=s.match(/\d+$/)[0],f=(TEXT.ui||{}).log_sora_at_top;if(f)s=f.replace("{n}",n)}}catch(e){}return _al.apply(this,[s].concat([].slice.call(arguments,1)))}}
+}catch(e){console.warn("ally3_fix1 sora at top",e)}
