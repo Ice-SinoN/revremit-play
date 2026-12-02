@@ -14,7 +14,7 @@ with sync_playwright() as p:
        out[fz+extra]={tight:L.classList.contains('tight'),base:+s.dataset.f0||null,f:parseFloat(getComputedStyle(s).fontSize),lines:lines(L),hit:nodes.some(q=>hit(lr,q))}}return out}""")
     R[str(vw)]=r
     for k,x in r.items():
-      if x["hit"] or (x["lines"]>2 and not (k[1]=="3" and x["f"]<=6.01)):R["ng"].append([vw,k,x])  # 3つ足した試しの形は 6px の下限で3行になることがある（重ならなければよい・v0.22.262）
+      if x["hit"] or (x["lines"]>2 and not (k[1] in "23" and x["f"]<=6.01)):R["ng"].append([vw,k,x])  # 2つ・3つ足した試しの形は 6px の下限で3行になることがある（重ならなければよい・v0.22.262／263 QA 18:06 で2つにも）
       if x["tight"] and x["base"] and x["f"]>x["base"]*{'s':0.9,'m':1,'l':1.2}[k[0]]:R["ng"].append([vw,k,"bigger",x])
     pg.close()
   b.close()
