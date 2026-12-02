@@ -330,3 +330,5 @@ try{Object.assign(TEXT.ui,{night_from:"（NIGHT {n} から {x}）",night_from_on
 try{Object.assign(TEXT.ui,{night_only:"（NIGHT {n} だけ {x}）",night_only_line:"NIGHT {n} だけ：{x}",luna_moon_only_out:"（NIGHT {n} だけ、どれも +{x}）"})}catch(e){}
 /* ★text 74章（v0.22.100）：夜の範囲で変わる数の形 */
 try{Object.assign(TEXT.ui,{night_range:"（NIGHT {a}〜{b} だけ {x}）",night_range_line:"NIGHT {a}〜{b} だけ：{x}",night_until:"（NIGHT {b} まで {x}）",night_until_line:"NIGHT {b} まで：{x}"})}catch(e){}
+/* ★text 75章（v0.22.101）：同じだけ変わる数はかっこ1つ「どれも +n」 */
+try{Object.assign(TEXT.ui,{night_all_add:"どれも {d}"})}catch(e){}

@@ -22,6 +22,8 @@ const cardOK=id=>!G||!G.ul||G.ul.cards.includes(id);
 const partOK=id=>!G||!G.ul||G.ul.parts.includes(id);
 function noBlow(){return NR().noBlow||has("forged")||!!(G&&G.practice)}
 /* ★v0.22 キャラの決まり（design 9-10-1）：CHARS[c].rule */
+/* ★v0.22.273 エリアのボスの夜の範囲：char の rule.areaBossOff（なければ RULES.areaBossOff[char]）。[a,b,mul] 1つか、その並び。その夜に当たる範囲（なければ null） */
+function areaBossRange(n){const R=RULE()||{},o=R.areaBossOff||(RULES.areaBossOff||{})[G&&G.char],k=n!=null?n:(G&&G.night||0);if(!o||!o.length)return null;const L=Array.isArray(o[0])?o:[o];return L.find(r=>k>=r[0]&&k<=r[1])||null}
 /* ★v0.22.267 最初のターンのガソリン（rule.firstGasN＝{from,to,v} の夜だけ v） */
 function firstGasOf(n){const R=RULE()||{},F=R.firstGasN,k=n!=null?n:(G&&G.night||0);return F&&k>=F.from&&k<=F.to?F.v:(R.firstGas||0)}
 function RULE(){const r=G&&CHARS[G.char]&&CHARS[G.char].rule||{};const t=G&&treeTop();
@@ -263,7 +265,7 @@ function restAmount(){return Math.round(G.maxhp*RULES.restRate)}
 function startBattleState(key){
   const E=ENEMIES[key];const C=car();const AR=curArea(),nr=NR(),node=G.map&&G.map[G.row]&&G.map[G.row][G.path[G.row]]||null,hid=!!(node&&node.k==="hidden");
   const el=E.rank==="elite"?nr.eliteMul:1,hm=hid?UNLOCK.hiddenMul:1;
-  const abOff=RULE().areaBossOff||(RULES.areaBossOff||{})[G.char],abIn=abOff&&(G.night||0)>=abOff[0]&&(G.night||0)<=abOff[1],abm=RULE().areaBossHp&&(G.night||0)>=2&&AREAS.some(a=>a.boss===key)?(abIn?(abOff[2]!=null?abOff[2]:1):RULE().areaBossHp):1;/* ★v0.22.268 areaBossOff＝[から,まで,倍率]（倍率なし＝×1.0） *//* ★v0.22.255 areaBossOff＝その夜はかけない（HINA の N5〜N7） *//* ★v0.22.90 LD 11-47 A：HINA・NANA は NIGHT 2 からエリアのボス（残光・白夜・零号）×0.75 */
+  const abIn=areaBossRange(),abm=RULE().areaBossHp&&(G.night||0)>=2&&AREAS.some(a=>a.boss===key)?(abIn?(abIn[2]!=null?abIn[2]:1):RULE().areaBossHp):1;/* ★v0.22.268 areaBossOff＝[から,まで,倍率]（倍率なし＝×1.0）・273 から範囲をいくつも持てる（[[2,4,0.95],[5,7]]） *//* ★v0.22.255 areaBossOff＝その夜はかけない（HINA の N5〜N7） *//* ★v0.22.90 LD 11-47 A：HINA・NANA は NIGHT 2 からエリアのボス（残光・白夜・零号）×0.75 */
   const hp=Math.round(E.hp*(AR.hpMul||1)*(E.rank==="boss"?(AR.bossMul||1)*nr.bossMul*((nr.bossKeyHp||{})[key]||1):1)*nr.hpMul*el*hm*abm*heatMul());/* ★v0.22.131 ヒート +3%／段 */
   const wx=(node&&node.wx)||"dry";if(E.ghost)G.ghostMet=1;/* ★v0.22.137 */
   B={key,wx,am:(AR.atkMul||1)*nr.atkMul*el*hm*heatMul(),hidden:hid,pTurns:0,perf0:G.st.perfect,/* ★v0.22.45 この戦闘のパーフェクトの数（誇りの紅突） */e:{...E,hp,maxhp:hp,block:0,burn:0,noise:0,atkUp:0,pi:0,mi:0,spdUp:0,mAdd:0,next:100/E.spd,phased:false,mirrorArm:false},

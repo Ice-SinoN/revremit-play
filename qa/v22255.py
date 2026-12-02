@@ -9,7 +9,7 @@ with sync_playwright() as p:
     const r=(ch,n)=>Math.round(hp(ch,n,'boss1')/hp("YUKI",n,'boss1')*100)/100;
     return {hina:[2,4,5,6,7,8,11].map(n=>r("HINA",n)),nana:[2,4,5,6,7,8,9].map(n=>r("NANA",n)),elite:[5,8].map(n=>Math.round(hp("HINA",n,'wraith')/hp("YUKI",n,'wraith')*100)/100)}}""")
   R["v"]=v
-  if v["hina"]!=[0.75,0.75,1,1,1,0.75,0.75]:R["ng"].append(["hina",v["hina"]])
+  if v["hina"]!=[0.95,0.95,1,1,1,0.75,0.75]:R["ng"].append(["hina",v["hina"]])  # v0.22.273：N2〜N4 は ×0.95
   if v["nana"]!=[1,1,1,1,1,1,0.75]:R["ng"].append(["nana",v["nana"]])  # v0.22.272：NANA は N2〜N8 で ×1.0
   if v["elite"]!=[1,1]:R["ng"].append(["elite",v["elite"]])
   b.close()

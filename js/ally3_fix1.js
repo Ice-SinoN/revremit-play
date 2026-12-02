@@ -43,12 +43,13 @@ try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.lunaMoonMap;
   if(MP){A3._lunaMoonRaw=Object.assign({},MP);}
   if(MP)Object.keys(MP).forEach(k=>{const v=MP[k];Object.defineProperty(MP,k,{configurable:true,enumerable:true,get(){return typeof outOfRun==="function"&&outOfRun()?0:v},set(x){}})})
 }catch(e){console.warn("ally3_fix1 luna moon",e)}
-/* ★v0.22.263→269 text 73章・74章：LUNA の決まりの文の月の所。ランの中はその夜の数（③の getter）。ランの外は今の数のあとに、夜の範囲ごとの数をかっこで（「満月 ×1.4（NIGHT 2〜4 だけ ×1.7・NIGHT 5 だけ ×1.55）」・新月・半月・満月それぞれ） */
+/* ★v0.22.263→269→273 text 73〜75章：LUNA の決まりの文の月の所。ランの中はその夜の数（③の getter）。ランの外は今の数のあとに、夜の範囲ごとの数をかっこで（「満月 ×1.4（NIGHT 2〜4 だけ ×1.7・NIGHT 5 だけ ×1.55）」・新月・半月・満月それぞれ） */
 try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.lunaMoonMap;
   if(MP&&typeof ruleTxtOf==="function"){
     const spans=()=>{const raw=A3._lunaMoonRaw||{},out=[];let cur=null;Object.keys(raw).map(Number).sort((x,y)=>x-y).forEach(n=>{const v=raw[n];if(cur&&cur.v===v&&cur.b===n-1)cur.b=n;else{cur={a:n,b:n,v};out.push(cur)}});return out.filter(q=>q.v)};
     const _rt3=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt3.apply(this,arguments);try{
       if(ch==="LUNA"&&t&&typeof outOfRun==="function"&&outOfRun()&&typeof nightSpanTxt==="function"){const S=spans();if(S.length){
-        const one=re=>{t=t.replace(re,(all,num)=>{const b=+num;if(t.includes(all+"（"))return all;const inner=S.map(s=>nightSpanTxt(s.a,s.b,"×"+(Math.round((b+s.v)*100)/100)).replace(/^（|）$/g,"")).join("・");return all+"（"+inner+"）"})};
-        one(/新月 アタック ×([\d.]+)/);one(/半月 ×([\d.]+)/);one(/満月 ×([\d.]+)/)}}}catch(e){}return t}}
+        /* ★v0.22.273 text 75章：3つとも同じだけ変わるので、満月の数のあとにかっこ1つ「（NIGHT 2〜4 だけ どれも +0.3・NIGHT 5 だけ どれも +0.15）」 */
+        const U=TEXT.ui||{},all=d=>(U.night_all_add||"どれも {d}").replace("{d}",d),inner=S.map(q=>nightSpanTxt(q.a,q.b,all("+"+q.v)).replace(/^（|）$/g,"")).join("・");
+        t=t.replace(/(満月 ×[\d.]+)(?!（)/,"$1（"+inner+"）")}}}catch(e){}return t}}
 }catch(e){console.warn("ally3_fix1 luna moon txt",e)}

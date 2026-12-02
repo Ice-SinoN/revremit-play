@@ -340,6 +340,7 @@ button.autob.on{box-shadow:inset 0 0 0 2px var(--lime);color:var(--lime)}
 /* ★v0.22.13 デッキ：カードの効果の窓 */
 .modal .dkdet,#ui .dkdet{overflow-y:auto;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;text-align:left;gap:6px;padding:6px 8px}
 .dkdet>.small.dim{line-height:1.6}
+#ui .dkdet.dkempty{flex-direction:column;gap:0}/* ★v0.22.273 QA 121章：カードを選ぶ前は「カードをタップすると…」とキャラの決まりを上下に（横に並ぶと左がせまくなって切れた） */
 .dkdet .dkc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .dkdet .nw{white-space:nowrap}
 .dkdet.two .dkc+.dkc{border-left:1px solid #fff3;padding-left:6px}
