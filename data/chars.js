@@ -25,7 +25,7 @@ const CHARS={
       upDrop:0.6,earlyDrop:0.45,downDiv:0.6,
       bands:{L:[1500,3500],M:[3500,6000],R:[7500,8500]}},
     deck:[["h_youda",4],["h_gouda",2],["h_kagerou",2],["h_saitenka",2],["braking",1],["h_kneegrip",2],["h_hidamari",1],["h_sunrise",1],["h_kickstart",2],["qshift",2],["slip",1]],/* ★v0.22.83 design 10-12-3・LD 案 A（★虎雪 16:10）：アタック 7→10 */
-    pool:null,skill:"h_sunrise",rule:{firstGas:2,halfDmg:2,ecoGasN5:0/* ★v0.22.248 design 26-33：NIGHT 5 から AT のエコのガソリン +1 なし（MOMO の ecoGas と同じ形・×0.95 とスポーツはそのまま） */,sportMult:0.9/* ★v0.22.110 LD balance 11-65：スポーツ ×1.0→×0.9（HINA だけ） */,areaBossHp:0.75,areaBossOff:[5,7]/* ★v0.22.255 design 26-37・26-40：N5〜N7 は HINA のエリアのボス ×0.75 をかけない（×1.0） *//* ★v0.22.90 LD balance 11-47 A：NIGHT 2 からエリアのボスの体力 ×0.75 */},ruleTxt:"戦闘の最初のターンはガソリン +2・最初の2ターンは受けるダメージ半分",
+    pool:null,skill:"h_sunrise",rule:{firstGas:2,firstGasN:{from:5,to:7,v:1}/* ★v0.22.267 design 26-43・LD 11-176：N5〜N7 だけ最初のターンのガソリン +2 → +1 */,halfDmg:2,ecoGasN5:0/* ★v0.22.248 design 26-33：NIGHT 5 から AT のエコのガソリン +1 なし（MOMO の ecoGas と同じ形・×0.95 とスポーツはそのまま） */,sportMult:0.9/* ★v0.22.110 LD balance 11-65：スポーツ ×1.0→×0.9（HINA だけ） */,areaBossHp:0.75,areaBossOff:[5,7]/* ★v0.22.255 design 26-37・26-40：N5〜N7 は HINA のエリアのボス ×0.75 をかけない（×1.0） *//* ★v0.22.90 LD balance 11-47 A：NIGHT 2 からエリアのボスの体力 ×0.75 */},ruleTxt:"戦闘の最初のターンはガソリン +2・最初の2ターンは受けるダメージ半分",
   },
   MOMO:{wxFav:"rain",/* ★v0.22.126 得意な天候（design 10-16-1） */
     name:"MOMO",carName:"ロードスター ND",weapon:"ロードスピナー",type:"チェイン",join:2,

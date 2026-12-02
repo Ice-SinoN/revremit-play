@@ -22,6 +22,8 @@ const cardOK=id=>!G||!G.ul||G.ul.cards.includes(id);
 const partOK=id=>!G||!G.ul||G.ul.parts.includes(id);
 function noBlow(){return NR().noBlow||has("forged")||!!(G&&G.practice)}
 /* ★v0.22 キャラの決まり（design 9-10-1）：CHARS[c].rule */
+/* ★v0.22.267 最初のターンのガソリン（rule.firstGasN＝{from,to,v} の夜だけ v） */
+function firstGasOf(n){const R=RULE()||{},F=R.firstGasN,k=n!=null?n:(G&&G.night||0);return F&&k>=F.from&&k<=F.to?F.v:(R.firstGas||0)}
 function RULE(){const r=G&&CHARS[G.char]&&CHARS[G.char].rule||{};const t=G&&treeTop();
   if(t==="h_pit")return Object.assign({},r,{halfDmg:3});if(t==="m_chain")return Object.assign({},r,{rescueN:2,rescue2At:5});/* ★v0.22.53 design 11-3-5：2回目はチェイン5以上 */if(t==="n_perf")return Object.assign({},r,{perfBlk:5});return r}
 /* ★v0.22.48 スキルツリー（design 11-3・text 27-6）。キャラごとに枝3本 × 4段（1・2・3・4 ポイント）。4段目（型の決め）はプリセットで1本だけ。
@@ -335,7 +337,7 @@ function startPlayerTurn(first){
   if(B.apPen)addLog(`ガソリン −${B.apPen}（イエローフラッグ）`);B.apPen=0;B.nShiftT=false;B.rescueT=0;B.rotT=false;B.chain5=false;B.chain=B.chainCarry||0;B.chainCarry=0;B.turnDmg=0;B.redT=0;B.limitGuard=false;B.dryT=0;B.turnAtkAdd=0;B.ftStep=0;B.ftAcc=0;B.openAir=0;B.jinbaT=false;B.paddleT=false;B.qrN=0;B.qrT=0;B.htTurn=false;B.htBonus=0;B.clutchT=false;
   B.curAdd=B.nextTurnAdd;B.nextTurnAdd=0;B.curDouble=B.nextTurnDouble;B.nextTurnDouble=false;
   if(B.nextGas){B.gas+=B.nextGas;addLog(`人馬一体：ガソリン +${B.nextGas}`);B.nextGas=0}
-  if(first&&RULE().firstGas){B.gas+=RULE().firstGas;addLog(`最初のターン：ガソリン +${RULE().firstGas}`)}
+  const fg=firstGasOf();if(first&&fg){B.gas+=fg;addLog(`最初のターン：ガソリン +${fg}`)}
   if(first&&wxDef().gas1){B.gas+=wxDef().gas1;addLog(`${wxName0()}：最初のターン ガソリン +${wxDef().gas1}`)}/* ★v0.22.128 夜明け（design 10-16-1） */
   if(has("h_wheelie")&&B.gear===0){B.gas*=2;addLog("ウィリー：ガソリン2倍")}
   if(first)drawN(RULES.hand0+(has("hook")?1:0)+(has("h_12inch")?2:0)+(has("boost")?1:0));
