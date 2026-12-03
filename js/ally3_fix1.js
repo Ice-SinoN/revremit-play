@@ -53,6 +53,10 @@ try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.lunaMoonMap;
         const U=TEXT.ui||{},all=d=>(U.night_all_add||"どれも {d}").replace("{d}",d),inner=S.map(q=>nightSpanTxt(q.a,q.b,all("+"+q.v)).replace(/^（|）$/g,"")).join("・");
         t=t.replace(/(満月 ×[\d.]+)(?!（)/,"$1（"+inner+"）")}}}catch(e){}return t}}
 }catch(e){console.warn("ally3_fix1 luna moon txt",e)}
+/* ★v0.22.280 RIN の弓の夜の表を、同じ足す数ごとにまとめる（50＝そのまま は外す）：[{v,r:"2〜4・6",ns}]・最初の夜の順 */
+function rinBowGroups(){const A3=globalThis.ALLY3,raw=A3&&A3._rinBowRaw||{},g={};Object.keys(raw).map(Number).sort((a,b)=>a-b).forEach(n=>{const v=raw[n];if(v===50)return;(g[v]=g[v]||[]).push(n)});
+  const span=ns=>{const o=[];ns.forEach(n=>{const l=o[o.length-1];if(l&&l[1]===n-1)l[1]=n;else o.push([n,n])});return o.map(q=>q[0]===q[1]?""+q[0]:q[0]+"〜"+q[1]).join("・")};
+  return Object.keys(g).map(v=>({v:+v,ns:g[v],r:span(g[v])})).sort((a,b)=>a.ns[0]-b.ns[0])}
 /* ★v0.22.277 ③ v3.22（ld 87・LD 11-181）：RIN の弓の倍率の夜ごとの表（A3.T4.rinBowN＝{夜:足し}）。
    ①：ランの外では足さない（outOfRun を見る・前のランの G が残っていても今の数）。決まりの文のランの外は、③の文の終わりの注のかわりに text 74・75章の形で
    「近 +25%（NIGHT 2〜4 だけ どれも −13・NIGHT 5〜6 だけ どれも −25）」（278 から % なし＝text 76章）（4つとも同じだけ変わるので、かっこ1つ・数のすぐあと） */
@@ -60,9 +64,10 @@ try{const A3=globalThis.ALLY3,MP=A3&&A3.T4&&A3.T4.rinBowN;
   if(MP){A3._rinBowRaw=Object.assign({},MP);Object.keys(MP).forEach(k=>{const v=MP[k];Object.defineProperty(MP,k,{configurable:true,enumerable:true,get(){return typeof outOfRun==="function"&&outOfRun()?undefined:v},set(x){}})});
     if(typeof ruleTxtOf==="function"){const _rt4=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt4.apply(this,arguments);try{
       if(ch==="RIN"&&t&&outOfRun()&&typeof nightSpanTxt==="function"){t=t.replace(/（NIGHT [^（）]*遠 [^（）]*）/g,"");
-        const raw=A3._rinBowRaw,U=TEXT.ui||{},out=[];let cur=null;Object.keys(raw).map(Number).sort((a,b)=>a-b).forEach(n=>{const v=raw[n];if(cur&&cur.v===v&&cur.b===n-1)cur.b=n;else{cur={a:n,b:n,v};out.push(cur)}});
+        const U=TEXT.ui||{};
         const d=v=>{const x=v-50;return x<0?"−"+(-x):"+"+x}/* ★v0.22.278 text 76章：%の上乗せの足し引きは % を付けない */,all=s=>(U.night_all_add||"どれも {d}").replace("{d}",s);
-        const inner=out.filter(q=>q.v!==50).map(q=>nightSpanTxt(q.a,q.b,all(d(q.v))).replace(/^（|）$/g,"")).join("・");
+        /* ★v0.22.280 ③ v3.23：同じ数の夜はまとめる「NIGHT 2〜4・6 だけ どれも −13」（76章の「・」でつなぐ） */
+        const inner=rinBowGroups().map(q=>(U.night_only||"（NIGHT {n} だけ {x}）").replace("{n}",q.r).replace("{x}",all(d(q.v))).replace(/^（|）$/g,"")).join("・");
         if(inner)t=t.replace(/(近 [+−×][\d.]+%?)(?![（\d])/,"$1（"+inner+"）")}}catch(e){}return t}}}
 }catch(e){console.warn("ally3_fix1 rin bow",e)}
 /* ★v0.22.278 QA の気になる（126章）：①ランの中の N5〜N6 で「近 +0%」→「近 ±0%」。②ランの外のツリーの弓の枝の長押し（tip）に、夜の数の一文（text 76章の rin_bow_night_lp の形・夜の表から作る）を足す。枝の上（top）は短い札なので注は付けない */
@@ -70,8 +75,7 @@ try{const A3=globalThis.ALLY3,raw=A3&&A3._rinBowRaw;
   if(raw&&typeof ruleTxtOf==="function"){const _rt5=ruleTxtOf;ruleTxtOf=function(ch){let t=_rt5.apply(this,arguments);try{if(ch==="RIN"&&t)t=t.replace(/近 \+0%/,"近 ±0%")}catch(e){}return t}}
   const B=raw&&typeof TREE!=="undefined"&&(TREE.RIN||[]).find(b=>b.id==="r_nui");
   if(B){const dsc=Object.getOwnPropertyDescriptor(B,"tip"),g=dsc&&dsc.get?()=>dsc.get.call(B):(()=>{const v=B.tip;return()=>v})();
-    const lp=()=>{const U=TEXT.ui||{},out=[];let cur=null;Object.keys(raw).map(Number).sort((a,b)=>a-b).forEach(n=>{const v=raw[n];if(cur&&cur.v===v&&cur.b===n-1)cur.b=n;else{cur={a:n,b:n,v};out.push(cur)}});
-      const S=out.filter(q=>q.v!==50),far=((CHARS.RIN.rule||{}).bowPct||[25,50,75,100])[3];
-      return S.map((q,i)=>(U[i?"rin_bow_night_lp2":"rin_bow_night_lp1"]||(i?"NIGHT {r} は {d} ずつ（遠 +{x}%）":"NIGHT {r} は、どの間合いも {d} ずつ小さい（遠 +{x}%）")).replace("{r}",q.a===q.b?q.a:q.a+"〜"+q.b).replace("{d}",50-q.v).replace("{x}",far+q.v-50)).join("。")+(S.length?"。":"")};
+    const lp=()=>{const U=TEXT.ui||{},S=rinBowGroups(),far=((CHARS.RIN.rule||{}).bowPct||[25,50,75,100])[3];/* ★v0.22.280 同じ数の夜はまとめる */
+      return S.map((q,i)=>(U[i?"rin_bow_night_lp2":"rin_bow_night_lp1"]||(i?"NIGHT {r} は {d} ずつ（遠 +{x}%）":"NIGHT {r} は、どの間合いも {d} ずつ小さい（遠 +{x}%）")).replace("{r}",q.r).replace("{d}",50-q.v).replace("{x}",far+q.v-50)).join("。")+(S.length?"。":"")};
     Object.defineProperty(B,"tip",{configurable:true,enumerable:true,get(){const t=g();try{if(t&&typeof outOfRun==="function"&&outOfRun()){const a=lp();if(a&&!t.includes(a))return t+a}}catch(e){}return t},set(v){if(dsc&&dsc.set)dsc.set.call(B,v)}})}
 }catch(e){console.warn("ally3_fix1 rin bow 278",e)}

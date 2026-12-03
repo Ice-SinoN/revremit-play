@@ -273,10 +273,11 @@ A3.lunaMoonN=(add,nights)=>{const C=CHARS.LUNA;if(!C||!C.rule||!C.rule.moon)retu
 A3.unlockToStart=(ch,a)=>{const U=(typeof UNLOCK!=="undefined"&&UNLOCK.chars&&UNLOCK.chars[ch])||(CHARS[ch]&&CHARS[ch].unlock);if(!U||!U.start)return;Object.keys(U).forEach(k=>{if(k!=="start"&&Array.isArray(U[k])&&U[k].includes(a))U[k]=U[k].filter(x=>x!==a)});if(!U.start.includes(a))U.start=U.start.concat([a])};
 A3.unlockSwap=(ch,a,b)=>{const U=(typeof UNLOCK!=="undefined"&&UNLOCK.chars&&UNLOCK.chars[ch])||(CHARS[ch]&&CHARS[ch].unlock);if(!U)return;const ka=Object.keys(U).find(k=>Array.isArray(U[k])&&U[k].includes(a));if(!ka||!U.start||!U.start.includes(b))return;U[ka]=U[ka].map(x=>x===a?b:x);U.start=U.start.map(x=>x===b?a:x)};
 /* ★v3.22 LD 11-181・design 26-45／26-48：RIN の弓の倍率の表を夜ごとに（いまの表＝もとの表 +50 から、その夜だけ +add にかえる）。文（決まりの文・弓の枝の上・長押し）も夜で読む。ランの外は +50 の数のあとに夜の注を出す */
-A3.rinBowN=map=>{const C=CHARS.RIN;if(!C||!C.rule||!C.rule.bowPct)return;A3.T4.rinBowN=map;const nt=()=>typeof G!=="undefined"&&G&&G.night?G.night:0,ad=()=>{const n=nt();return n&&map[n]!=null?map[n]-50:0};
+A3.rinBowN=map=>{const C=CHARS.RIN;if(!C||!C.rule||!C.rule.bowPct)return;A3.T4.rinBowN=map;const nt=()=>typeof G!=="undefined"&&G&&G.night?G.night:0,ad=()=>{const n=nt(),M=A3.T4.rinBowN||{};return n&&M[n]!=null?M[n]-50:0};/* ★v3.23 いまの表（A3.T4.rinBowN）を毎回読む＝2回目の呼び出しでも効く */
  if(A3._rinBowNHooked)return;A3._rinBowNHooked=1;const r=C.rule;let base=r.bowPct.slice();Object.defineProperty(r,"bowPct",{configurable:true,enumerable:true,get(){const a=ad();return a?base.map(x=>x+a):base},set(v){base=v.slice()}});
- const sg=v=>v>=0?"+"+v+"%":"×"+Math.round((1+v/100)*100)/100,grp={};Object.keys(map).forEach(k=>{(grp[map[k]]=grp[map[k]]||[]).push(+k)});
- const note=()=>{const parts=Object.keys(grp).sort((a,b)=>Math.min(...grp[a])-Math.min(...grp[b])).map(v=>{const ns=grp[v].sort((a,b)=>a-b);return "NIGHT "+(ns.length>1?ns[0]+"〜"+ns[ns.length-1]:ns[0])+" だけ 遠 "+sg(base[3]+(+v)-50)});return parts.length?"（"+parts.join("・")+"）":""};
+ const sg=v=>v>=0?"+"+v+"%":"×"+Math.round((1+v/100)*100)/100;
+ const note=()=>{const M=A3.T4.rinBowN||{},grp={};Object.keys(M).forEach(k=>{(grp[M[k]]=grp[M[k]]||[]).push(+k)});const span=ns=>{const o=[];ns.forEach(n=>{const l=o[o.length-1];if(l&&l[1]===n-1)l[1]=n;else o.push([n,n])});return o.map(q=>q[0]===q[1]?""+q[0]:q[0]+"〜"+q[1]).join("・")};/* ★v3.23 とびとびの夜（2〜4・6）も書ける */
+ const parts=Object.keys(grp).sort((a,b)=>Math.min(...grp[a])-Math.min(...grp[b])).map(v=>{const ns=grp[v].sort((a,b)=>a-b);return "NIGHT "+span(ns)+" だけ 遠 "+sg(base[3]+(+v)-50)});return parts.length?"（"+parts.join("・")+"）":""};
  const fix=t=>{if(!t)return t;const P=r.bowPct;t=t.replace(/遠 [+×][\d.]+%?/,"遠 "+sg(P[3])).replace(/中 [+×][\d.]+%?/,"中 "+sg(P[2])).replace(/近め [+×][\d.]+%?/,"近め "+sg(P[1])).replace(/近 [+×][\d.]+%?(?!・中)/,"近 "+sg(P[0]));return t};
  let txt=C.ruleTxt;Object.defineProperty(C,"ruleTxt",{configurable:true,enumerable:true,get(){return ad()?fix(txt):(nt()?txt:txt+note())},set(v){txt=v}});
  (TREE.RIN||[]).forEach(b=>{if(b.id!=="r_nui")return;let top=b.top,tip=b.tip;const q=t=>{if(!ad()||!t)return t;const P=r.bowPct,n=v=>Math.round(v*10)/10;return t.replace(/遠 \+[\d.]+%/,"遠 +"+n(P[3]*(/1\.5倍（遠/.test(t)?1.5:1))+"%").replace(/中 \+[\d.]+%/,"中 +"+n(P[2]*(/1\.5倍（遠/.test(t)?1.5:1))+"%")};
@@ -521,6 +522,7 @@ const STEPS=[
  ["v3.19 LUNA：N2〜N4 だけ、月の倍率 +0.3（新月 0.8→1.1・三日月 1.0→1.3・半月 1.15→1.45・満月 1.4→1.7・design 26-46・窓口と③で案B に決め・N1 と N5 から上は今のまま〈N5 は v3.18 の +0.15〉）",()=>{if(has("LUNA"))A3.lunaMoonN(0.3,[2,3,4])}],
  ["v3.20→v3.21 RIN：黒猫を「はじめから」に足す（はじめから 16→17・エリア2 突破は黒猫が抜けて1種へる・手帳は「はじめから」のまま＝最初のデッキの手帳2枚が使える）（design 26-47・26-49＝BUG-81 の直し B・もどす線：N1 で YUKI +5 をこえたら黒猫を外す）",()=>{if(has("RIN"))A3.unlockToStart("RIN","r_kuroneko")}],
  ["v3.22 RIN：弓の倍率の表を夜ごとに（もとの表 +50 のうち、N2〜N4 は +37・N5〜N6 は +25・N1 と N7 から上は +50 のまま・LD 11-181・窓口 A で承認・design 26-45／26-48）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:25})}],
+ ["v3.23 RIN：N6 の弓を +25→+37（夜ごとの足す数：N2〜N4 +37・N5 +25・N6 +37・N1 と N7 から上 +50・LD 11-182・窓口が承認）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:37})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);

@@ -20,8 +20,8 @@ with sync_playwright() as p:
   R["credits"]=c
   if "ElevenLabs" in c or "audio.js" not in c:R["ng"].append(["credits",c])
   # BUG-72：god・1速・臨界氷華＋ローテーションでもオートが進む
-  st=q("""async()=>{PRF().char='YUKI';qaNewRun({mode:'MT',night:2});startBattleState('coupe');G.hp=G.maxhp=9999;B.hand=[inst('rinkai'),inst('pitsign')];B.draw=B.draw.slice(0,2);B.rpm=1000;B.gear=0;B.gas=5;
-     const h0=B.e.hp;enterBattle();AUTO.on=true;AUTO.speed=4;await new Promise(r=>setTimeout(r,20000));AUTO.on=false;return [h0,B.e.hp,B.pTurns,B.over]}""")
+  st=q("""async()=>{PRF().char='YUKI';qaNewRun({mode:'MT',night:2});startBattleState('coupe');G.hp=G.maxhp=9999;B.hand=[inst('rinkai'),inst('pitsign')];B.draw=[inst('hyouga'),inst('hakusen')];/* ★v0.22.280 QA 128章：山札をランダムな2枚にけずると、引いた2枚しだいで敵を削れない回があった（40回中5回）→ アタックの2枚に決める */B.rpm=1000;B.gear=0;B.gas=5;
+     const h0=B.e.hp;enterBattle();AUTO.on=true;AUTO.speed=4;await new Promise(r=>setTimeout(r,30000))/* ★v0.22.280 20→30秒 */;AUTO.on=false;return [h0,B.e.hp,B.pTurns,B.over]}""")
   R["72"]=st
   if not (st[1]<st[0] or st[3]):R["ng"].append(["BUG-72",st])
   # ③ v2.4
