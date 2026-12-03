@@ -80,3 +80,5 @@ try{const A3=globalThis.ALLY3,raw=A3&&A3._rinBowRaw;
     Object.defineProperty(B,"tip",{configurable:true,enumerable:true,get(){const t=g();try{if(t&&typeof outOfRun==="function"&&outOfRun()){const a=lp();if(a&&!t.includes(a))return t+a}}catch(e){}return t},set(v){if(dsc&&dsc.set)dsc.set.call(B,v)}})}
 }catch(e){console.warn("ally3_fix1 rin bow 278",e)}
 /* ★v0.22.285 の KURO の carName の置きかえ（モールトン）は、v0.22.287 で外した：③ v3.27 の ally_kuro.js が「ミニベロ」（text 78章） */
+/* ★v0.22.288 サウンド（QA の気づき）・design 26-54：MIO のオープニング（mio_op）2行目のこゆき「……ロガー、つないだ。」は通信の行。印 comm を付けて、①の画面が comm_open／comm_blip／comm_close を鳴らす（audio.js v0.52 の cue と③ v3.28 の場面の音の表からは同じ comm_open を外した＝3つで1組） */
+try{const L=TEXT.scenes&&TEXT.scenes.mio_op&&TEXT.scenes.mio_op.lines,l=L&&L[1];if(l&&l[0]==="YUKI"&&/ロガー、つないだ/.test(l[1]||""))l.comm=1}catch(e){}

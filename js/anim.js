@@ -124,8 +124,12 @@ function mOugi(e,D){if(ogQuiet()||!D.og)return[];const A0=(typeof OUGI_ART!=="un
     else st.push({d:300,on(){A.lastFlash=0;flash("#FFFFFF",300)},up:skip})}
   st.push({d:1,on(){A.ogSkip=false;SND.se(D.og)}});return st}
 function ogCutShow(A0,D,T,gold){ogCutHide();try{S.wxNote=null;document.querySelectorAll("#ui .drvnote").forEach(e=>e.remove())}catch(x){}/* ★v0.22.175 QA：霧の得の1行などはカットインの上に出さない */const st=document.getElementById("stage");if(!st)return;const src=(A0.cutin1&&(!window.ART_HAVE||ART_HAVE.has(A0.cutin1)))?A0.cutin1:A0.cutin;const el=document.createElement("div");el.id="ogcut";el.className=(gold?"gold":"")+(A0.txt==="top"?" ttop":"");/* ★v0.22.157 AD：絵ごとに奥義の名前の置き場（txt:"top"＝左上＝タコメーターの弧の所。緋雪閃の新しい絵を入れるときに OUGI_ART.ougi_yuki_kousetsu.txt="top"） */
-  el.innerHTML=`<div class="dim"></div>${src?`<img class="band" src="${artSrc(src)}" alt="">`:""}<div class="frame"></div><div class="nm">${D.n}</div><div class="ln">${(T.line||"")}</div>`;
-  el.addEventListener("pointerdown",ev=>{ev.stopPropagation();A.ogSkip=true});st.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"))}
+  el.innerHTML=`<div class="dim"></div>${src?`<img class="band" src="${artSrc(src)}" alt="">`:""}<div class="frame"></div><div class="tbg"></div><div class="nm">${D.n}</div><div class="ln">${(T.line||"")}</div>`;
+  el.addEventListener("pointerdown",ev=>{ev.stopPropagation();A.ogSkip=true});st.appendChild(el);ogCutTbg(el);requestAnimationFrame(()=>{el.classList.add("in");ogCutTbg(el)})}
+/* ★v0.22.288 AD v2.18：奥義の名前と一言の下に暗い帯（字の左はしの 12px 左〜字の右はしの 24px 右・名前と一言が入る高さ・黒 65%・右はし 24px はぼかして消す）。全員の奥義で同じ。字の大きさが変わってもいいように、出したあとに測る */
+function ogCutTbg(el){try{const bg=el.querySelector(".tbg"),T=[el.querySelector(".nm"),el.querySelector(".ln")].filter(e=>e&&e.textContent.trim());if(!bg||!T.length)return;
+  const L=Math.min(...T.map(e=>e.offsetLeft)),R=Math.max(...T.map(e=>e.offsetLeft+e.offsetWidth)),Tp=Math.min(...T.map(e=>e.offsetTop)),Bt=Math.max(...T.map(e=>e.offsetTop+e.offsetHeight));
+  Object.assign(bg.style,{left:Math.max(0,L-12)+"px",top:(Tp-4)+"px",width:(R+24-Math.max(0,L-12))+"px",height:(Bt-Tp+8)+"px"})}catch(e){}}
 function ogCutHide(){const el=document.getElementById("ogcut");if(el)el.remove()}
 /* DOM の字（漢字・数字が要る演出）：#fxd に置いて、時間で消す */
 function fxText(x,y,txt,cls,life){const L=document.getElementById("fxd");if(!L)return;const e=document.createElement("div");e.className="fxt"+(cls?" "+cls:"");e.style.left=Math.round(x)+"px";e.style.top=Math.round(y)+"px";e.style.setProperty("--life",(life||1200)+"ms");e.textContent=txt;L.appendChild(e);setTimeout(()=>e.remove(),(life||1200)+50)}

@@ -512,6 +512,7 @@ button.autob.on{box-shadow:inset 0 0 0 2px var(--lime);color:var(--lime)}
 #ogcut .band{position:absolute;left:-640px;top:90px;width:640px;height:180px;image-rendering:pixelated;transition:left .12s ease-out}
 #ogcut.in .band{left:0}
 #ogcut .dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#ogcut .tbg{position:absolute;left:6px;top:138px;width:300px;height:50px;background:linear-gradient(to right,rgba(0,0,0,.65) 0,rgba(0,0,0,.65) calc(100% - 24px),rgba(0,0,0,0) 100%);pointer-events:none}/* ★v0.22.288 AD v2.18：名前と一言の下の暗い帯（大きさは ogCutTbg が字に合わせる） */
 #ogcut .nm{position:absolute;left:18px;top:142px;font:20px/22px 'PM12B','PM12';font-weight:bold;color:#fff;text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000;white-space:nowrap}
 #ogcut .ln{position:absolute;left:20px;top:170px;font:12px/14px 'PM12B','PM12';color:#FFE7B0;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000;white-space:nowrap}
 #ogcut .frame{position:absolute;left:0;top:90px;width:640px;height:180px;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 #fff}

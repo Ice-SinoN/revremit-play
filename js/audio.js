@@ -1,4 +1,4 @@
-/* Rev:Remit audio.js v0.51（サウンド班 2026-11-18。v0.11：SORA 編（β のあと）の音を貯めた。試作ではまだ呼ばない。v0.10.1：gate_boot {rec:true} の奥の旋律を起動音の旋律にそろえた。v0.9〜v0.5 も 2026-11-18、v0.4・v0.3 は 2026-11-07、v0.2 は 2026-11-05）
+/* Rev:Remit audio.js v0.52（サウンド班 2026-11-18。v0.11：SORA 編（β のあと）の音を貯めた。試作ではまだ呼ばない。v0.10.1：gate_boot {rec:true} の奥の旋律を起動音の旋律にそろえた。v0.9〜v0.5 も 2026-11-18、v0.4・v0.3 は 2026-11-07、v0.2 は 2026-11-05）
  * SE 26本・本物寄りの合成エンジン音・BGM（方向 B：チップ＋シンセ）・ジングル。音のファイルなし（WebAudio で合成）。ライブラリなし。
  * ★虎雪 08:19：音の方向 B／エンジン音は本物寄り／SE はこのまま。★08:20：エンジン音は回転が変わったときだけ約2秒。★07:31：ボイスなし。
  * 正本：revremit-audio-list.md（6章に使い方とつなぎ方の表）。
@@ -31,6 +31,7 @@
  * v0.13：design 11章の画面の音（試作には画面ができたときに）：SE card_toss・card_mod（{lv,br}）・mod_switch（{to}）・tree_cap・tree_reset。
  *       ほかは今の SE を使い回す（audio-list 11章）。
  * v0.14：SORA 編を text 18章と照らした分（β のあと）：SE amb_signal・amb_tire、AUDIO.quiet(level,fade)・AUDIO.bgmDuck(sec)・AUDIO.engineMuffle(bool)。
+ * v0.52：mio_op 2行目（こゆきの通信）の comm_open を cue から外した（①の画面の通信の行にそろえる・design 26-54）。
  * v0.51：E の残りの「仮」の洗い出し（試作 v0.22.284）：焔紅葉を 7500 以上で打ったときの turbine_hi を audio.js の中で鳴らす（試作で呼ばれていなかった）、アナザーの終わりの1〜7行目に夜明けの環境音。
  * v0.50：MIO 以外の通信の行の comm_open を cue にもどした（mio_op 2行目・アナザーの終わり2行目）、アナザーのガレージの子の通信の最初の行にも（①の答え 12-01）。
  * v0.49：アナザーの色かえのボス（key の終わりの _ak）はもとのボスの曲・攻撃・天候、残夜のデータの key zan_ya（③ 12-01）。
@@ -1567,8 +1568,10 @@ CUES.another_a2_first[1]=[S('comm_open')];              // 60-3 2行目：るな
 CUES.another_a3_first[2]=CUES.another_a3_first[2].concat([S('comm_open',{},.2)]); // 60-5 3行目：そらの通信
 // v0.51：アナザーの終わり（60-9）の1〜7行目（こゆきの通信・まだ裏の道）に、うすい夜明けの環境音。8行目のガレージで止める
 CUES.another_ed[0]=[F('ambient',['dawn',.25,2])];CUES.another_ed[7]=[F('ambientStop',[1.5])].concat(CUES.another_ed[7]);
+// v0.52：MIO のオープニング（mio_op）2行目のこゆきの通信は、①の画面が通信の行として鳴らす（design 26-54・v0.22.286・行に印 comm を付ける＝①への頼み）→ cue の comm_open は外す（二重にしない）
+delete CUES.mio_op[1];
 window.AUDIO={
- VERSION:'0.51',SE_IDS:SE.map(s=>s.id).concat(Object.keys(ALIAS)),BGM_IDS:Object.keys(BGM),JINGLE_IDS:Object.keys(JINGLES),
+ VERSION:'0.52',SE_IDS:SE.map(s=>s.id).concat(Object.keys(ALIAS)),BGM_IDS:Object.keys(BGM),JINGLE_IDS:Object.keys(JINGLES),
  unlock(){const c=ok();if(c){const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}return !!c;},
  se:playSE,
  attack(dmg){playSE(dmg>=20?'card_attack_l':dmg>=10?'card_attack_m':'card_attack_s');},

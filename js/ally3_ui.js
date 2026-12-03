@@ -294,7 +294,7 @@ if(typeof addLog==="function"){const al0=addLog;addLog=function(t){if(window.ALL
   join_kuro:{12:A=>A&&A.quiet&&A.quiet(.08,.5),13:A=>A&&A.quiet&&A.quiet(1,1.2),end:A=>A&&A.quiet&&A.quiet(1,.3)},kuro_op:{2:()=>se("heartbeat")},
   area3_kuro:{0:()=>se("rev_swell"),1:A=>A&&A.bgmDuck&&A.bgmDuck(2,.35),2:A=>A&&A.bgmDuck&&A.bgmDuck(2,.35)},kuro_boss_pre:{0:()=>se("rev_swell")},
   kuro_boss_post:{0:()=>se("flip_back")},boss3_phase_kuro:{1:()=>se("kuro_glitch")},
-  mio_op:{1:()=>se("comm_open"),6:()=>se("belt_whip")},area1_mio:{0:()=>se("amb_horn",{vol:.6})},area3_mio:{0:()=>wave(true)},
+  mio_op:{6:()=>se("belt_whip")}/* ★v3.28 サウンド班：2行目のこゆきの comm_open は①の通信の印（comm）で鳴らすので消した（二重になるため） */,area1_mio:{0:()=>se("amb_horn",{vol:.6})},area3_mio:{0:()=>wave(true)},
   mio_boss_pre:{0:A=>A&&A.ambientVol&&A.ambientVol(.8,1.5)},mio_boss_post:{0:()=>wave(false)},
   boss3_phase_mio:{1:()=>{se("belt_whip");se("chain_up",{lv:6},250)}},ed1_mio:{5:()=>se("cup_set"),19:()=>se("mio_kit")},
  };
