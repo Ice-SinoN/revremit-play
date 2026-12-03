@@ -23,7 +23,7 @@ const K=A3.kuro={
    B.gl=0;const d=G.night>=3?R.fallHp3:R.fallHp;G.hp=Math.max(1,G.hp-d);B.fallNext=1;addLog(`転倒！ グリッチ 0・体力 −${d}`);ev({k:"onset"});K.heart(null);A3.se("kuro_fall");A3.fx&&A3.fx("kuro_tentou_sheet",160,90,8,240,110,1,800);
    if(!B.sim&&typeof toast2==="function"&&typeof document!=="undefined"){const L=(TEXT.ui&&TEXT.ui.kuro_fall)||"KURO：わわっ、転んだ〜……！　グリッチ、ぜんぶ落としちゃった。";try{toast2(L,56,2600)}catch(e){}}return true}};
 A3.register({id:"KURO",night:9,treeBase:"ku_koumori",
- char:{carName:"ロードバイク（仮）",weapon:"コウモリの傘",type:"トリックスター",join:9,noAuto:1,
+ char:{carName:"モールトン",weapon:"コウモリの傘",type:"トリックスター",join:9,noAuto:1,
   car:{type:"bike",gears:1,mult:[1.0],red:7000,limit:8000,band:[0,0],core:[0,0],idle:1000,brake:3000,hp:75,spd:12,minShift:99999,upDrop:1,earlyDrop:1,downDiv:1,bands:{}},
   deck:[["ku_koumori",4],["ku_shoukei",3],["ku_freewheel",3],["ku_drafting",2],["ku_kusariwana",2],["ku_ikitsugi",1],["ku_glitch",1]],
   skill:"ku_glitch",rule:{heart:{start:60,cap:200,rest:40,fallHp:8,fallHp3:16,fallNext:120,glMax:10,turnDraw:3}},

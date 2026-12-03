@@ -139,7 +139,7 @@ W("wxMinus",f=>function(){if(hasP("p_night_dawn")&&typeof wxNow==="function"&&wx
 W("redLo",f=>function(){const r=f.apply(this,arguments);return hasP("p_night_dawn")&&B&&!B.over&&typeof wxNow==="function"&&wxNow()==="dawn"?r-250:r});
 /* 仮のアイコン：グラフィック班の絵（items\c2\revremit_item_part_p_night_＊.png）が来るまで、夜の4つは月のしるし（assets/c2/items/c2/revremit_item_part_p_night_＊.png を同梱） */
 /* ===== v0.5.26 text 45章：走る子が MIO のとき、通信の MIO の行を YUKI の行に（38〜40章） ===== */
-{const Y=t=>["YUKI",t,"normal"],ALT={
+{const Y=t=>Object.assign(["YUKI",t,"normal"],{comm:1})/* ★v0.22.286 design 26-54：通信の行の印 */,ALT={
   harbor_area:{1:"……港。船を待った夜とか、<br>荷を運んだ夜の記録が多い。",2:"……守りが固い。<br>ギア落として、立ち上がって。"},
   hb_boss_pre:{2:"……名前、「埠頭」。<br>最後の船を、待ってた夜の記録。",3:"……毎晩、迎えに来てた。<br>船が来なくなっても。",4:"……待つ形のまま、固まってる。<br>守り、すごく固い。"},
   hb_boss_post:{2:"……届いた。<br>待ってた人のところに。",3:"……港、静かになった。<br>次は、サーキット。"},

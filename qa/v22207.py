@@ -9,7 +9,7 @@ with sync_playwright() as p:
   q("()=>{qaSetProgress({slot:1,nightMax:11,tutorial:true,chars:['HINA','MOMO','NANA','SORA','KAEDE','RIN','LUNA','KURO','MIO']});OPTS.banter=false}")
   a=q("()=>[AUDIO.VERSION,AUDIO.cue('highway_boss_pre',0)]")
   R["audio"]=a
-  if a!=["0.42",True]:R["ng"].append(["audio",a])
+  if not (a and a[1] is True and tuple(int(x) for x in str(a[0]).split("."))>=(0,42)):R["ng"].append(["audio",a])  # ★v0.22.286 audio v0.51：0.42 から上なら OK
   r=q("""async()=>{PRF().char='YUKI';qaNewRun({mode:'MT',night:11});G.zeroDone=1;showScene('zero_ed',()=>{});await new Promise(r=>setTimeout(r,600));
     const st=(loadRun()||{}).stage;continueRun();await new Promise(r=>setTimeout(r,1500));return [st&&st.s,window.SCREEN]}""")
   R["74"]=r

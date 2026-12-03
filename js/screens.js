@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.285（β2）";
+const VERSION="試作 v0.22.286（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -714,7 +714,7 @@ function sceneText(){const s=S.sc,l=s.sc.lines[s.i];return l?l[1].replace(/<br>/
    MIO がその場にいるのは、ガレージの場面（導入・オープニング・エンディングの6行目から・加わる話）だけ */
 const MIO_HERE=/^(prologue|op|ed1_after\w*|join_\w+|next_sora)$/;
 /* ★v0.22.2 仲間の編：エンディングは「.50 CAL のガレージ」の行から、○○_op は「ROAD。」の行までがガレージ */
-function mioComm(s,i){const l=s.sc.lines[i];if(!l||l[0]!=="MIO")return false;const L=s.sc.lines,at=re=>L.findIndex(x=>re.test(x[1]||""));
+function mioComm(s,i){const l=s.sc.lines[i];if(l&&l.comm)return true;/* ★v0.22.286 design 26-54：走る子が MIO のときの、こゆきの通信の行（印 comm）も通信の行として鳴らす */if(!l||l[0]!=="MIO")return false;if(typeof G!=="undefined"&&G&&G.char==="MIO")return false;/* ★v0.22.286 走る子が MIO なら、MIO の行は本人がその場で言う（text 45章）＝通信ではない */const L=s.sc.lines,at=re=>L.findIndex(x=>re.test(x[1]||""));
   if(/^ed1/.test(s.key)&&!/after/.test(s.key)){const g=at(/^\.50 CAL のガレージ/);return g<0||i<g}
   if(/_op$/.test(s.key)){const r=at(/^ROAD。/);return r>=0&&i>=r}
   return!MIO_HERE.test(s.key)}

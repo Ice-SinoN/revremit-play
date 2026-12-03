@@ -72,12 +72,12 @@ const ZEC={YUKI:"……朝。ROAD にも、来るんだ。",HINA:"朝です…�
  KURO:"くひひっ……♪<br>ルールの最後の行、ちょっとだけ見えた気がする。",MIO:"ROAD の朝……<br>みお、初めて見ました。"};
 const ch=()=>(G&&G.char)||"YUKI";
 function buildScenes(){const c=ch(),mio=c==="MIO";
- /* text 45章：走る子が MIO のとき、通信の MIO の行は YUKI の行に */
- const Y=t=>["YUKI",t,"normal"];
+ /* text 45章：走る子が MIO のとき、通信の MIO の行は YUKI の行に（★v0.22.286 design 26-54：通信の行の印 comm＝こゆきの通信も comm_open／comm_close／comm_blip を鳴らす） */
+ const Y=t=>Object.assign(["YUKI",t,"normal"],{comm:1});
  TEXT.scenes.night11_first={under:"street",lines:N11.map((l,i)=>mio&&i===1?Y("……今夜の ROAD は、いちばん長い。<br>港の先、いちばん奥まで。"):l).concat([[c,N11C[c]||N11C.YUKI,"normal"]])};
  TEXT.scenes.zero_link={bg:"fx:boss_intro",lines:ZL.map((l,i)=>mio&&i===2?Y("……送り先のない記録が、<br>ひとつになってく。"):mio&&i===4?Y("……名前、「ZERO」。<br>零号の、本当の姿。"):l).concat([[c,ZLC[c]||ZLC.YUKI,"serious"]])};
  TEXT.scenes.zero_phase2={lines:mio?[ZP2[0],ZP2M]:ZP2};TEXT.scenes.zero_phase3={lines:mio?[ZP3[0],ZP3M,ZP3[2]]:ZP3};
- TEXT.scenes.zero_ed={bg:"zero_cg|boss3_after|fx:win",lines:ZE.map((l,i)=>i===8?[c,ZEC[c]||ZEC.YUKI,"smile"]:(mio&&i===10)?["YUKI","……熱、下がった。暴走、止まってる","normal"]:l)};
+ TEXT.scenes.zero_ed={bg:"zero_cg|boss3_after|fx:win",lines:ZE.map((l,i)=>i===8?[c,ZEC[c]||ZEC.YUKI,"smile"]:(mio&&i===10)?Y("……熱、下がった。暴走、止まってる"):l)};
  TEXT.scenes.zero_ed_short={bg:"zero_cg|boss3_after|fx:win",lines:[mio?Y("……ZERO、送った。<br>ROAD の朝、また来た。"):["MIO","ZERO、送りました。<br>……ROAD の朝、また来ましたね。","smile"]]}}
 buildScenes();
 /* YUKI_ONLY（①）にかからない key なので、キャラの版は作らず、そのつど走る子の行を入れる */

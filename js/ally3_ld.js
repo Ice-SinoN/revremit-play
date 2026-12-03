@@ -25,7 +25,7 @@ A3.night12=()=>{
   ntBandTurn:(x,v)=>x.attack(A3.turnVal("mioBandT")*v+12),
   ntCap:x=>{A3.turnVal("kCap220",1);addLog("この番、心拍の上限 220")},
  });
- const O=(id,own,r,t,c,gas,v,vu,fx,d,o)=>Object.assign({r,mo:t==="atk"?"atk_heavy":t==="grd"?"guard":"skill",own,n:"（仮）夜のカード "+id,t,c,gas,v,vu,fx,d,night:1},o||{});
+ const O=(id,own,r,t,c,gas,v,vu,fx,d,o)=>Object.assign({r,mo:t==="atk"?"atk_heavy":t==="grd"?"guard":"skill",own,n:"夜のカード",t,c,gas,v,vu,fx,d,night:1},o||{});
  const N={
   s_nt1:O("s_nt1","SORA","R","rev",0,1,3,5,[["ntWhite",1],["blk","v"]],"白の音符を2つ・防御 {v}",{col:"w",sup:1}),
   s_nt2:O("s_nt2","SORA","E","atk",2500,2,5,7,[["ntAllRed","v","k"]],"音符を全部、赤として使う：数 ×{v} ダメージ（倍率なし・最大 {k}）",{col:"r",fin:1,k:40,ku:56}),
@@ -89,7 +89,7 @@ A3.fuse36=()=>{
   fzSwapCopy:x=>{const top=B.draw[B.draw.length-1];OPS.kSwap(x);if(top&&B.hand.includes(top)&&B.hand.length<RULES.handMax){const c=inst(top.id);c.up=top.up;c.tmp=1;B.hand.push(c);addLog(`「${CD(top).n}」の写しを手札に（打つと消える）`)}},
   fzGlAtk:(x,k)=>x.attack((B.gl||0)*k),
  });
- const F=(id,a,b,own,r,t,o)=>({id,a,b,card:Object.assign({fused:1,r,own,t,mo:t==="atk"?(r==="E"?"atk_finisher":"atk_heavy"):t==="grd"?"guard":t==="drw"?"draw":"rev"},o,{n:"（仮）"+o.n})});
+ const F=(id,a,b,own,r,t,o)=>({id,a,b,card:Object.assign({fused:1,r,own,t,mo:t==="atk"?(r==="E"?"atk_finisher":"atk_heavy"):t==="grd"?"guard":t==="drw"?"draw":"rev"},o,{n:o.n})});/* ★v3.26 「（仮）」を外した（文の読みこみに失敗したときだけ出る予備の名前・シナリオ班の任意） */
  const L=[
   // SORA
   F("f_s_rendahaku","s_kizami","s_hyoushi","SORA","R","atk",{n:"連打拍",col:"r",band:"M",c:1500,gas:1,v:5,vu:8,fx:[["fzNotesCap","v","r",2,8]],d:"{v} ダメージ。並んでいる赤1つにつき +2（最大 +8）。"}),
@@ -170,7 +170,7 @@ A3.dig12=()=>{
   dgBug:()=>{let wi=-1;const pk=B.kPick;B.kPick=null;if(pk!=null)wi=B.hand.findIndex(c=>c.uid===pk);if(wi<0){let ws=1e9;B.hand.forEach((c,i)=>{const d=CD(c);if(d.r==="SK"||c.tmp)return;const s=(d.v||0)+(d.r==="E"?50:d.r==="R"?10:0);if(s<ws){ws=s;wi=i}})}if(wi<0){addLog("バグった札：変えるカードがない");return}
     const o=B.hand[wi],c=inst("ku_dig_bugged");c.tmp=1;B.hand[wi]=c;addLog(`「${CD(o).n}」が「グリッチ +2」のカードに`)},
  });
- const D=(id,own,t,o)=>Object.assign({dig:1,r:"R",own,t,mo:t==="atk"?"atk_light":t==="grd"?"guard":"rev"},o,{n:"（仮）"+o.n});
+ const D=(id,own,t,o)=>Object.assign({dig:1,r:"R",own,t,mo:t==="atk"?"atk_light":t==="grd"?"guard":"rev"},o,{n:o.n});
  const L={
   s_dig1:D("s_dig1","SORA","rev",{n:"逆再生",col:"w",sup:1,c:0,gas:1,v:1,vu:1,fx:[["dgReverse"]],d:"五線の音符の並びを逆にする。"}),
   s_dig2:D("s_dig2","SORA","rev",{n:"ハミング",col:"x",sup:1,c:0,gas:1,v:0.5,vu:0.7,fx:[["revDown",500],["dgHum","v"]],d:"回転 −500。音符を消さずに、いちばん多い色の締めを ×{v} で鳴らす。"}),

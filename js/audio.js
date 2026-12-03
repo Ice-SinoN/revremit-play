@@ -1,4 +1,4 @@
-/* Rev:Remit audio.js v0.42（サウンド班 2026-11-18。v0.11：SORA 編（β のあと）の音を貯めた。試作ではまだ呼ばない。v0.10.1：gate_boot {rec:true} の奥の旋律を起動音の旋律にそろえた。v0.9〜v0.5 も 2026-11-18、v0.4・v0.3 は 2026-11-07、v0.2 は 2026-11-05）
+/* Rev:Remit audio.js v0.51（サウンド班 2026-11-18。v0.11：SORA 編（β のあと）の音を貯めた。試作ではまだ呼ばない。v0.10.1：gate_boot {rec:true} の奥の旋律を起動音の旋律にそろえた。v0.9〜v0.5 も 2026-11-18、v0.4・v0.3 は 2026-11-07、v0.2 は 2026-11-05）
  * SE 26本・本物寄りの合成エンジン音・BGM（方向 B：チップ＋シンセ）・ジングル。音のファイルなし（WebAudio で合成）。ライブラリなし。
  * ★虎雪 08:19：音の方向 B／エンジン音は本物寄り／SE はこのまま。★08:20：エンジン音は回転が変わったときだけ約2秒。★07:31：ボイスなし。
  * 正本：revremit-audio-list.md（6章に使い方とつなぎ方の表）。
@@ -31,6 +31,15 @@
  * v0.13：design 11章の画面の音（試作には画面ができたときに）：SE card_toss・card_mod（{lv,br}）・mod_switch（{to}）・tree_cap・tree_reset。
  *       ほかは今の SE を使い回す（audio-list 11章）。
  * v0.14：SORA 編を text 18章と照らした分（β のあと）：SE amb_signal・amb_tire、AUDIO.quiet(level,fade)・AUDIO.bgmDuck(sec)・AUDIO.engineMuffle(bool)。
+ * v0.51：E の残りの「仮」の洗い出し（試作 v0.22.284）：焔紅葉を 7500 以上で打ったときの turbine_hi を audio.js の中で鳴らす（試作で呼ばれていなかった）、アナザーの終わりの1〜7行目に夜明けの環境音。
+ * v0.50：MIO 以外の通信の行の comm_open を cue にもどした（mio_op 2行目・アナザーの終わり2行目）、アナザーのガレージの子の通信の最初の行にも（①の答え 12-01）。
+ * v0.49：アナザーの色かえのボス（key の終わりの _ak）はもとのボスの曲・攻撃・天候、残夜のデータの key zan_ya（③ 12-01）。
+ * v0.48：会話の cue から通信の音（comm_open）を外した（①の画面が鳴らす・12-01）。
+ * v0.47：KURO アナザーの会話の場面の音（text 60章・cue 13場面・SE 5本 night_seam・starless・night_whisper・zanya_enter・rule_line）。
+ * v0.46：bgmPhase(n,{cut:true})＝今すぐ次の形の頭から（残夜の第2形態の変わり目 2.4秒に合わせる・①の決め 11-30）。
+ * v0.45：★虎雪 11-30 アナザー専用の曲：終わりの場面 ending_another_kuro（夜明けの長調の変奏）・リザルト result_another_kuro（新しいメロディ）。
+ * v0.44：KURO アナザーの終わりのジングル another_end（{short} で2回目からの短い版）と、終わりの場面の cue（key は仮）。
+ * v0.43：★虎雪 11-30 KURO アナザーのボス「残夜」：曲 boss_zanya（boss_another_kuro でも）に星と大鎌、第2形態は夜明けの光を赤いグリッチでぬりもどす。変わり目の SE zanya_phase・攻撃 zanya_atk。
  * v0.42：試作 v0.22.202 の場面の key に合わせて、cue に hw_boss_pre・hw_boss_post（と hb_boss_pre・hb_boss_post）を足した（高速のボスの前後が鳴っていなかった）。
  * v0.41：★虎雪 15:57 KURO のアナザーストーリー：ボス曲 boss_another_kuro（仮の ID・bgmPhase(2) で第2形態・心拍のモチーフ）と解放のジングル another_kuro。
  * v0.40：E の仕上げ：全曲の大きさをそろえた（BGMVOL＝曲ごとの入口の大きさ・同じ種類の曲のラウドネスの±1 LU に）、
@@ -1245,7 +1254,7 @@ SE.push(
 function formNo(f){if(typeof f==='number')return Math.max(1,Math.min(3,f|0));f=String(f||'');return /槍|spear/.test(f)?2:/盾|shield/.test(f)?3:1;}
 Object.assign(LV,{hw_attack:1,hb_attack:1.1,zankyou_atk:1.1,zankyou_enter:2,zankyou_phase:1.4,zero_atk:1});
 // 敵の key → 攻撃の音（ふつうは今の enemy_attack）
-const ENEMYATK=k=>{k=String(k||'');if(k==='hw_boss'||k==='zankyou')return'zankyou_atk';if(/^hw_/.test(k))return'hw_attack';if(/^hb_/.test(k))return'hb_attack';if(k==='zero'||k==='boss3'||k==='zerogou')return'zero_atk';return'enemy_attack';};
+let ENEMYATK=k=>{k=String(k||'');if(k==='hw_boss'||k==='zankyou')return'zankyou_atk';if(/^hw_/.test(k))return'hw_attack';if(/^hb_/.test(k))return'hb_attack';if(k==='zero'||k==='boss3'||k==='zerogou')return'zero_atk';return'enemy_attack';};
 
 // ---------- v0.38（2026-11-27）：終わりの流れ（窓口 14:54）。正本：revremit-audio-list.md 28章 ----------
 {const maj=m=>{const p=((m%12)+12)%12;return [0,5,7].includes(p)?m+1:m;},cp=b=>b.map(x=>x.slice());
@@ -1268,7 +1277,7 @@ Object.assign(LVJ,{credits_end:1.2});
 LVJ.credits_end*=.7;LVJ.night_select=(LVJ.night_select||1)*.7;LVJ.ally_next*=.7;
 
 // ---------- v0.41（2026-11-27）：★虎雪 15:57 KURO のアナザーストーリー（窓口 16:33）。ボス曲（2形態）と解放のジングル。正本：revremit-audio-list.md 31章 ----------
-// ボスの中身（名前・姿）はまだ。曲の ID は仮に boss_another_kuro（bossBgm('another_kuro')・'kuro_another' でも）。ボスが決まったら名前を合わせる
+// v0.43 でボスは「残夜」に決まった＝曲は boss_zanya（下の v0.43）。boss_another_kuro は同じ曲の別名として残す
 {const K=SONGS.theme_kuro,cp=b=>b.map(x=>x.slice());
  // A＝KURO のテーマの頭8小節（わざとの変奏）／B＝心拍のモチーフ（「ドクン」＝短い音 → 長い音）が少しずつ上がる8小節
  const B=[[[0,74,1],[1,67,3],[8,74,1],[9,67,3]],[[0,75,1],[1,67,3],[8,75,1],[9,68,3]],[[0,77,1],[1,70,3],[8,77,1],[9,70,3]],[[0,79,1],[1,74,3],[8,78,1],[9,74,2],[12,73,1],[13,74,3]],
@@ -1283,7 +1292,7 @@ LVJ.credits_end*=.7;LVJ.night_select=(LVJ.night_select||1)*.7;LVJ.ally_next*=.7;
 // 心拍のモチーフ（kuro_beat と同じ「ドクン」を曲の中で）。extraBar2 に足す
 {const eb2=extraBar2;extraBar2=function(c,o,v,sg,i,ch,T,st,b,rt,fr){eb2(c,o,v,sg,i,ch,T,st,b,rt,fr);if(!sg.heart)return;const at=s=>T+s*st;
  const beat=(t,g)=>{tone(c,o,t,{f:66,f2:42,dur:.15,g:.5*g});tone(c,o,t+st*1.2,{f:58,f2:40,dur:.17,g:.35*g});};
- if(sg.heart===1){[0,8].forEach(s=>beat(at(s),1));}
+ if(sg.heart===1){[0,8].forEach(s=>beat(at(s),sg.heartG||1));}
  else{[0,4,8,12].forEach(s=>beat(at(s),1.15));if(i%2===1)tone(c,o,at(0),{f:1760,dur:st*3,g:.012,hold:st*1.5});}}}
 // 解放のジングル：タイトルに「ANOTHER：KURO」の札が初めて出るとき。心拍が2つ → 一瞬止まる（ピーー）→ 赤いグリッチが走って、KURO のテーマの頭が低く・ゆっくり → G マイナー（add9）がふくらんで鈴
 Object.assign(JINGLES,{another_kuro:{dur:4.6,fn:(c,o,t)=>{[0,.55].forEach(d=>{tone(c,o,t+d,{f:68,f2:42,dur:.16,g:.6});tone(c,o,t+d+.16,{f:60,f2:40,dur:.18,g:.42});});
@@ -1292,6 +1301,111 @@ Object.assign(JINGLES,{another_kuro:{dur:4.6,fn:(c,o,t)=>{[0,.55].forEach(d=>{to
  const e=t+2.75;tone(c,o,e,{f:120,f2:38,dur:.4,g:.8});[55,58,62,69].forEach(m=>[-8,8].forEach(dt=>tone(c,o,e,{type:'sawtooth',f:mf(m),det:dt,dur:1.8,g:.035,a:.05,hold:.7,lp:2200})));
  tone(c,o,e,{wave:.25,f:mf(79),dur:1.6,g:.12,hold:.5});[86,91,93,98].forEach((m,k)=>tone(c,o,e+.2+k*.1,{f:mf(m),dur:.9,g:.035}));tone(c,o,e+.9,{f:66,f2:42,dur:.15,g:.35});}}});
 Object.assign(LVJ,{another_kuro:1});
+
+// ---------- v0.43（2026-11-30）：★虎雪 11-30 KURO アナザーは案1「3行目」・ボス「残夜」。v0.41 の曲を残夜に合わせて直した。正本：revremit-audio-list.md 34章 ----------
+// 残夜＝星の夜空のマント・フードの奥の赤い目・三日月の大鎌／第2形態は夜明けの金の光を赤いグリッチでぬりもどす。KURO の曲の変奏のまま
+{const K1=SONGS.kano1,K2=SONGS.kano2;
+ // 第1形態「残る夜」：KURO のテーマの頭＋心拍のモチーフは前のまま。マントの星（高い鈴がまたたく）・4小節ごとに大鎌のひと振り・リードをベルと重ねて冷たく
+ SONGS.zanya1=Object.assign({},K1,{stars:1,scythe:1,lead:'pulse',bells:true});
+ // 第2形態「ぬりもどす夜明け」：小節の頭で夜明けの金の和音（長調）が差す → 小節のまん中で赤いグリッチがそれをぬりもどして短調にもどる。心拍 150・危ない高い音・キック倍は前のまま
+ SONGS.zanya2=Object.assign({},K2,{stars:1,scythe:1,dawnBack:1});
+ BGM.boss_zanya={s:'zanya1',ph:['zanya1','zanya2']};BGM.boss_another_kuro=BGM.boss_zanya;
+ Object.assign(BOSSBGM,{zanya:'boss_zanya',a_boss:'boss_zanya',another_kuro:'boss_zanya',kuro_another:'boss_zanya'});}
+{const eb3=extraBar2;extraBar2=function(c,o,v,sg,i,ch,T,st,b,rt,fr){eb3(c,o,v,sg,i,ch,T,st,b,rt,fr);const at=s=>T+s*st,r=rng(b*71+11);
+ if(sg.stars){const P=[79,82,84,86,89,91,94];for(let s=1;s<16;s+=3)if(r()<.55){const m=P[Math.floor(r()*P.length)];tone(c,o,at(s),{f:mf(m+12),dur:.35,g:.018});tone(c,o,at(s),{f:mf(m+12)*2.76,dur:.12,g:.005});}}
+ if(sg.scythe&&i%4===3){nz(c,o,at(11),{f:3200,f2:380,dur:st*3,g:.16,a:st*1.4,q:1.1});tone(c,o,at(14),{f:120,f2:40,dur:.25,g:.55});tone(c,o,at(14),{type:'triangle',f:1760,f2:1660,dur:.5,g:.03});}
+ if(sg.dawnBack&&!fr){const mj=[ch[0],ch[1]+(((ch[1]-ch[0])%12)===3?1:0),ch[2]].map(x=>x+24);
+  mj.forEach((m,k)=>tone(c,o,at(0)+k*.03,{f:mf(m),dur:st*6,g:.03,a:st*1.5,hold:st*2}));nz(c,o,at(0),{ft:'highpass',f:6000,dur:st*6,g:.025,a:st*2});
+  for(let k=0;k<6;k++){tone(c,o,at(6)+k*st/3,{type:'square',f:mf(mj[2]-k*2)*(1+(r()-.5)*.05),dur:st/3.5,g:.04});if(k%2===0)nz(c,o,at(6)+k*st/3,{f:3000-k*300,dur:.03,g:.1,q:2});}
+  tone(c,o,at(8),{type:'sawtooth',f:mf(ch[0]+12),dur:.18,g:.04,lp:1800});}}}
+SE.push(
+// 第2形態に入るときの変わり目：大鎌のひと振り → 夜明けの金の光がふくらむ（A の長調）→ 赤いグリッチがぬりもどす → 低い一撃。そのあと bgmPhase(2)
+{id:'zanya_phase',name:'残夜の第2形態（夜明けの光を赤いグリッチでぬりもどす）',dur:3.2,fn:(c,o,t)=>{nz(c,o,t,{f:3500,f2:350,dur:.45,g:.3,a:.15,q:1.1});tone(c,o,t+.42,{type:'triangle',f:1760,f2:1600,dur:.6,g:.05});
+ [57,61,64,69,73].forEach((m,k)=>tone(c,o,t+.5+k*.08,{f:mf(m+12),dur:1.2,g:.05,a:.3,hold:.3}));nz(c,o,t+.5,{ft:'highpass',f:4000,f2:9000,dur:1.1,g:.08,a:.6});
+ const r=rng(43);for(let k=0;k<16;k++){const d=1.45+k*.045;tone(c,o,t+d,{type:'square',f:mf(85-k*1.5)*(1+(r()-.5)*.06),dur:.035,g:.06});if(k%2===0)nz(c,o,t+d,{f:4000-k*180,dur:.025,g:.15,q:2.5});}
+ const e=t+2.2;tone(c,o,e,{f:110,f2:32,dur:.6,g:1});nz(c,o,e,{ft:'lowpass',f:2500,f2:200,dur:.5,g:.6});[55,58,62].forEach(m=>[-8,8].forEach(dt=>tone(c,o,e,{type:'sawtooth',f:mf(m),det:dt,dur:.9,g:.04,a:.01,hold:.25,lp:1800})));
+ // v0.46：心拍2つを、2.4秒で入る第2形態の拍（2.48・2.88秒＝150 の拍）にそろえた
+ [0,.4].forEach(d=>{tone(c,o,e+.28+d,{f:68,f2:42,dur:.15,g:.45});tone(c,o,e+.44+d,{f:60,f2:40,dur:.16,g:.32});});}},
+// 残夜の攻撃：三日月の大鎌が弧をえがいて振り下ろされる（高い金属の鳴り＋重い当たり）
+{id:'zanya_atk',name:'残夜の攻撃（三日月の大鎌）',dur:.9,fn:(c,o,t)=>{nz(c,o,t,{f:4200,f2:500,dur:.32,g:.3,a:.14,q:1.2});tone(c,o,t+.05,{type:'triangle',f:2200,f2:1700,dur:.3,g:.05});
+ const e=t+.3;tone(c,o,e,{f:140,f2:40,dur:.3,g:.85});nz(c,o,e,{ft:'lowpass',f:2600,dur:.18,g:.5});tone(c,o,e,{type:'triangle',f:1568,dur:.5,g:.06});tone(c,o,e,{f:2349,dur:.35,g:.03});}},
+);
+Object.assign(LV,{zanya_phase:1.3,zanya_atk:1});
+{const EA=ENEMYATK;ENEMYATK=k=>(k==='zanya'||k==='a_boss')?'zanya_atk':EA(k);}
+
+// ---------- v0.44（2026-11-30）：KURO アナザーの終わりのジングル（シナリオ班 text 60-8・60-9・窓口 12:09）。正本：revremit-audio-list.md 36章 ----------
+// 「さみしさから、少し笑って終わる」：ゆっくりの心拍と、KURO のテーマの頭を短調でひとりで → いたずらの「おっと」の半音 → G の長調で明るく開いて、高い3音（くひひっ）。{short:true}＝2回目からの短い終わり用（後半だけ）
+Object.assign(JINGLES,{another_end:{dur:6.6,fn:(c,o,t,p)=>{const sh=p&&p.short;let t0=t;
+ if(!sh){[55,58,62].forEach(m=>tone(c,o,t,{type:'sawtooth',f:mf(m),dur:2.8,g:.025,a:.8,hold:1,lp:1200}));
+  [0,1].forEach(k=>{tone(c,o,t+.2+k,{f:62,f2:42,dur:.15,g:.35});tone(c,o,t+.38+k,{f:56,f2:40,dur:.16,g:.25});});
+  [[0,67],[.45,67],[.9,70],[1.5,74],[2.1,72]].forEach(([d,m],k)=>{tone(c,o,t+.3+d,{f:mf(m+12),dur:.9,g:.07});tone(c,o,t+.3+d,{f:mf(m+12)*2.76,dur:.25,g:.015});});
+  t0=t+2.7;}
+ [[0,74],[.12,73],[.24,74],[.48,79],[.6,83]].forEach(([d,m])=>tone(c,o,t0+d,{wave:.25,f:mf(m),dur:.1,g:.13}));
+ const e=t0+.8;tone(c,o,e,{f:120,f2:40,dur:.3,g:.7});nz(c,o,e,{f:1800,dur:.2,g:.3,q:.7});
+ [55,59,62,67].forEach(m=>[-8,8].forEach(dt=>tone(c,o,e,{type:'sawtooth',f:mf(m),det:dt,dur:2.4,g:.035,a:.04,hold:1,lp:2400})));
+ tone(c,o,e,{wave:.25,f:mf(86),dur:1.8,g:.12,hold:.6});[91,95,98,103].forEach((m,k)=>tone(c,o,e+.15+k*.09,{f:mf(m),dur:.9,g:.035}));
+ [[1.2,98],[1.32,95],[1.44,91]].forEach(([d,m])=>tone(c,o,e+d,{wave:.125,f:mf(m),dur:.06,g:.06}));tone(c,o,e+1.9,{f:66,f2:42,dur:.12,g:.2});}}});
+Object.assign(LVJ,{another_end:1});
+// 会話の行（key は仮。text の場面の id が来たら合わせる）：60-8 の5行目＝朝の光と長い影／60-9 の8行目＝ガレージの朝 → 終わりのジングル → 終わりの曲（仮に ending_kuro・虎雪の答え待ち）／短い終わり＝短いジングル
+Object.assign(CUES,{another_boss_post:{4:[S('dawn_break')]},another_ed:{7:[[0,'stop'],[.4,'jingle','another_end'],[7,'bgm','ending_kuro']]},another_ed_short:{0:[[0,'stop'],[.3,'jingle','another_end',{short:true}]]}});
+
+// ---------- v0.45（2026-11-30）：★虎雪 12:18「アナザーの曲は、アナザー専用で作る」。リザルトと終わりの場面の曲。正本：revremit-audio-list.md 37章 ----------
+{const mj=m=>{const p=((m%12)+12)%12;return p===10||p===3||p===5?m+1:m;},cp=b=>b.map(x=>x.slice());
+ const K=SONGS.theme_kuro,Z=SONGS.zanya1,MJ={Gm:'G',Cm:'C',Eb:'Em',D:'D',Bb:'Bm',Ab:'C',F:'D'};
+ // ★虎雪 12:19「KUROっぽい曲」：どちらも KURO のテーマ（はずむリズム・半音の「おっと」・心拍・グリッチ）を芯に
+ // 終わりの場面「裏の道の朝」：KURO のテーマの頭と残夜の曲の心拍のモチーフを、夜明けの G の長調に（わざとの変奏）。はずむリズム（KURO と同じ bounce）を軽く・小さな心拍・ときどきのグリッチと「ざーんねん♪」。2周目は全音上げ
+ SONGS.ending_another_kuro={bpm:92,dr:'bounce',soft:true,lead:'bell',bells:true,ep:true,glitchy:true,heart:1,heartG:.35,pass2:'keyup',
+  ch:K.ch.slice(0,8).concat(Z.ch.slice(8,16)).map(c=>MJ[c]||c),ld:K.ld.slice(0,8).concat(Z.ld.slice(8,16)).map(b=>b.map(([s0,m,l])=>[s0,mj(m),l]))};
+ // アナザーのリザルト「夜の数えなおし」：KURO のテーマの頭（はずむ音と半音の「おっと」）で始めて、心拍の「ドクン」（短い → 長い）でゆっくり数える。G マイナー → Bb の長調へ少し明るく、ループの最後は D。はずむリズム・小さな心拍・グリッチ
+ SONGS.result_another_kuro={bpm:100,dr:'bounce',soft:true,lead:'pluck',bells:true,ep:true,glitchy:true,heart:1,heartG:.35,
+  ch:['Gm','Eb','Gm','D','Bb','F','Cm','D'],
+  ld:[K.ld[0].map(x=>x.slice()),[[0,75,1],[1,74,3],[8,72,1],[9,70,5]],K.ld[2].map(x=>x.slice()),[[0,78,1],[1,74,3],[8,73,1],[9,74,3],[14,66,2]],
+      [[0,77,1],[1,74,3],[8,77,1],[9,82,3],[12,81,4]],[[0,81,1],[2,81,1],[4,84,2],[6,81,2],[8,80,1],[9,81,3]],[[0,75,2],[2,74,2],[4,75,2],[6,79,2],[8,82,4],[12,79,4]],[[0,78,4],[8,74,1],[9,69,3]]]};
+ BGM.ending_another_kuro={s:'ending_another_kuro'};BGM.result_another_kuro={s:'result_another_kuro'};}
+// 終わりの場面の cue（v0.44 の仮の ending_kuro → アナザー専用の曲に）
+CUES.another_ed[7]=[[0,'stop'],[.4,'jingle','another_end'],[7,'bgm','ending_another_kuro']];
+
+// ---------- v0.47（2026-11-30）：KURO アナザーの会話の場面の音（text-add v0.22.86 60章・窓口 15:12）。正本：revremit-audio-list.md 39章 ----------
+SE.push(
+// 夜のままの細い線（60-1 3行目）：細く高い音が一本のび、端で小さな赤いグリッチ
+{id:'night_seam',name:'空の端に夜のままの細い線（ANOTHER のはじめ）',dur:2.6,fn:(c,o,t)=>{tone(c,o,t,{f:mf(98),dur:2.2,g:.02,a:.6,hold:1});tone(c,o,t,{f:mf(86),dur:2.2,g:.015,a:.8,hold:.9});
+ nz(c,o,t,{ft:'highpass',f:7000,dur:2,g:.02,a:.8});const r=rng(5);for(let k=0;k<4;k++)tone(c,o,t+1.8+k*.05,{type:'square',f:mf(91-k*3)*(1+(r()-.5)*.05),dur:.03,g:.035});}},
+// 星が一つもない夜（60-3 1行目）：低くうつろな響き、上の音がない
+{id:'starless',name:'星が一つもない空（ANOTHER の2つ目の夜）',dur:3,fn:(c,o,t)=>{[43,50].forEach(m=>tone(c,o,t,{f:mf(m),dur:2.8,g:.06,a:1,hold:.8}));nz(c,o,t,{ft:'lowpass',f:500,f2:250,dur:2.8,g:.06,a:1.2,q:.6});
+ tone(c,o,t+.4,{f:mf(74),f2:mf(62),dur:1.6,g:.012,a:.4});}},
+// 重なる声（60-5 2行目「まだ、朝にしないで」）：声は使わない（★ボイスなし）。人の声の帯の音がいくつも遠く重なる
+{id:'night_whisper',name:'いくつもの声が重なっている（声ではなく、声の帯の音）',dur:3,fn:(c,o,t)=>{const r=rng(31);for(let k=0;k<6;k++){const d=k*.32,f=500+r()*700;
+ nz(c,o,t+d,{ft:'bandpass',f,f2:f*.8,dur:1.4,g:.05,a:.5,q:6});nz(c,o,t+d+.05,{ft:'bandpass',f:f*2.4,dur:1.2,g:.025,a:.5,q:8});}tone(c,o,t,{f:mf(55),dur:2.8,g:.03,a:1,hold:.8});}},
+// 残夜が姿をあらわす（60-6 1行目）：低くふくらむ夜・マントの星がまたたく・大鎌の刃が小さく光る
+{id:'zanya_enter',name:'残夜があらわれる（夜がひとかたまりになる）',dur:3.2,fn:(c,o,t)=>{tone(c,o,t,{type:'sawtooth',f:mf(31),f2:mf(43),dur:2.2,g:.08,a:1.6,lp:700});nz(c,o,t,{ft:'lowpass',f:300,f2:900,dur:2.2,g:.1,a:1.6,q:.7});
+ const r=rng(14);for(let k=0;k<9;k++){const m=[79,82,86,89,91,94][Math.floor(r()*6)];tone(c,o,t+.3+r()*1.8,{f:mf(m+12),dur:.4,g:.025});}
+ tone(c,o,t+2.2,{type:'triangle',f:1760,f2:1660,dur:.8,g:.05});nz(c,o,t+2.2,{ft:'highpass',f:6000,dur:.05,g:.15});tone(c,o,t+2.25,{f:100,f2:40,dur:.4,g:.5});}},
+// ルールの行を読む（60-4 7行目）：静かな鈴の和音 → うしろの半分が黒塗り（音が途中でぷつっと切れて、小さなグリッチ）。起動音・シリーズのフレーズとはつなげない
+{id:'rule_line',name:'黒塗りの看板の3行目を読む（前半だけ読めて、うしろは黒い）',dur:2.6,fn:(c,o,t)=>{[[0,74],[.2,79],[.4,82]].forEach(([d,m])=>{tone(c,o,t+d,{f:mf(m+12),dur:1.6,g:.06});tone(c,o,t+d,{f:mf(m+12)*2.76,dur:.3,g:.012});});
+ [55,62,67].forEach(m=>tone(c,o,t+.4,{type:'sawtooth',f:mf(m),dur:1,g:.025,a:.2,lp:1600}));
+ const r=rng(9);for(let k=0;k<6;k++){tone(c,o,t+1.3+k*.035,{type:'square',f:200+r()*1800,dur:.025,g:.04});}nz(c,o,t+1.3,{ft:'lowpass',f:400,dur:.6,g:.08,a:.01});}},
+);
+Object.assign(LV,{night_seam:4,starless:1.6,night_whisper:4,zanya_enter:1.4,rule_line:3.2});
+Object.assign(CUES,{
+ // 60-1 A1 のはじめ（14行）
+ another_a1_first:{1:[S('frame_glow',{vol:.6})],2:[S('night_seam',{},.3)],9:[F('bgmDuck',[3.5,.3])]},
+ // 60-2 A1 の終わり（5行）
+ another_a1_end:{0:[F('ambient',['wind',.15,2])],4:[F('ambientStop',[2]),S('roadlog_open')]},
+ // 60-3 A2 のはじめ（5行）
+ another_a2_first:{0:[S('starless'),F('bgmDuck',[3,.3])]},
+ // 60-4 A2 の終わり（9行・一枚絵②）
+ another_a2_end:{0:[S('kuro_glitch',{vol:.5})],1:[S('kuro_beat',{bpm:90}),S('kuro_beat',{bpm:90},.67)],2:[F('quiet',[.5,1])],4:[F('quiet',[1,.6])],6:[F('bgmDuck',[3,.15]),S('rule_line')],7:[S('kuro_glitch_use',{n:1})],8:[S('starless',{vol:.6}),S('roadlog_open',{},1)]},
+ // 60-5 A3 のはじめ（7行）
+ another_a3_first:{0:[F('quiet',[.6,1.2])],1:[S('night_whisper')],2:[F('quiet',[1,.6])]},
+ // 60-6 残夜の前（7行）
+ another_boss_pre:{0:[F('quiet',[.6,1]),S('zanya_enter')],3:[F('bgmDuck',[2.5,.2])],5:[F('quiet',[1,.4])],6:[S('kuro_glitch_add',{n:10})]},
+ // 60-7 形が変わる（4行・体力 50%）：会話を出すときは、ここで変わり目（①の 2.4秒の形と同じ）。会話を出さない形なら①の phaseSnd で同じものを呼ぶ（どちらか一方）
+ another_boss_phase2:{0:[S('dawn_break')],2:[S('zanya_phase'),F('bgmDuck',[2.4,.15]),F('bgmPhase',[2,{cut:true}],2.4)]},
+ // 60-8 残夜のあと（6行）
+ another_boss_post:{0:[[0,'stop'],S('flip_back')],2:[S('light_scatter')],3:[S('light_home')],4:[S('dawn_break')],5:[S('roadlog_open')]},
+});
+// 60-9 終わり（15行）：2行目でこゆきの通信が入る・8行目から終わりのジングル → ending_another_kuro（v0.45 のまま）
+// v0.48：通信の音は①の会話の画面が鳴らす（12-01）ので、cue からは外した
 
 // ---------- ここから AUDIO ----------
 const ALIAS={ui_error:'card_cant',shop_cant:'card_cant'};['yuki_fubuki','yuki_shironeko','yuki_kousetsu','hina_zenkai','hina_hibana','hina_memo','momo_mankai','momo_hanaiyashi','momo_kaerizaki','nana_houyoku','nana_oukyuu','nana_taikan'].forEach(k=>ALIAS['og_ougi_'+k]='ougi_'+k);
@@ -1319,8 +1433,10 @@ function ctx(){
 }
 function applyVol(){if(!C)return;M.gain.value=muted?0:vol.master*.6;Object.keys(BUS).forEach(k=>BUS[k].gain.value=vol[k]*(k==='engine'?engMuf:1)*(k==='se'&&FARMON?.3:1)*(k==='engine'&&FARMON?0:1));}
 function ok(){const c=ctx();if(!c)return null;if(c.state==='suspended')c.resume();return c;}
+let LASTRPM=0; // v0.51：いちばん新しい engineBurst の回転（焔紅葉の turbine_hi のため）
 function playSE(id,o){
- id=ALIAS[id]||id;const s=BYID[id];if(!s){console.warn('AUDIO: SE がない',id);return;}
+ id=ALIAS[id]||id;if(id==='ougi_kaede_guren'&&LASTRPM>=7500&&!(o&&o._noTurb))setTimeout(()=>playSE('turbine_hi'),60); // v0.51：焔紅葉を 7500 以上で打った＝×2 の合図（design 26-1・試作で呼ばれていなかった）
+ const s=BYID[id];if(!s){console.warn('AUDIO: SE がない',id);return;}
  const c=ok();if(!c)return;const n=(live[id]||0);if(n>=(id==='text_blip'||id==='comm_blip'?8:id==='chain_up'?6:3))return;live[id]=n+1;setTimeout(()=>live[id]--,(s.dur+.1)*1000);
  const g=c.createGain();g.gain.value=(LV[id]||1)*((o&&o.vol!=null)?o.vol:1);g.connect(BUS.se);s.fn(c,g,c.currentTime+.01,o||{});
 }
@@ -1331,7 +1447,7 @@ let ghost=false,cur2=null; // v0.12：影線（KAEDE のボス）の間だけ、
 function engineStopNow(){warnT.forEach(clearTimeout);warnT=[];if(cur&&C){cur.stop(C.currentTime);}cur=null;if(cur2&&C){cur2.stop(C.currentTime);}cur2=null;}
 // 影のエンジン：同じ回転の動きを、0.12秒先に・250回転上で・小さく・こもらせて
 function ghostBurst(c,o,t,from,to,dur){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;const g=c.createGain();g.gain.value=.4;lp.connect(g).connect(o);return burst(c,lp,t,from+250,to+250,'real',{dur,car});}
-function engineBurst(from,to,opt){
+function engineBurst(from,to,opt){LASTRPM=to||0;
  if(FARMON)return;const c=ok();if(!c)return;opt=opt||{};engineStopNow();
  const dur=opt.dur||(to<from?1.6:2.0);
  cur=burst(c,BUS.engine,c.currentTime+(ghost?.13:.01),from,to,engType,{dur,car,limiter:opt.limiter});
@@ -1385,8 +1501,9 @@ Object.assign(AMBGEN,{harbor:(c,g,t,r)=>{const len=4+r()*2;waveSwell(c,g,t,len,.
  harborfog:(c,g,t,r)=>{const len=5;waveSwell(c,g,t,len,.18,r);[43,50].forEach(m=>tone(c,g,t,{f:mf(m),dur:len+1,g:.04,a:2,hold:len-2}));if(r()<.35)SEFN('amb_horn')(c,g,t+r()*2.5);return len*.8;}});
 function ambStop(f){if(!AMB||!C){AMB=null;return;}const A=AMB;AMB=null;clearInterval(A.timer);(A.beds||[]).forEach(s=>{try{s.stop(C.currentTime+f+.1)}catch(x){}});const t=C.currentTime;hold(A.g.gain,t);A.g.gain.linearRampToValueAtTime(0,t+f);setTimeout(()=>A.g.disconnect(),(f+7)*1000);}
 // v0.40：曲ごとの大きさをそろえる（E の仕上げ・ラウドネスを同じ種類の曲の目安に±1 LU）。bgm() の入口の大きさに掛ける。正本：revremit-audio-list.md 30章
-const BGMVOL={"map_street":1.16,"map_touge":0.84,"map_circuit":1.14,"shop":0.85,"result":1.19,"theme_momo":1.24,"boss_kuuten":0.86,"theme_sora":1.24,"theme_rin":1.36,"theme_luna":1.4,"theme_kuro":1.16,"boss_itebosi":1.22,"theme_yuki":1.17,"rest":1.45,"tree_yuki":1.19,"tree_hina":1.15,"tree_sora":1.19,"tree_kaede":1.15,"tree_luna":1.2,"tree_kuro":1.16,"map_highway":0.85,"map_harbor":1.17,"ending_nana":1.15,"ending_kaede":0.87,"ending_luna":1.19,"ending_kuro":1.15,"ending_mio":0.88};
-function bgm(id){if(FARMON&&id!=='farm')return;const c=ok();if(!c)return;if(!(P&&P.id===id))PHASE=1;if(!BGM[id]){console.warn('AUDIO: BGM がない',id);return;}
+const BGMVOL={"ending_another_kuro":.85,"result_another_kuro":.85,"map_street":1.16,"map_touge":0.84,"map_circuit":1.14,"shop":0.85,"result":1.19,"theme_momo":1.24,"boss_kuuten":0.86,"theme_sora":1.24,"theme_rin":1.36,"theme_luna":1.4,"theme_kuro":1.16,"boss_itebosi":1.22,"theme_yuki":1.17,"rest":1.45,"tree_yuki":1.19,"tree_hina":1.15,"tree_sora":1.19,"tree_kaede":1.15,"tree_luna":1.2,"tree_kuro":1.16,"map_highway":0.85,"map_harbor":1.17,"ending_nana":1.15,"ending_kaede":0.87,"ending_luna":1.19,"ending_kuro":1.15,"ending_mio":0.88};
+let KEEPPH=false;
+function bgm(id){if(FARMON&&id!=='farm')return;const c=ok();if(!c)return;if(!(P&&P.id===id)&&!KEEPPH)PHASE=1;KEEPPH=false;if(!BGM[id]){console.warn('AUDIO: BGM がない',id);return;}
  if(P&&P.id===id)return;bgmStop(.4);
  const g=c.createGain();g.gain.value=0;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.7*(BGMVOL[id]||1),c.currentTime+.3);g.connect(bgmIn);
  const sg=SONGS[BGM[id].s];P={id,g,b:0,t:c.currentTime+.08,bd:barDur(sg)};
@@ -1436,8 +1553,22 @@ CUES.zero_ed[9]=[S('shutter_light'),[1.6,'bgm','ending']];
 // v0.42：①の試作（v0.22.202）では高速のボスの前後の場面の key が hw_boss_pre／hw_boss_post（港も hb_boss_pre／hb_boss_post）。text の key と同じ表を引けるように
 Object.assign(CUES,{hw_boss_pre:CUES.highway_boss_pre,hw_boss_post:CUES.highway_boss_post,hb_boss_pre:CUES.harbor_boss_pre,hb_boss_post:CUES.harbor_boss_post});
 
+// v0.47：KURO アナザーの ROAD LOG No.011〜013（text 60-10・5行・4行目＝PROJECT ZERO／No.012 は黒塗りの行に小さなノイズ）。roadlogCue のあとに置く
+Object.assign(CUES,{roadlog_another_1:roadlogCue(5,3),roadlog_another_2:roadlogCue(5,3),roadlog_another_3:roadlogCue(5,3)});
+// v0.48：①の会話の画面が通信の行で comm_open／comm_close／comm_glitch／comm_blip を鳴らす（12-01 ①の答え）→ cue の通信の音を外した（MIO の op 2行目も）
+// v0.49：KURO アナザーのエリアのボスの色かえ（③ 12-01：データの key＝もとの key＋_ak）。曲・攻撃の音・第2形態の天候は、_ak を外したもとのボスのまま。残夜のデータの key は zan_ya
+const akBase=k=>String(k==null?'':k).replace(/_ak$/,'');
+Object.assign(BOSSBGM,{zan_ya:'boss_zanya'});
+{const EA=ENEMYATK;ENEMYATK=k=>{k=akBase(k);return k==='zan_ya'?'zanya_atk':EA(k);};}
+// v0.50：①の答え（12-01 09:07）：①の画面が通信の音を鳴らすのは、MIO がその場にいない場面の MIO の通信の行だけ。MIO 以外（こゆき・アナザーのガレージの子）の通信の行は cue で鳴らす（その場面で最初の通信の行に comm_open）
+CUES.another_ed[1]=[S('comm_open')];                    // 60-9 2行目：こゆきの通信
+CUES.another_a1_end[2]=[S('comm_open')];                // 60-2 3行目：りんの通信
+CUES.another_a2_first[1]=[S('comm_open')];              // 60-3 2行目：るなの通信
+CUES.another_a3_first[2]=CUES.another_a3_first[2].concat([S('comm_open',{},.2)]); // 60-5 3行目：そらの通信
+// v0.51：アナザーの終わり（60-9）の1〜7行目（こゆきの通信・まだ裏の道）に、うすい夜明けの環境音。8行目のガレージで止める
+CUES.another_ed[0]=[F('ambient',['dawn',.25,2])];CUES.another_ed[7]=[F('ambientStop',[1.5])].concat(CUES.another_ed[7]);
 window.AUDIO={
- VERSION:'0.42',SE_IDS:SE.map(s=>s.id).concat(Object.keys(ALIAS)),BGM_IDS:Object.keys(BGM),JINGLE_IDS:Object.keys(JINGLES),
+ VERSION:'0.51',SE_IDS:SE.map(s=>s.id).concat(Object.keys(ALIAS)),BGM_IDS:Object.keys(BGM),JINGLE_IDS:Object.keys(JINGLES),
  unlock(){const c=ok();if(c){const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}return !!c;},
  se:playSE,
  attack(dmg){playSE(dmg>=20?'card_attack_l':dmg>=10?'card_attack_m':'card_attack_s');},
@@ -1452,7 +1583,8 @@ window.AUDIO={
  farmMode(on){FARMON=!!on;if(FARMON){engineStopNow();if(RL){const R=RL;RL=null;try{R.e.stop(C.currentTime)}catch(x){}}bgmStop(.6);setTimeout(()=>{if(FARMON)bgm('farm');},650);applyVol();}
   else{bgmStop(.6);applyVol();}},
  bgmFor(kind,who){const id=kind+'_'+String(who||'').toLowerCase();bgm(BGM[id]?id:kind);}, // v0.23：その子の版があればそれ、なければ共通（例：bgmFor('tree','HINA')）
- bgmPhase(n){PHASE=n||1;}, // v0.11：曲の後半へ（次の小節から）。bgm() で別の曲にすると 1 にもどる
+ bgmPhase(n,opt){PHASE=n||1;if(opt&&opt.cut&&P&&C){const id=P.id;bgmStop(.12);KEEPPH=true;bgm(id);}}, // v0.11：曲の後半へ（次の小節から・先読みのぶん 1〜2小節あと）。bgm() で別の曲にすると 1 にもどる。
+ // v0.46：{cut:true}＝今すぐ次の形の頭から鳴らす（先に並べた小節を 0.12秒で消して、同じ曲をその形の1小節目から。演出の長さに合わせたいとき）
  // v0.12（β のあと）：影線の2台目のエンジン（勝ったら false で1台にもどす）／KURO の心拍（耐久の割合 0〜1。null で止める）／場面の環境音（今は 'wave'＝潮騒の波）
  engineGhost(on){ghost=!!on;if(!on&&cur2&&C){cur2.fade?cur2.fade(C.currentTime,.4):0;}},
  // v0.28：KURO の心拍（エンジン音のかわり。エンジンのつまみで大きさが変わる）。bpm を渡すとその速さで鳴りつづけ、呼ぶたびに速さが変わる。null で止める
@@ -1461,7 +1593,7 @@ window.AUDIO={
  enemyAtk(key,opt){const id=ENEMYATK(key);playSE(id,opt||{});return id;},
  cue(key,i){const L=CUES[key]&&CUES[key][i];if(!L)return false;L.forEach(([d,k,n,p])=>setTimeout(()=>{try{if(k==='se')playSE(n,p);else if(k==='jingle')jingle(n,p);else if(k==='bgm')bgm(n);else if(k==='stop')bgmStop(.4);else if(k==='fn'&&typeof window.AUDIO[n]==='function')window.AUDIO[n](...p);}catch(e){console.warn('AUDIO.cue',key,i,e)}},d*1000));return true;},
  cueKeys(){return Object.keys(CUES);},
- bossBgm(key){return BOSSBGM[key]||null;},
+ bossBgm(key){return BOSSBGM[key]||BOSSBGM[akBase(key)]||null;}, // v0.49：アナザーの色かえ（key の終わりの _ak）は、もとのボスの曲
  kuroHeart(bpm){if(bpm==null){clearInterval(KH.t);KH.t=null;KH.b=null;return;}KH.b=Math.max(40,Math.min(220,bpm));if(FARMON)return;const c=ok();if(!c)return;
   // v0.34：心拍を音の時計で予約する（setTimeout のゆれ・裏のタブで間が空くのをなくす）。速さが変わったら次の拍から
   if(KH.t)return;KH.n=c.currentTime+.02;KH.t=setInterval(()=>{if(KH.b==null||!C){clearInterval(KH.t);KH.t=null;return;}if(KH.n<C.currentTime-.2)KH.n=C.currentTime+.02;
@@ -1472,7 +1604,7 @@ window.AUDIO={
  ambientStop(fade){ambStop(fade==null?3:fade);},
  // v0.22：天候（design 10-16 の id）→ 環境音。ふつうのマスは小さく、ボスの第2形態（{boss}）はそのボスの版で少し大きく。dry（ドライ）は止める
  weather(wx,opt){const B={zankyou:'downpour',hw_boss:'downpour',futou:'futoufog',hb_boss:'futoufog',zankou:'downpour',byakuya:'blizzard',zerogou:'fog',kuuten:'rain',sanka:'petals',miketsu:'dawn',boss1:'downpour',boss2:'blizzard',boss3:'fog'};
-  const W={rain:'rain',snow:'snow',fog:'fog',dawn:'dawn'};const b=opt&&opt.boss,hb=opt&&opt.area==='harbor',hw=opt&&opt.area==='highway';let id=b?(B[b]||W[wx]):W[wx];if(!b&&hb)id=wx==='fog'?'harborfog':(id||'harbor');if(!b&&hw&&(!id||id==='dawn'))id='highway';if(!id){ambStop(2);return;}
+  const W={rain:'rain',snow:'snow',fog:'fog',dawn:'dawn'};const b=opt&&opt.boss&&akBase(opt.boss),hb=opt&&opt.area==='harbor',hw=opt&&opt.area==='highway';let id=b?(B[b]||W[wx]):W[wx];if(!b&&hb)id=wx==='fog'?'harborfog':(id||'harbor');if(!b&&hw&&(!id||id==='dawn'))id='highway';if(!id){ambStop(2);return;}
   if(AMB&&AMB.id===id){this.ambientVol(b?.45:.35,1);return;}this.ambient(id,b?.45:.35,b?1:2);},
  // v0.14（β のあと・SORA 編の無音）：場面ぜんぶ（BGM・SE・エンジン）を level（0〜1）までしぼる。quiet() か quiet(1) でもどす
  quiet(level,fade){const c=ok();if(!c)return;const t=c.currentTime,v=level==null?1:Math.max(0,Math.min(1,level));hold(DUCK.gain,t);DUCK.gain.linearRampToValueAtTime(v,t+(fade==null?1:fade));},
@@ -1492,6 +1624,6 @@ window.AUDIO={
  mute(m){muted=!!m;applyVol();},
  get state(){return C?C.state:'none';},
  // 試聴ページ・書き出し用（ゲームからは使わない）
- _lab:{BGMVOL,makeEngine,AMBGEN,ambBed,gearParts,LVJ,SE,LV,burst,ghostBurst,waveSwell,rng,renderBar,SONGS,BGM,JINGLES,barDur,YUKI,setPhase(n){PHASE=n||1;}}
+ _lab:{get phase(){return PHASE;},BGMVOL,makeEngine,AMBGEN,ambBed,gearParts,LVJ,SE,LV,burst,ghostBurst,waveSwell,rng,renderBar,SONGS,BGM,JINGLES,barDur,YUKI,setPhase(n){PHASE=n||1;}}
 };
 })();
