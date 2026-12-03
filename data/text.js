@@ -332,5 +332,7 @@ try{Object.assign(TEXT.ui,{night_only:"（NIGHT {n} だけ {x}）",night_only_li
 try{Object.assign(TEXT.ui,{night_range:"（NIGHT {a}〜{b} だけ {x}）",night_range_line:"NIGHT {a}〜{b} だけ：{x}",night_until:"（NIGHT {b} まで {x}）",night_until_line:"NIGHT {b} まで：{x}"})}catch(e){}
 /* ★text 75章（v0.22.101）：同じだけ変わる数はかっこ1つ「どれも +n」 */
 try{Object.assign(TEXT.ui,{night_all_add:"どれも {d}"})}catch(e){}
+/* ★v0.22.287 タイトルの版の行（全員の版）：①の案のまま・シナリオの決め待ち */
+try{Object.assign(TEXT.ui,{title_ver:"{ver}・{name}"})}catch(e){}
 /* ★text 76章（v0.22.102）：RIN の弓の夜の数の長押し（任意）。①は夜の表から {r}・{d}・{x} を入れて、2つ目からは lp2 */
 try{Object.assign(TEXT.ui,{rin_bow_night_lp1:"NIGHT {r} は、どの間合いも {d} ずつ小さい（遠 +{x}%）",rin_bow_night_lp2:"NIGHT {r} は {d} ずつ（遠 +{x}%）"})}catch(e){}

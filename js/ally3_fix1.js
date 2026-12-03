@@ -79,5 +79,4 @@ try{const A3=globalThis.ALLY3,raw=A3&&A3._rinBowRaw;
       return S.map((q,i)=>(U[i?"rin_bow_night_lp2":"rin_bow_night_lp1"]||(i?"NIGHT {r} は {d} ずつ（遠 +{x}%）":"NIGHT {r} は、どの間合いも {d} ずつ小さい（遠 +{x}%）")).replace("{r}",q.r).replace("{d}",50-q.v).replace("{x}",far+q.v-50)).join("。")+(S.length?"。":"")};
     Object.defineProperty(B,"tip",{configurable:true,enumerable:true,get(){const t=g();try{if(t&&typeof outOfRun==="function"&&outOfRun()){const a=lp();if(a&&!t.includes(a))return t+a}}catch(e){}return t},set(v){if(dsc&&dsc.set)dsc.set.call(B,v)}})}
 }catch(e){console.warn("ally3_fix1 rin bow 278",e)}
-/* ★v0.22.285 text 77-1 #1：KURO の車の名前「ロードバイク（仮）」→「モールトン」（bible の愛車・text 22章）。③の ally_kuro.js の carName も直してもらう（③が直したら、ここは同じ字を入れるだけで害なし） */
-try{if(typeof CHARS!=="undefined"&&CHARS.KURO&&/（仮）|^ロードバイク/.test(CHARS.KURO.carName||""))CHARS.KURO.carName="モールトン"}catch(e){}
+/* ★v0.22.285 の KURO の carName の置きかえ（モールトン）は、v0.22.287 で外した：③ v3.27 の ally_kuro.js が「ミニベロ」（text 78章） */

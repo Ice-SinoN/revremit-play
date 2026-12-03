@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.286（β2）";
+const VERSION="試作 v0.22.287（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -105,7 +105,7 @@ function showTitle(){try{if(typeof ensureSpr==="function")ensureSpr(["YUKI",curC
   {const add=nightOpenRepair();if(add.length&&typeof playJoins==="function"){playJoins(add.slice(),showTitle);{const rm=()=>{try{if(SCREEN!=="title")document.querySelectorAll("#ui .optT,#ui .cdxBtn").forEach(e=>e.remove())}catch(e){}};Promise.resolve().then(rm)}/* ★v0.22.224 BUG-77：②の rr2_hooks が showTitle のあとに「screen:title」を出し、タイトルの「設定」「図鑑 n%」を足す（話にそれたときも）→ そのあとで、話の画面なら消す */return}}
   setScreen("title");setScene("dim");closeModal();SND.bgm("title");
   const ch=curChar(),mc=loadMinicars(),dk=loadDeck(ch);
-  ui().innerHTML=`<div class="logo" ${at(0,6,640)}><div class="t1">.50 CAL GARAGE &amp; BAR</div>${titleLogo()}<div class="t3">${esc(VERSION)}・${esc(TEXT.names[ch]||ch)}・3エリア</div></div>
+  ui().innerHTML=`<div class="logo" ${at(0,6,640)}><div class="t1">.50 CAL GARAGE &amp; BAR</div>${titleLogo()}<div class="t3">${esc(titleVerLine(ch))}</div></div>
   <div class="col" ${at(230,140,180)}>
    ${loadRun()?`<button class="main" onclick="continueRun()">つづきから<br><span class="small">${esc(runLabel(loadRun()))}</span></button>`:""}
    <button class="${loadRun()?"":"main"}" onclick="startFlow()">${esc(TU("flow_start","スタート"))}</button>
@@ -816,6 +816,9 @@ function runOpts(){const p=PRF();let gh=null;try{gh=window.runlog&&runlog.pickGh
 function blowIntro(done){if(!G||G.night<3||noBlow()||seenGet().night3_first){done();return}
   const sc=TEXT.scenes.night3_first;sc.lines=sc.lines.slice(0,3).concat([TEXT.night3Last[G.char]||TEXT.night3Last.YUKI]);showScene("night3_first",done)}
 /* ===== ★v0.22 キャラ選び（design 9-10・text 12-2）。加わる話を見たら選べる。スロットごと ===== */
+/* ★v0.22.287 QA（E の通し）：タイトルの版の行。全員の版（BUILD が full かなし）は「v0.22.287・こゆき」（TEXT.ui.title_ver：{ver}＝版の番号・{name}＝キャラの名前）。公開β（BUILD="beta"）は今までどおり「試作 v…（β2）・こゆき・3エリア」 */
+function titleVerLine(ch){const nm=(TEXT.names&&TEXT.names[ch])||ch;if(typeof BUILD!=="undefined"&&BUILD==="beta")return VERSION+"・"+nm+"・3エリア";
+  return((TEXT.ui&&TEXT.ui.title_ver)||"{ver}・{name}").replace("{ver}",(typeof VERSION_NO==="function"&&VERSION_NO())||VERSION).replace("{name}",nm)}
 function charsOpen(){const u=PRF().unlock;return CHAR_ORDER.filter(c=>(c==="YUKI"||(u.chars||[]).includes(c))&&(typeof BUILD==="undefined"||BUILD!=="beta"||BETA_CHARS.includes(c)))}/* ★v0.22.197 beta では4人だけ（セーブの u.chars はそのまま） */
 function curChar(){const c=PRF().char;return charsOpen().includes(c)?c:"YUKI"}
 /* ★v0.22.156 showChars（前のキャラ画面）は外した */
