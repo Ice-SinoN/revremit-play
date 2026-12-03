@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.283（β2）";
+const VERSION="試作 v0.22.284（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -826,7 +826,8 @@ function nightSpanTxt(a,b,x,line){const U=TEXT.ui||{},L=line?"_line":"";if(a===b
   return(U["night_range"+L]||(line?"NIGHT {a}〜{b} だけ：{x}":"（NIGHT {a}〜{b} だけ {x}）")).replace("{a}",a).replace("{b}",b).replace("{x}",x)}
 function ruleTxtOf(ch){const C=CHARS[ch]||{},at=(PRF().lastMode||"MT")==="AT"&&C.atRuleTxt;let t=C.ruleTxt?(at?C.ruleTxt+"・"+C.atRuleTxt:C.ruleTxt):"";
   /* ★v0.22.267 最初のターンのガソリンが夜で変わる子（HINA の firstGasN）：ランの中はその夜の数、ランの外は今の数＋「（NIGHT 5〜7 だけ +1）」（text 73-1 の night_only の形） */
-  try{const R=C.rule||{},F=R.firstGasN;if(t&&F&&R.firstGas){const s0="ガソリン +"+R.firstGas;if(t.includes(s0)){if(outOfRun()){const U=TEXT.ui||{};t=t.replace(s0,s0+nightSpanTxt(F.from,F.to,"+"+F.v))}else if(typeof G!=="undefined"&&G&&G.char===ch){const k=G.night||0;if(k>=F.from&&k<=F.to)t=t.replace(s0,"ガソリン +"+F.v)}}}}catch(e){}
+  /* ★v0.22.284 範囲がいくつか（N5 だけ +0・N6〜7 だけ +1）：ランの外は「ガソリン +2（NIGHT 5 だけ +0・NIGHT 6〜7 だけ +1）」（night_only と night_range を「・」で）・ランの中はその夜の数（0 も「+0」） */
+  try{const R=C.rule||{},F=R.firstGasN;if(t&&F&&R.firstGas){const s0="ガソリン +"+R.firstGas,L=Array.isArray(F)?F:[F];if(t.includes(s0)){if(outOfRun()){t=t.replace(s0,s0+"（"+L.map(q=>nightSpanTxt(q.from,q.to,"+"+q.v).replace(/^（|）$/g,"")).join("・")+"）")}else if(typeof G!=="undefined"&&G&&G.char===ch){const q=firstGasSpan(F,G.night||0);if(q)t=t.replace(s0,"ガソリン +"+q.v)}}}}catch(e){}
   return t}
 /* キャラ選択は js/charsel.js（v0.22.108） */
 /* ランの終わり：解放・夜・ログをスロットに書く（1ランに1回）。戻り値＝このランのログ */

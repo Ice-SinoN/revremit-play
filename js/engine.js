@@ -25,7 +25,9 @@ function noBlow(){return NR().noBlow||has("forged")||!!(G&&G.practice)}
 /* ★v0.22.273 エリアのボスの夜の範囲：char の rule.areaBossOff（なければ RULES.areaBossOff[char]）。[a,b,mul] 1つか、その並び。その夜に当たる範囲（なければ null） */
 function areaBossRange(n){const R=RULE()||{},o=R.areaBossOff||(RULES.areaBossOff||{})[G&&G.char],k=n!=null?n:(G&&G.night||0);if(!o||!o.length)return null;const L=Array.isArray(o[0])?o:[o];return L.find(r=>k>=r[0]&&k<=r[1])||null}
 /* ★v0.22.267 最初のターンのガソリン（rule.firstGasN＝{from,to,v} の夜だけ v） */
-function firstGasOf(n){const R=RULE()||{},F=R.firstGasN,k=n!=null?n:(G&&G.night||0);return F&&k>=F.from&&k<=F.to?F.v:(R.firstGas||0)}
+function firstGasOf(n){const R=RULE()||{},F=firstGasSpan(R.firstGasN,n!=null?n:(G&&G.night||0));return F?F.v:(R.firstGas||0)}
+/* ★v0.22.284 firstGasN は {from,to,v} 1つか、その並び。その夜に当たるもの（なければ null） */
+function firstGasSpan(F,k){if(!F)return null;const L=Array.isArray(F)?F:[F];return L.find(q=>k>=q.from&&k<=q.to)||null}
 function RULE(){const r=G&&CHARS[G.char]&&CHARS[G.char].rule||{};const t=G&&treeTop();
   if(t==="h_pit")return Object.assign({},r,{halfDmg:3});if(t==="m_chain")return Object.assign({},r,{rescueN:2,rescue2At:5});/* ★v0.22.53 design 11-3-5：2回目はチェイン5以上 */if(t==="n_perf")return Object.assign({},r,{perfBlk:5});return r}
 /* ★v0.22.48 スキルツリー（design 11-3・text 27-6）。キャラごとに枝3本 × 4段（1・2・3・4 ポイント）。4段目（型の決め）はプリセットで1本だけ。
