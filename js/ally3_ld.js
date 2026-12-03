@@ -523,6 +523,7 @@ const STEPS=[
  ["v3.20→v3.21 RIN：黒猫を「はじめから」に足す（はじめから 16→17・エリア2 突破は黒猫が抜けて1種へる・手帳は「はじめから」のまま＝最初のデッキの手帳2枚が使える）（design 26-47・26-49＝BUG-81 の直し B・もどす線：N1 で YUKI +5 をこえたら黒猫を外す）",()=>{if(has("RIN"))A3.unlockToStart("RIN","r_kuroneko")}],
  ["v3.22 RIN：弓の倍率の表を夜ごとに（もとの表 +50 のうち、N2〜N4 は +37・N5〜N6 は +25・N1 と N7 から上は +50 のまま・LD 11-181・窓口 A で承認・design 26-45／26-48）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:25})}],
  ["v3.23 RIN：N6 の弓を +25→+37（夜ごとの足す数：N2〜N4 +37・N5 +25・N6 +37・N1 と N7 から上 +50・LD 11-182・窓口が承認）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:37})}],
+ ["v3.24 RIN：N7 の弓を +50→+37（夜ごとの足す数：N2〜N4 +37・N5 +25・N6〜N7 +37・N1 と N8 から上 +50・LD 11-184・窓口が承認）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:37,7:37})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
