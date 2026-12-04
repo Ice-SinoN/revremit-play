@@ -12,7 +12,7 @@ with sync_playwright() as p:
     const r=[pg.scrollHeight,pg.clientHeight,pg.scrollWidth,pg.clientWidth,CREDITS_TOOL_TXT.A];const sk=document.querySelector('.crskip');if(sk)sk.click();return r}""")
   R["credits"]=c
   if c[0]>c[1]+1 or c[2]>c[3]+1 or "PixelMplus" not in c[4] or "ChatGPT" not in c[4]:R["ng"].append(["credits",c])
-  z=q("()=>[typeof AUTOBOT!=='undefined'&&!!AUTOBOT.battle.__stall,[...document.scripts].some(s=>s.textContent.includes('これが、最後の相手ですのね'))?'最後の相手':'']")
+  z=q("async()=>{const js=(await Promise.all([...document.scripts].filter(s=>s.src).map(s=>fetch(s.src).then(r=>r.text()).catch(()=>'')))).join('');return[typeof AUTOBOT!=='undefined'&&!!AUTOBOT.battle.__stall,js.includes('これが、最後の相手ですのね')?'最後の相手':'']}")  # ★v0.22.293 play の形（外の js）でも読む
   R["p2"]=z
   if z[0] or "最後の相手" not in z[1]:R["ng"].append(["p2",z])
   pg.close();b.close()

@@ -2,7 +2,8 @@
 import sys,json,pathlib,re
 from playwright.sync_api import sync_playwright
 hp=pathlib.Path(sys.argv[1]).resolve();html=hp.as_uri();R={"ng":[]};errs=[]
-ver=int(re.search(r"v0\.22\.(\d+)",hp.name).group(1));want=min(77,72+ver-210)
+_m=re.search(r"v0\.22\.(\d+)",hp.name) or re.search(r"v0\.22\.(\d+)",(hp.parent/"js/screens.js").read_text(encoding="utf-8"));ver=int(_m.group(1))  # ★v0.22.293 play の index.html でも（版は js/screens.js から）
+want=min(77,72+ver-210);want=min(77,72+ver-210)
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
   pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)
