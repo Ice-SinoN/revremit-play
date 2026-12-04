@@ -12,7 +12,7 @@ with sync_playwright() as p:
   if "これまでの夜の決まりも、つづいている" not in v["n6"][0] or "夜の顔と敵の体力は、その夜だけ。" not in v["n6"][0]:R["ng"].append(["head",v["n6"][0]])
   if not any("残光の体力 −10%" in x for x in v["n11"][1]) or v["n11"][2]>480:R["ng"].append(["n11",v["n11"]])
   if "つづいている" in v["n1"][0]:R["ng"].append(["n1",v["n1"][0]])
-  if v["add2"]!="敵の体力 ×2.0・エリートのマスが出やすい・分かれ道が1つ（雨のエリートはスプラッシュ）":R["ng"].append(["add2",v["add2"]])
+  if v["add2"]!="敵の体力 ×1.2・エリートのマスが出やすい・分かれ道が1つ（雨のエリートはスプラッシュ）":R["ng"].append(["add2",v["add2"]])
   b.close()
 R["errs"]=errs[:5]
 if errs:R["ng"].append(["errs",errs[:3]])

@@ -11,7 +11,7 @@ with sync_playwright() as p:
   R["v"]={k:v[k] for k in v if k!="any"}
   if v["gm"]!=[1]*6:R["ng"].append(["goldMul",v["gm"]])
   if v["m0"]!=[None,0,0]:R["ng"].append(["money0",v["m0"]])
-  if v["add8"]!="敵の体力 ×2.2・はじめのお金 0":R["ng"].append(["add8",v["add8"]])
+  if v["add8"]!="敵の体力 ×1.65・はじめのお金 0":R["ng"].append(["add8",v["add8"]])
   if v["c8"]!="NIGHT 8：はじめのお金 0" or v["c80"]!=v["c8"]:R["ng"].append(["carry8",v["c8"],v["c80"]])
   if "戦闘のお金" in v["any"] or "お金が少ない" in v["any"]:R["ng"].append(["old text"])
   b.close()

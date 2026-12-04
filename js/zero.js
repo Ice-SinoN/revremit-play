@@ -1,7 +1,7 @@
 "use strict";
 /* ===== プログラム班② v0.5.24 最後の夜（NIGHT 11）と ZERO の連戦（design 25-4 ③・25-5 ③の4・text 39章・audio v0.31）=====
    開く：10人そろって（KURO が加わって）NIGHT 10 をクリア → NIGHT 11「最後の夜」（nightMaxAvail を包む）。
-   流れ：5エリア → サーキットのボスの連戦（その子のボス → 零号）→ 零号の報酬（カード・パーツ）→ つなぎ zero_link（回復 15%）→ ZERO（連戦 3／3。YUKI は 2／2）
+   流れ：5エリア → サーキットのボスの連戦（その子のボス → 零号）→ 零号の報酬（カード・パーツ）→ つなぎ zero_link（回復 30%）→ ZERO（連戦 3／3。YUKI は 2／2）
          → 勝つと ZERO の報酬 → 1回目は zero_ed（夜明けのエンディング）、2回目からは zero_ed_short → リザルト。負けても零号までの報酬はもらえている。
    ZERO：零号 ×1.3 の体力（①の夜・エリアの倍率はそのままかかる）。体力 100〜67%／67〜33%／33〜0% で形が変わる。
          弱点ギアは形ごとに 高い → 中 → 低い。天候は ドライ → このランでいちばん多かった天候 → 夜明け（ROAD に初めて朝）。
@@ -103,7 +103,7 @@ window.zeroOpen=()=>allTen()&&((PRF().unlock.nightMax||0)>=10);
 W("blowIntro",f=>function(done){const d=done;return f.call(this,function(){if(isFinal()&&!auto()&&!(seenGet()||{}).night11_first)showScene("night11_first",d);else d&&d()})});
 
 /* ---- 零号のあと → ZERO ---- */
-const HEAL=0.15;
+const HEAL=0.30;/* ★v0.22.292 design 26-57：ZERO 前の回復 15% → 30% */
 function zeroLink(){G.zeroPend=1;saveRun({s:"zlink"});const go=()=>{const h=Math.max(1,Math.round(G.maxhp*HEAL)),to=Math.min(G.maxhp,G.hp+h);G.hp=to;if(!auto())toast2(`記録がエンジンを軽くした（耐久 +${h}）`,300,2200);zeroStart()};
   if(auto())go();else showScene("zero_link",go)}
 function zeroStart(){const j=G.path[G.row]||0;saveRun({s:"battle",key:"zero",j});startBattleState("zero");enterBattle()}

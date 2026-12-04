@@ -15,7 +15,7 @@ with sync_playwright() as p:
   if v["b1"]!=v["exp"]:R["ng"].append(["boss1",v["b1"],v["exp"]])
   r1=v["b1"][1]/v["b1"][0];r2=v["b2"][1]/v["b2"][0]
   if abs(r1/r2-0.9)>0.02:R["ng"].append(["ratio",r1,r2])
-  if not all(a.startswith("敵の体力") for a in v["add"][1:]) or not v["add"][0].startswith("ふつうの夜"):R["ng"].append(["add",v["add"]])
+  if not all(a.startswith("敵の体力") for a in v["add"]):R["ng"].append(["add",v["add"]])
   if v["tap"]!="夜の名前をタップで、くわしく":R["ng"].append(["tap",v["tap"]])
   if v["w"]!="（NIGHT 9 から 2回動くごと）":R["ng"].append(["w",v["w"]])
   b.close()
