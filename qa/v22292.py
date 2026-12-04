@@ -17,7 +17,7 @@ with sync_playwright() as p:
   if v.get("heal")!=v["want"]:R["ng"].append(["heal",v])
   b.close()
 bp=(root/"qa/beta-policy.js").read_text()
-if "G.maxhp*0.30" not in bp or "G.maxhp*0.15" in bp:R["ng"].append(["bot_heal"])
+if ("G.maxhp*0.30" not in bp and "charZeroHeal(G.char,0.30)" not in bp) or "G.maxhp*0.15" in bp:R["ng"].append(["bot_heal"])
 z=(root/"js/zero.js").read_text()
 if "回復 15%" in z.split("\n")[3]:R["ng"].append(["zero_comment"])
 R["errs"]=errs[:5]

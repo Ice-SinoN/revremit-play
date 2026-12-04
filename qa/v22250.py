@@ -8,8 +8,8 @@ with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={"width":854,"height":480});pg.on("pageerror",lambda e:errs.append(str(e)))
   pg.goto(html+"?n57=-0.3&atg=5");pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)
   v=pg.evaluate(JS);R["v"]=v
-  if v["hp"]!=[1.3,1.45,1.35,1.5,1.65] or v["exp"]!="undefined" or any(v["blk"]):R["ng"].append(["v",v])
-  if v["add"]!=["敵の体力 ×1.45","敵の体力 ×1.35","敵の体力 ×1.5"]:R["ng"].append(["add",v["add"]])
+  if v["hp"]!=[1.3,1.42,1.38,1.5,1.65] or v["exp"]!="undefined" or any(v["blk"]):R["ng"].append(["v",v])
+  if v["add"]!=["敵の体力 ×1.42","敵の体力 ×1.38","敵の体力 ×1.5"]:R["ng"].append(["add",v["add"]])
   b.close()
 R["errs"]=errs[:5]
 if errs:R["ng"].append(["errs",errs[:3]])

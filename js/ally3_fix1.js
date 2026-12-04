@@ -82,3 +82,8 @@ try{const A3=globalThis.ALLY3,raw=A3&&A3._rinBowRaw;
 /* ★v0.22.285 の KURO の carName の置きかえ（モールトン）は、v0.22.287 で外した：③ v3.27 の ally_kuro.js が「ミニベロ」（text 78章） */
 /* ★v0.22.288 サウンド（QA の気づき）・design 26-54：MIO のオープニング（mio_op）2行目のこゆき「……ロガー、つないだ。」は通信の行。印 comm を付けて、①の画面が comm_open／comm_blip／comm_close を鳴らす（audio.js v0.52 の cue と③ v3.28 の場面の音の表からは同じ comm_open を外した＝3つで1組） */
 try{const L=TEXT.scenes&&TEXT.scenes.mio_op&&TEXT.scenes.mio_op.lines,l=L&&L[1];if(l&&l[0]==="YUKI"&&/ロガー、つないだ/.test(l[1]||""))l.comm=1}catch(e){}
+
+/* ★v0.22.294 text-add 80章（③ v3.33 のあと）：逆漕ぎの文＝グリッチ +1 は打ったとき1回（③の fx ["kGl",1]）なので心拍のとなりへ。月下の成りのフレーバー＝2段に合わせて「ふたつ上へ」 */
+try{const A3x=globalThis.ALLY3;if(A3x&&A3x.cardSet&&typeof CARDS!=="undefined"&&CARDS.ku_dig1)A3x.cardSet("ku_dig1",{d:"心拍 −50・グリッチ +1。この番のアタックは、心拍の帯 ×1.0。"});
+  const c=typeof CARDS!=="undefined"&&CARDS.r_nt2;if(c&&c.flav)c.flav=c.flav.replace("駒は、ひとつ上へ","駒は、ふたつ上へ");
+  if(typeof TEXT!=="undefined"&&TEXT.flav&&TEXT.flav.r_nt2)TEXT.flav.r_nt2=TEXT.flav.r_nt2.replace("駒は、ひとつ上へ","駒は、ふたつ上へ")}catch(e){console.warn("ally3_fix1 v294",e)}

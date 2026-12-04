@@ -36,7 +36,7 @@ const BETA={
         if(n.k==="battle"||n.k==="elite"||n.k==="boss"||n.k==="hidden"){/* ★v0.22.3 その子のボス（零号の前に連戦）。o.noAllyBoss で外す */
           const ab=!o.noAllyBoss&&n.k==="boss"&&typeof ALLY_BOSS!=="undefined"&&ALLY_BOSS[G.char]&&AREAS[n.a].boss==="boss3"?ALLY_BOSS[G.char]:null;
           const eks=(ab?[ab,nodeEnemy(n)]:[nodeEnemy(n)]).concat(!o.noZero&&G.night===11&&n.k==="boss"&&nodeEnemy(n)==="boss3"&&typeof ENEMIES!=="undefined"&&ENEMIES.zero?["zero"]:[]);/* ★v0.22.289 LD（窓口 12-04 09:36）：N11 は零号のあと ZERO まで（js/zero.js が読まれているとき）。つなぎ zero_link の回復 15%（zero.js の HEAL）をしてから ZERO。o.noZero で外す */
-          for(const ek of eks){if(ek==="zero"){G.hp=Math.min(G.maxhp,G.hp+Math.max(1,Math.round(G.maxhp*0.30)/* ★v0.22.292 design 26-57 */));BETA.cnt.zero=(BETA.cnt.zero|0)+1}BETA.lastEk=ek;BETA.lastKind=n.k;startBattleState(ek);let r=B.over?B.result:"ok";
+          for(const ek of eks){if(ek==="zero"){G.hp=Math.min(G.maxhp,G.hp+Math.max(1,Math.round(G.maxhp*(typeof charZeroHeal==="function"?charZeroHeal(G.char,0.30):0.30))/* ★v0.22.292 design 26-57・v0.22.294 26-62 子ごと（data/nights.js の CHAR_ZERO_HEAL） */));BETA.cnt.zero=(BETA.cnt.zero|0)+1}BETA.lastEk=ek;BETA.lastKind=n.k;startBattleState(ek);let r=B.over?B.result:"ok";
           const wst=B.e.weakGear&&o.stats?(o.stats[ek]=o.stats[ek]||{n:0,win:0,atk:0,weak:0}):null;if(wst)wst.n++;
           if(BETA.weak===2&&B.e.weakGear){const wg=B.e.weakGear;G.weakSeen=G.weakSeen||{};(Array.isArray(wg)?wg.map((x,i)=>ek+":"+i):[ek]).forEach(k=>G.weakSeen[k]=1)}/* ★v0.22.126 WEAK=2：はじめから知っている（図鑑に残っている2回目からのラン） */
           while(r!=="win"&&r!=="dead"&&r!=="escape"){if(++steps>max)return BETA.out(false,n,steps,"止まった（手数が多すぎる）");const a=BOT.battle(kind);

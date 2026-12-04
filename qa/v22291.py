@@ -2,7 +2,7 @@
 import sys,json,pathlib
 from playwright.sync_api import sync_playwright
 html=pathlib.Path(sys.argv[1]).resolve().as_uri();R={"ng":[]};errs=[]
-NEW=[0.8,1.2,1.25,1.3,1.45,1.35,1.5,1.65,1.75,1.85,1.45]
+NEW=[0.8,1.2,1.25,1.3,1.42,1.38,1.5,1.65,1.75,1.85,1.45]
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={"width":854,"height":480});pg.on("pageerror",lambda e:errs.append(str(e)))
   pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)

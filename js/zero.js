@@ -104,7 +104,7 @@ W("blowIntro",f=>function(done){const d=done;return f.call(this,function(){if(is
 
 /* ---- 零号のあと → ZERO ---- */
 const HEAL=0.30;/* ★v0.22.292 design 26-57：ZERO 前の回復 15% → 30% */
-function zeroLink(){G.zeroPend=1;saveRun({s:"zlink"});const go=()=>{const h=Math.max(1,Math.round(G.maxhp*HEAL)),to=Math.min(G.maxhp,G.hp+h);G.hp=to;if(!auto())toast2(`記録がエンジンを軽くした（耐久 +${h}）`,300,2200);zeroStart()};
+function zeroLink(){G.zeroPend=1;saveRun({s:"zlink"});const go=()=>{const h=Math.max(1,Math.round(G.maxhp*(typeof charZeroHeal==="function"?charZeroHeal(G.char,HEAL):HEAL)))/* ★v0.22.294 design 26-62：子ごとの上書き（MIO 0.40） */,to=Math.min(G.maxhp,G.hp+h);G.hp=to;if(!auto())toast2(`記録がエンジンを軽くした（耐久 +${h}）`,300,2200);zeroStart()};
   if(auto())go();else showScene("zero_link",go)}
 function zeroStart(){const j=G.path[G.row]||0;saveRun({s:"battle",key:"zero",j});startBattleState("zero");enterBattle()}
 window.zeroLink=zeroLink;

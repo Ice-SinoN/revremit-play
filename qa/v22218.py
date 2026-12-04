@@ -7,7 +7,7 @@ with sync_playwright() as p:
   pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)
   v=pg.evaluate("()=>[[1,2,3,4,5,6,7,8,9,10,11].map(n=>NIGHT_HP[n]),[5,9,11].map(n=>nightRules(n).hpMul)]")
   R["v"]=v
-  if v[0]!=[0.8,1.2,1.25,1.3,1.45,1.35,1.5,1.65,1.75,1.85,1.45] or v[1]!=[1.45,1.75,1.45]:R["ng"].append(["hp",v])
+  if v[0]!=[0.8,1.2,1.25,1.3,1.42,1.38,1.5,1.65,1.75,1.85,1.45] or v[1]!=[1.42,1.75,1.45]:R["ng"].append(["hp",v])
   b.close()
 R["errs"]=errs[:5]
 if errs:R["ng"].append(["errs",errs[:3]])

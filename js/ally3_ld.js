@@ -196,7 +196,7 @@ A3.dig12=()=>{
  if(typeof eAtk==="function"){const ea=eAtk;eAtk=function(e,v){const r=ea.apply(this,arguments);return B&&B.dgEDown?Math.max(0,r-B.dgEDown):r}}
  {const es=enemyStep;enemyStep=function(){const r=es.apply(this,arguments);if(B)B.dgEDown=0;return r}}
  H0("attack",(v,m)=>{try{if(B.curBow&&A3.turnVal("dgBow"))v+=A3.turnVal("dgBow")/(m||1);
-   if(A3.turnVal("dgGears")&&A3.isChar("MIO")){const r=cvt(),y=B.cvtRpm;if(r&&y>=r.clo&&y<=r.chi)v*=1+0.3/Math.max(1,m||1)}}catch(e){}return v});
+   if(A3.turnVal("dgGears")&&A3.isChar("MIO")){const r=cvt(),y=B.cvtRpm;if(r&&y>=r.clo&&y<=r.chi)v*=1+(A3.T4.dgGearsAdd||0.3)/Math.max(1,m||1)}}catch(e){}return v});
  if(A3.luna){const mu=A3.luna.mul;A3.luna.mul=function(){if(B&&A3.turnVal("dgEclipse")){const p=A3.luna.moon(),M=A3.luna.rule().moon.mul;if(p===0)return M[3];if(p===3)return M[0]}/* ★v2.4 text 54-2：新月と満月の倍率を入れかえる（今の数のまま） */return mu.apply(this,arguments)}}
  if(A3.kuro){const hm=A3.kuro.hrMul;A3.kuro.hrMul=function(){if(B&&A3.turnVal("dgFlat"))return 1;return hm.apply(this,arguments)}}
  {const te=turnEnd;turnEnd=function(){try{if(B&&!B.over&&B.dgLog&&A3.isChar("MIO")){const r=cvt();if(r&&B.rpm>=r.lo&&B.rpm<=r.hi){B.block+=B.dgLog;addLog(`試作ロガー：防御 +${B.dgLog}`);ev({k:"pblk",v:B.dgLog})}}}catch(e){}return te.apply(this,arguments)}}
@@ -282,6 +282,17 @@ A3.rinBowN=map=>{const C=CHARS.RIN;if(!C||!C.rule||!C.rule.bowPct)return;A3.T4.r
  let txt=C.ruleTxt;Object.defineProperty(C,"ruleTxt",{configurable:true,enumerable:true,get(){return ad()?fix(txt):(nt()?txt:txt+note())},set(v){txt=v}});
  (TREE.RIN||[]).forEach(b=>{if(b.id!=="r_nui")return;let top=b.top,tip=b.tip;const q=t=>{if(!ad()||!t)return t;const P=r.bowPct,n=v=>Math.round(v*10)/10;return t.replace(/遠 \+[\d.]+%/,"遠 +"+n(P[3]*(/1\.5倍（遠/.test(t)?1.5:1))+"%").replace(/中 \+[\d.]+%/,"中 +"+n(P[2]*(/1\.5倍（遠/.test(t)?1.5:1))+"%")};
   Object.defineProperty(b,"top",{configurable:true,enumerable:true,get(){return q(top)},set(v){top=v}});Object.defineProperty(b,"tip",{configurable:true,enumerable:true,get(){return q(tip)},set(v){tip=v}})})};
+/* ★v3.29／v3.30 design 26-60：カードの1段（1枚ずつ・芯の数を1つ）。A3.card26_60(id,o)＝カードの数・文の書きかえ */
+A3.dFixRun=()=>{(A3._dFix||[]).forEach(([id,d,re])=>{const c=CARDS[id];if(!c)return;if(d)c.d=d;if(re&&!c.d.includes(re[1]||"\u0000"))c.d=(c.d||"").replace(re[0],re[1])})};/* ★v3.29 文の直しは、あとから入る文の埋めのあとにもう一度かける（ld の終わりで A3.dFixRun） */
+A3.cardSet=(id,o)=>{const c=CARDS[id];if(!c)return;if(o.fx)c.fx=o.fx;["v","vu","k","ku","gas","hr","c"].forEach(k=>{if(o[k]!=null)c[k]=o[k]});if(o.d||o.dRe){(A3._dFix=A3._dFix||[]).push([id,o.d,o.dRe]);A3.dFixRun()}if(o.lp!==undefined){if(o.lp)c.lp=o.lp;else delete c.lp}};
+if(typeof OPS!=="undefined")Object.assign(OPS,{
+ ntShapesK:(x,v,k)=>{const sh=Object.values(B.skyLines||{}).filter(Boolean).length+Object.values(B.skyTris||{}).filter(Boolean).length,lit=A3.luna?A3.luna.lit():0;x.attack(sh*k+lit*v)},
+ ntBow2n:(x,v)=>{x.attack(v);x.attack(v)},
+ ntPromoteN:(x,n)=>{for(let i=0;i<(n||1);i++)OPS.ntPromote(x)},
+ fzHaisui3:(x,v,mx,mul)=>{const lost=Math.max(0,G.maxhp-G.hp),d=v+Math.min(mx,Math.round(lost/2));x.attack(G.hp<=G.maxhp/2?d*mul:d)},/* ★v3.32 背水の火：半分以下の倍率を引数に */
+ fzHaisui4:(x,v,mx,mul,dv)=>{const lost=Math.max(0,G.maxhp-G.hp),d=v+Math.min(mx,Math.round(lost/dv));x.attack(G.hp<=G.maxhp/2?d*mul:d)},/* ★v3.33 背水の火：失った耐久の 1/dv */
+ dgKeepBow:(x,a)=>{A3.turnVal("dgBow",a);addLog(`この番、弓のアタック +${a}`)},/* ★v3.33 盤の外：駒はそのまま */
+ dgDemote:(x,a)=>{if(!B.piece){addLog("盤の外：駒がない");return}const PI=["rook","bishop","knight","queen"],k=PI.indexOf(B.piece),JP={rook:"ルーク",bishop:"ビショップ",knight:"ナイト",queen:"クイーン"};if(k<=0){B.piece=null;B.pieceT=0;addLog("駒を外した")}else{B.piece=PI[k-1];addLog(`駒を1段下げた：${JP[B.piece]}（残る番 ${B.pieceT}）`)}A3.turnVal("dgBow",a);addLog(`この番、弓のアタック +${a}`)}});/* ★v3.31 design 26-61：盤の外＝駒を1段下げる（ルークなら外す） */
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
@@ -524,6 +535,23 @@ const STEPS=[
  ["v3.22 RIN：弓の倍率の表を夜ごとに（もとの表 +50 のうち、N2〜N4 は +37・N5〜N6 は +25・N1 と N7 から上は +50 のまま・LD 11-181・窓口 A で承認・design 26-45／26-48）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:25})}],
  ["v3.23 RIN：N6 の弓を +25→+37（夜ごとの足す数：N2〜N4 +37・N5 +25・N6 +37・N1 と N7 から上 +50・LD 11-182・窓口が承認）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:37})}],
  ["v3.24 RIN：N7 の弓を +50→+37（夜ごとの足す数：N2〜N4 +37・N5 +25・N6〜N7 +37・N1 と N8 から上 +50・LD 11-184・窓口が承認）",()=>{if(has("RIN"))A3.rinBowN({2:37,3:37,4:37,5:25,6:37,7:37})}],
+ ["v3.29 カードの1段・下げる5枚（design 26-60 版1：想定内 防御 7→5〈強化 11→8〉・〈背水の火は v3.33 で外した＝v3.28 の数のまま〉・一手先 ガソリン 0→1・満天 そろった形 ×10→×8・おやすみモード 心拍 −30→−20・夜鷹の矢 間合い +1 をやめる）",()=>{
+  A3.cardSet("f_mi_souteinai",{v:5,vu:8});
+  A3.cardSet("f_r_itteseki",{gas:1});
+  A3.cardSet("l_nt2",{fx:[["ntShapesK","v",8]],dRe:[/数 ×10/,"数 ×8"]});
+  A3.cardSet("ku_nt1",{hr:-20,dRe:[/心拍 −30/,"心拍 −20"]});
+  A3.cardSet("r_nt1",{fx:[["ntBow2n","v"]],dRe:[/・間合い \+1（「2枚まで」に数えない）/,""],lp:null})}],
+ ["v3.30 カードの1段・上げる6枚（design 26-60 版2：月下の成り 2段上げる・〈終夜楽章・盤の外は v3.33 で外した＝v3.28 の数のまま〉・試作ロガー 防御 2→3〈強化 3→5〉・二枚舌 グリッチ +1→+2・逆漕ぎ グリッチ +1 を足す・連打拍 4→5〈強化 6→8〉・段あり 倍率 +0.3→+0.4）",()=>{
+  A3.cardSet("r_nt2",{fx:[["ntPromoteN",2]],dRe:[/1段上げる/,"2段上げる"]});
+  A3.cardSet("mi_dig2",{v:3,vu:5});
+  A3.cardSet("f_ku_nimaijita",{fx:[["fzSwapCopy"],["kGl",2]],dRe:[/グリッチ \+1/,"グリッチ +2"]});
+  A3.cardSet("ku_dig1",{fx:[["dgFlat"],["kGl",1]],dRe:[/心拍の帯 ×1\.0。/,"心拍の帯 ×1.0・グリッチ +1。"]});
+  A3.cardSet("f_s_rendahaku",{v:5,vu:8});
+  A3.T4.dgGearsAdd=0.4;A3.cardSet("mi_dig1",{v:0.4,vu:0.4,dRe:[/倍率 \+0\.3/,"倍率 +0.4"]})}],
+ ["v3.31 カードのもう1段（design 26-61：〈背水の火・終夜楽章・盤の外のえらびなおしは v3.33 で外した〉・想定内 防御 5→4〈強化 8→6〉・月下の成り ガソリン 1→0・おやすみモード 心拍 −20→−15）",()=>{
+  A3.cardSet("f_mi_souteinai",{v:4,vu:6});
+  A3.cardSet("r_nt2",{gas:0});
+  A3.cardSet("ku_nt1",{hr:-15,dRe:[/心拍 −20/,"心拍 −15"]})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
@@ -568,5 +596,5 @@ if(has("MIO")){const n=(CHARS.MIO.rule||{}).lowDraw;if(n!=null&&!/もう1枚引�
 /* ★text v0.22.44 37-3b：KURO のキャラの決まりの並び＝rule_kuro・rule_kuro_blade・rule_kuro_rest・rule_kuro_shield（入っている決まりだけ「・」でつなぐ） */
 if(has("KURO")){const C=CHARS.KURO,U=(typeof TEXT!=="undefined"&&TEXT.ui)||{},R=C.rule||{};if(C.ruleTxt0==null)C.ruleTxt0=C.ruleTxt;C.ruleTxt=[C.ruleTxt0,R.glitchAtk&&U.rule_kuro_blade,R.restBlk&&U.rule_kuro_rest,R.glitchBlk&&U.rule_kuro_shield].filter(Boolean).join("・")}
 A3.chars.forEach(ch=>(CHARS[ch].deck||[]).forEach(([id])=>{const d=CARDS[id];if(!d)return;/* ★v1.3 BUG-63：①の持ち方＝その子の名前の配列（d.starter.includes(ch)） */if(!Array.isArray(d.starter))d.starter=d.starter&&d.own&&d.own!=="N"?[d.own]:[];if(!d.starter.includes(ch))d.starter.push(ch)}));
-A3.ldDone=true})();
+try{A3.dFixRun()}catch(e){}A3.ldDone=true})();
 
