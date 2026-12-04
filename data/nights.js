@@ -3,8 +3,18 @@
    決まりは前の夜のぶんに足していく。nightRules(n) で n までの合計を返す。
    開く：クリアで次の夜（unlock.nightMax）・仲間（chars）・話（story）・パーツ（9-5）。 */
 /* ★v0.22.77 design 10-23：夜ごとの敵の体力（10-2 の ×1.15 の上にかける。9-4 の「NIGHT 4 +10%」を置きかえ。N5 以降は仮） */
-const NIGHT_HP={1:0.8,2:1.2,3:1.25,4:1.3,5:1.45,6:1.35,7:1.45,8:1.65,9:1.75,10:1.85,11:1.45/* ★v0.22.292 design 26-57：N11 1.85 → 1.45（零号のあとに ZERO がつづく長さと N11 の決まりのぶん）。 ★v0.22.291 design 26-56（LD balance 11-191・窓口 12-04 12:49・★虎雪 07:37 夜の曲線の作りなおし）：未強化で N1 ほぼ 95% → N11 10% のなだらかな右肩下がり。前は 1.0／2.0／2.0／2.0／1.8／1.9／2.0／2.2／2.3／2.4／2.5。N6 が N5 より低いのは N6 からエリート ×1.1、N10 と N11 が同じなのは N11 の決まりのぶんを表で引いた形。数を持つのはここだけ（③の ld の上書きは ally3_fix1.js でもとにもどす＝26-21） */};
-const NIGHT_HP0=Object.freeze(Object.assign({},NIGHT_HP));
+const NIGHT_HP={1:0.8,2:1.2,3:1.25,4:1.3,5:1.45,6:1.35,7:1.50,8:1.65,9:1.75,10:1.85,11:1.45/* ★v0.22.292 design 26-57：N11 1.85 → 1.45（零号のあとに ZERO がつづく長さと N11 の決まりのぶん）。 ★v0.22.291 design 26-56（LD balance 11-191・窓口 12-04 12:49・★虎雪 07:37 夜の曲線の作りなおし）：未強化で N1 ほぼ 95% → N11 10% のなだらかな右肩下がり。前は 1.0／2.0／2.0／2.0／1.8／1.9／2.0／2.2／2.3／2.4／2.5。N6 が N5 より低いのは N6 からエリート ×1.1、N10 と N11 が同じなのは N11 の決まりのぶんを表で引いた形。数を持つのはここだけ（③の ld の上書きは ally3_fix1.js でもとにもどす＝26-21） */};
+const NIGHT_HP0=Object.freeze(Object.assign({},NIGHT_HP));/* ★v0.22.293 design 26-59：N7 1.45 → 1.50 */
+/* ★v0.22.293 design 26-59（LD balance 11-197）：子ごとの「敵の体力」の倍率。数はこの表だけ（③の6人も・③の上書きは置かない）。
+   その夜の敵ぜんぶ（雑魚・エリート・ゴースト・エリアのボス・その子のボス・零号・ZERO＝零号 ×1.3）に、NIGHT_HP・areaBossHp／areaBossOff・夜の決まりとかけ算（engine.js startBattleState）。
+   N1 にはかけない。YUKI・RIN はなし。夜の窓の「敵の体力 ×…」は夜の数のまま（子の倍率は出さない）。 */
+const CHAR_NIGHT_HP=Object.freeze({
+  HINA:{from:2,to:7,mul:1.12}, MIO:{from:2,to:7,mul:1.09},
+  SORA:{from:2,to:10,mul:1.13}, KAEDE:{from:2,to:10,mul:1.15},
+  LUNA:{from:2,to:10,mul:1.12}, KURO:{from:2,to:10,mul:1.15},
+  MOMO:{from:2,to:11,mul:1.06}, NANA:{from:2,to:10,mul:1.10}
+});
+function charNightHp(ch,n){const r=CHAR_NIGHT_HP[ch];return r&&n>=r.from&&n<=r.to?r.mul:1}/* KURO アナザーの A1〜A3 は借りた夜（N6〜N8）の番号で呼ぶ＝×1.15 がかかる */
 /* ★v0.22.139 夜の顔（design 12-3・NIGHT 1〜4＝β）：その夜だけ（次の夜に持ちこさない）。wx＝その天候のマスの割合（ほかは今の抽選）・splash＝エリートが「スプラッシュ」・fogView＝マップは n 段先まで・frzReward＝凍結のカードが報酬に出やすい */
 const NIGHT_FACE={1:{n:"はじめての夜",l:"いつもの ROAD"},2:{n:"雨の夜",l:"雨のマスが多い・エリートは「スプラッシュ」（泥はね）",wx:{rain:0.5},splash:1},3:{n:"霧の夜",l:"霧のマスが多い・マップは3段先まで",wx:{fog:0.4},fogView:3},4:{n:"雪の夜",l:"雪のマスが多い・凍結のカードが報酬に出やすい",wx:{snow:0.5},frzReward:1.5}};
 function nightFace(n){return NIGHT_FACE[n]||null}
@@ -16,7 +26,7 @@ const NIGHTS=[
  /* ★v0.22.231 add の数を今の表にそろえた（NIGHT_HP 26-21・エリート 26-22・攻撃 26-22） */
  {n:5, add:"敵の体力 ×1.45・ボスのあとの回復 30% → 10%",                 open:{chars:["KAEDE"],story:["n5"],parts:["subcon","qrelease"]}},
  {n:6, add:"敵の体力 ×1.35・エリートの体力と攻撃 +10%",                  open:{chars:["RIN"],story:["n6"],parts:["dashcam","etc","aero"]}},
- {n:7, add:"敵の体力 ×1.45",                              open:{chars:["LUNA"],story:["n7"]}},
+ {n:7, add:"敵の体力 ×1.5",                              open:{chars:["LUNA"],story:["n7"]}},
  {n:8, add:"敵の体力 ×1.65・はじめのお金 0",    open:{chars:["MIO"],story:["n8"]}},
  {n:9, add:"敵の体力 ×1.75・敵の攻撃 +10%・ナイトレイスの攻撃の上がりは2回に1回・残光の体力 −10%",                            open:{chars:["KURO"],story:["n9"]}},
  {n:10,add:"敵の体力 ×1.85・はじめのデッキに泥はね1枚",                    open:{story:["n10"]}},

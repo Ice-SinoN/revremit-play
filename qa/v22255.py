@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 html=pathlib.Path(sys.argv[1]).resolve().as_uri();R={"ng":[]};errs=[]
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={"width":854,"height":480});pg.on("pageerror",lambda e:errs.append(str(e)))
-  pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)
+  pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000);pg.evaluate("()=>{window.charNightHp=()=>1}")  # ★v0.22.293 子ごとの倍率（design 26-59）は v22293 が見る。ここではボスの倍率だけ
   v=pg.evaluate("""()=>{const hp=(ch,n,k)=>{newRunState("MT",ch,[],null,{night:n});startBattleState(k);return B.e.maxhp};
     const r=(ch,n)=>Math.round(hp(ch,n,'boss1')/hp("YUKI",n,'boss1')*100)/100;
     return {hina:[2,4,5,6,7,8,11].map(n=>r("HINA",n)),nana:[2,4,5,6,7,8,9].map(n=>r("NANA",n)),elite:[5,8].map(n=>Math.round(hp("HINA",n,'wraith')/hp("YUKI",n,'wraith')*100)/100)}}""")
