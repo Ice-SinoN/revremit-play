@@ -292,6 +292,7 @@ if(typeof OPS!=="undefined")Object.assign(OPS,{
  fzHaisui3:(x,v,mx,mul)=>{const lost=Math.max(0,G.maxhp-G.hp),d=v+Math.min(mx,Math.round(lost/2));x.attack(G.hp<=G.maxhp/2?d*mul:d)},/* ★v3.32 背水の火：半分以下の倍率を引数に */
  fzHaisui4:(x,v,mx,mul,dv)=>{const lost=Math.max(0,G.maxhp-G.hp),d=v+Math.min(mx,Math.round(lost/dv));x.attack(G.hp<=G.maxhp/2?d*mul:d)},/* ★v3.33 背水の火：失った耐久の 1/dv */
  dgKeepBow:(x,a)=>{A3.turnVal("dgBow",a);addLog(`この番、弓のアタック +${a}`)},/* ★v3.33 盤の外：駒はそのまま */
+ ntRedCount:(x,v,k)=>{const n=(B.staff||[]).length;if(!n){addLog("音符がない");return}x.attack(Math.min(k,n*v),true)},/* ★v3.34 終夜楽章：音符を消さずに 数 ×v（最大 k） */
  dgDemote:(x,a)=>{if(!B.piece){addLog("盤の外：駒がない");return}const PI=["rook","bishop","knight","queen"],k=PI.indexOf(B.piece),JP={rook:"ルーク",bishop:"ビショップ",knight:"ナイト",queen:"クイーン"};if(k<=0){B.piece=null;B.pieceT=0;addLog("駒を外した")}else{B.piece=PI[k-1];addLog(`駒を1段下げた：${JP[B.piece]}（残る番 ${B.pieceT}）`)}A3.turnVal("dgBow",a);addLog(`この番、弓のアタック +${a}`)}});/* ★v3.31 design 26-61：盤の外＝駒を1段下げる（ルークなら外す） */
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
@@ -552,6 +553,10 @@ const STEPS=[
   A3.cardSet("f_mi_souteinai",{v:4,vu:6});
   A3.cardSet("r_nt2",{gas:0});
   A3.cardSet("ku_nt1",{hr:-15,dRe:[/心拍 −20/,"心拍 −15"]})}],
+ ["v3.34 カードの形の見なおし（LD 11-205・design 26-63・窓口承認：終夜楽章 音符を消さずに 数 ×7〈最大 40〉・盤の外 駒を外さない〈この番の弓のアタック +10 だけ〉・おやすみモード グリッチ +2→+1〈強化 3→2・心拍 −15 のまま〉）",()=>{
+  A3.cardSet("s_nt2",{fx:[["ntRedCount","v","k"]],d:"音符の数 ×{v} ダメージ（倍率なし・最大 {k}）。音符は消さない。"});
+  A3.cardSet("r_dig1",{fx:[["dgKeepBow","v"]],d:"この番、弓のアタック +{v}。",lp:null});
+  A3.cardSet("ku_nt1",{v:1,vu:2})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
