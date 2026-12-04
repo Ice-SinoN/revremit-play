@@ -119,7 +119,7 @@ function mOugi(e,D){if(ogQuiet()||!D.og)return[];const A0=(typeof OUGI_ART!=="un
   const gold=(()=>{try{return !!(PRF().ogGold||{})[e.id]}catch(x){return false}})(),who=String(D.own||"yuki").toLowerCase(),sprK=A0.spr&&SPR[A0.spr]&&!SPR[A0.spr].proc?A0.spr:null;
   const skip=function(){if(A.ogSkip)this.t=this.d};A.ogSkip=false;
   const st=[{d:short?600:800,on(){ogCutShow(A0,D,T,gold);SND.se("og_cutin",{who});try{AUDIO.bgmDuck&&AUDIO.bgmDuck(short?.6:2,.3)}catch(x){}},up:skip,end(){ogCutHide()}}];
-  if(!short){if(sprK){const tag=Object.keys(SPR[sprK].tags||{}).find(t=>t.startsWith("og_"))||"stand";
+  if(!short){if(sprK){const TG=SPR[sprK].tags||{},tag=Object.keys(TG).find(t=>t.startsWith("og_"))||Object.keys(TG).filter(t=>t!=="stand").sort((a,b)=>(TG[b][1]-TG[b][0])-(TG[a][1]-TG[a][0]))[0]||"stand";/* ★v0.22.290 BUG-83：③の奥義の絵は動きの名前に og_ がない（kaigan・kime など）。og_ がなければ、そのシートでいちばん長い動き（12コマ）を使う */
       st.push({d:1200,on(){A.pOver=sprK;A.P.tag=tag;A.P.fi=0},up(k){A.P.fi=Math.min(11,Math.floor(k*12));if(A.ogSkip)this.t=this.d;if(k>0.8&&Math.random()<0.4)fxTwinkle(A.P.x,A.P.y,1)},end(){A.pOver=null;A.P.tag="stand";A.P.fi=0;fxTwinkle(A.P.x,A.P.y,5)/* ★v0.22.181 AD v1.38：12コマの終わりは4人とも白いまたたき（花霞のような、とどめの無い奥義も同じ形） */}})}
     else st.push({d:300,on(){A.lastFlash=0;flash("#FFFFFF",300)},up:skip})}
   st.push({d:1,on(){A.ogSkip=false;SND.se(D.og)}});return st}
