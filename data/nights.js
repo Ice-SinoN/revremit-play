@@ -8,16 +8,21 @@ const NIGHT_HP0=Object.freeze(Object.assign({},NIGHT_HP));/* ★v0.22.293 design
 /* ★v0.22.293 design 26-59（LD balance 11-197）：子ごとの「敵の体力」の倍率。数はこの表だけ（③の6人も・③の上書きは置かない）。
    その夜の敵ぜんぶ（雑魚・エリート・ゴースト・エリアのボス・その子のボス・零号・ZERO＝零号 ×1.3）に、NIGHT_HP・areaBossHp／areaBossOff・夜の決まりとかけ算（engine.js startBattleState）。
    N1 にはかけない。YUKI・RIN はなし。夜の窓の「敵の体力 ×…」は夜の数のまま（子の倍率は出さない）。 */
-const CHAR_NIGHT_HP=Object.freeze({
-  HINA:{from:2,to:7,mul:1.12}, MIO:{from:2,to:7,mul:1.09},
-  SORA:{from:2,to:10,mul:1.13}, KAEDE:{from:2,to:10,mul:1.15},
-  LUNA:{from:2,to:10,mul:1.12}, KURO:{from:2,to:10,mul:1.15},
-  MOMO:{from:2,to:11,mul:1.06}, NANA:{from:2,to:10,mul:1.10}
+const CHAR_NIGHT_HP=Object.freeze({/* ★v0.22.295 design 26-63（LD 11-204 直し2）：子ごとに [から, まで, 倍率] を並べる形（同じ子の範囲は重ねない・どれにも入らない夜は ×1.0・1 より小さい倍率も同じ表） */
+  HINA:  [[2,8,1.12]],
+  MIO:   [[2,4,1.09],[5,5,1.05],[6,7,1.09]],
+  SORA:  [[2,10,1.13]],
+  KAEDE: [[2,10,1.15]],
+  LUNA:  [[2,10,1.12]],
+  KURO:  [[2,2,1.25],[3,3,1.15],[4,4,1.20],[5,10,1.15]],
+  MOMO:  [[2,11,1.06]],
+  NANA:  [[2,10,1.10]],
+  RIN:   [[5,7,0.95]]
 });
 /* ★v0.22.294 design 26-62：ZERO 前の回復（js/zero.js の HEAL＝0.30）を子ごとに上書き。数はこの表だけ（ボット qa/beta-policy.js も charZeroHeal を読む） */
 const CHAR_ZERO_HEAL=Object.freeze({MIO:0.40});
 function charZeroHeal(ch,base){const v=CHAR_ZERO_HEAL[ch];return typeof v==="number"?v:base}
-function charNightHp(ch,n){const r=CHAR_NIGHT_HP[ch];return r&&n>=r.from&&n<=r.to?r.mul:1}/* KURO アナザーの A1〜A3 は借りた夜（N6〜N8）の番号で呼ぶ＝×1.15 がかかる */
+function charNightHp(ch,n){const L=CHAR_NIGHT_HP[ch];if(!L)return 1;for(const r of L)if(n>=r[0]&&n<=r[1])return r[2];return 1}/* KURO アナザーの A1〜A3 は借りた夜（N6〜N8）の番号で呼ぶ＝×1.15 がかかる */
 /* ★v0.22.139 夜の顔（design 12-3・NIGHT 1〜4＝β）：その夜だけ（次の夜に持ちこさない）。wx＝その天候のマスの割合（ほかは今の抽選）・splash＝エリートが「スプラッシュ」・fogView＝マップは n 段先まで・frzReward＝凍結のカードが報酬に出やすい */
 const NIGHT_FACE={1:{n:"はじめての夜",l:"いつもの ROAD"},2:{n:"雨の夜",l:"雨のマスが多い・エリートは「スプラッシュ」（泥はね）",wx:{rain:0.5},splash:1},3:{n:"霧の夜",l:"霧のマスが多い・マップは3段先まで",wx:{fog:0.4},fogView:3},4:{n:"雪の夜",l:"雪のマスが多い・凍結のカードが報酬に出やすい",wx:{snow:0.5},frzReward:1.5}};
 function nightFace(n){return NIGHT_FACE[n]||null}
