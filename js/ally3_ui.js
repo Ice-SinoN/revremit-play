@@ -183,9 +183,7 @@ window.lunaCell=function(q){const R=S.luna;if(!R)return;const cur=(B.sky||[]).sl
   S.luna=null;closeModal();B.lunaPicks=R.picks.slice();S.lunaPicked=true;try{doPlay(R.i,R.shift,R.ok)}finally{S.lunaPicked=false;if(B)B.lunaPicks=null}};
 })();
 
-/* ★v0.70 図鑑のカードの説明に、③のカードのフレーバー（flav）を足す（踏みこみ・text v0.22.40）。奥義（OG）は①のまま */
-/* codex.js は ally3_ui.js より後に読まれるので、読みこみが終わってから包む */
-if(typeof addEventListener==="function")addEventListener("DOMContentLoaded",()=>{if(typeof cdxDetailHTML!=="function")return;const cd0=cdxDetailHTML;cdxDetailHTML=function(t,L){let h=cd0.apply(this,arguments);try{const x=L.find(y=>y.id===CDX.sel),d=x&&CARDS[x.id];if(t==="card"&&x.seen&&d&&d.flav&&d.r!=="OG"){const f=`<div class="cdxflav">${rr2Esc(d.flav)}</div>`;h=h.includes('<div class="small dim cdxfoot">')?h.replace('<div class="small dim cdxfoot">',f+'<div class="small dim cdxfoot">'):h+f}}catch(e){}return h}})
+/* ★v3.37 BUG-84：図鑑でフレーバーを足す上書き（v0.70）は消した。①の cdxDetailHTML がフレーバーを1つだけ出す（v0.22.300） */
 
 /* ★design 22章（v0.11.103）：◎（starter）＝図鑑のカードとデッキの画面の名前の右に札「はじめから」。読み（yomi）＝図鑑のカードの名前の上にルビ。
    戦闘の手札・報酬・ショップ・用語のヘルプには出さない。図鑑は②・デッキの画面は①が作る＝ここは③の写しで出す形（データが正本） */
