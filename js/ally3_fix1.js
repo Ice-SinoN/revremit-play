@@ -87,3 +87,10 @@ try{const L=TEXT.scenes&&TEXT.scenes.mio_op&&TEXT.scenes.mio_op.lines,l=L&&L[1];
 try{const A3x=globalThis.ALLY3;if(A3x&&A3x.cardSet&&typeof CARDS!=="undefined"&&CARDS.ku_dig1)A3x.cardSet("ku_dig1",{d:"心拍 −50・グリッチ +1。この番のアタックは、心拍の帯 ×1.0。"});
   const c=typeof CARDS!=="undefined"&&CARDS.r_nt2;if(c&&c.flav)c.flav=c.flav.replace("駒は、ひとつ上へ","駒は、ふたつ上へ");
   if(typeof TEXT!=="undefined"&&TEXT.flav&&TEXT.flav.r_nt2)TEXT.flav.r_nt2=TEXT.flav.r_nt2.replace("駒は、ひとつ上へ","駒は、ふたつ上へ")}catch(e){console.warn("ally3_fix1 v294",e)}
+
+/* ★v0.22.297 text-add 81章：盤の外・終夜楽章のフレーバーを新しい形に（③ v3.34 の効き目に合わせて）。区切りは今のフレーバーの形（<br> があればそれ） */
+try{const F={r_dig1:["駒は、盤に残したまま。","手は、外から打つものよ。"],s_nt2:["夜どおし鳴らした音は、","朝まで、鳴りやまない。"]};
+  for(const id in F){const c=typeof CARDS!=="undefined"&&CARDS[id];const T=typeof TEXT!=="undefined"&&TEXT.flav;
+    const sep=s=>/<br>/.test(s||"")?"<br>":/\n/.test(s||"")?"\n":"";
+    if(c&&(c.flav||!(T&&T[id])))c.flav=F[id].join(sep(c.flav));
+    if(T&&T[id])T[id]=F[id].join(sep(T[id]))}}catch(e){console.warn("ally3_fix1 v297",e)}
