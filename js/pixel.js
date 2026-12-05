@@ -32,6 +32,7 @@ const ART_SRC={
 /* ★v0.22.2 グラフィック班 区切り2・ラウンド16：仲間の戦闘（YUKI と同じ形・枠 224）・裏道のロストライン（エリートの色変え） */
 ["HINA","MOMO","NANA"].forEach(c=>{const f=`assets/c2/characters/${c}/c2/revremit_chr_${c}_c2_sheet`;ART_SRC[c]={sheet:f+".png",json:f+".json",foot:[112,220]}});
 ["lost_wraith","lost_downhill","lost_wrecker"].forEach(k=>{const f=`assets/c2/characters/enemy/c2/revremit_chr_enemy_${k}_c2_sheet`;ART_SRC[k]={sheet:f+".png",json:f+".json",foot:[112,220]}});
+["another_wraith","another_downhill","another_wrecker","another_hw_long","another_hb_quay"].forEach(k=>{const f=`assets/c2/characters/enemy/c2/revremit_chr_enemy_${k}_c2_sheet`;ART_SRC[k]={sheet:f+".png",json:f+".json",foot:[112,220],lazy:1}});/* ★v0.22.301 KURO アナザーのエリート（design 27-6）。アナザーのランに入るときに読む（js/another.js） */
 /* 絵がまだない敵のもと（色変えで仮に出す。いまは全部そろったので使われない） */
 /* ★v0.22.7 その子のボス（graphics-hq 18-B・ボスの枠 288）。置けば出る。まだないあいだは残光・白夜の色変え（仮） */
 /* ★v0.22.40 話のボス6体（SORA〜MIO 編・窓口 18:24）と第2形態。敵のデータが入ったら ENEMIES の art／phase.art にこの名前 */

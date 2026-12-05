@@ -25,7 +25,17 @@ function charZeroHeal(ch,base){const v=CHAR_ZERO_HEAL[ch];return typeof v==="num
 function charNightHp(ch,n){const L=CHAR_NIGHT_HP[ch];if(!L)return 1;for(const r of L)if(n>=r[0]&&n<=r[1])return r[2];return 1}/* KURO アナザーの A1〜A3 は借りた夜（N6〜N8）の番号で呼ぶ＝×1.15 がかかる */
 /* ★v0.22.139 夜の顔（design 12-3・NIGHT 1〜4＝β）：その夜だけ（次の夜に持ちこさない）。wx＝その天候のマスの割合（ほかは今の抽選）・splash＝エリートが「スプラッシュ」・fogView＝マップは n 段先まで・frzReward＝凍結のカードが報酬に出やすい */
 const NIGHT_FACE={1:{n:"はじめての夜",l:"いつもの ROAD"},2:{n:"雨の夜",l:"雨のマスが多い・エリートは「スプラッシュ」（泥はね）",wx:{rain:0.5},splash:1},3:{n:"霧の夜",l:"霧のマスが多い・マップは3段先まで",wx:{fog:0.4},fogView:3},4:{n:"雪の夜",l:"雪のマスが多い・凍結のカードが報酬に出やすい",wx:{snow:0.5},frzReward:1.5}};
-function nightFace(n){return NIGHT_FACE[n]||null}
+function nightFace(n){if(typeof G!=="undefined"&&G&&G.another&&n===G.night)return ANOTHER_FACE;/* ★v0.22.301 design 27-6：A1〜A3 は夜の顔を使わない（「ANOTHER」の1つの顔） */return NIGHT_FACE[n]||null}
+/* ★v0.22.301 AN-1（design 27-6・27-7）KURO アナザーの夜3つ。night＝借りる夜の番号（NIGHT_HP・CHAR_NIGHT_HP・nightRules・KURO の決まりは本編と同じ関数でこの番号から引く）。
+   areas＝AREA_BYKEY の key（3エリア＝AREA_STEPS 3 の 13・14・15段）・boss／elite＝そのエリアの差しかえ（色かえ・残夜）。回復はその夜の決まりのまま（N6〜N8＝10%） */
+const ANOTHER_KURO=Object.freeze({
+ A1:{night:6,areas:["street","touge","harbor"],  boss:["boss1_ak","boss2_ak","hb_boss_ak"], elite:["another_wraith","another_downhill","another_hb_quay"]},
+ A2:{night:7,areas:["highway","harbor","street"],boss:["hw_boss_ak","hb_boss_ak","boss1_ak"],elite:["another_hw_long","another_hb_quay","another_wrecker"]},
+ A3:{night:8,areas:["harbor","highway","circuit"],boss:["hb_boss_ak","hw_boss_ak","zan_ya"],elite:["another_hb_quay","another_hw_long","another_wrecker"]}});
+/* その夜だけの体力の倍率（design 27-7 の3・LD が ±0.05 ずつ直す数。本編の NIGHT_HP・CHAR_NIGHT_HP はさわらない） */
+const ANOTHER_HP={A1:1,A2:1,A3:1};
+const ANOTHER_FACE=Object.freeze({n:"ANOTHER",l:"KURO の、もう一つの夜",another:1});
+function anotherHp(){return typeof G!=="undefined"&&G&&G.another&&ANOTHER_HP[G.another]||1}
 const NIGHTS=[
  {n:1, add:"敵の体力 ×0.8・はじめの夜（足される決まりは、まだない）・ブローなし"/* ★v0.22.292 text-add 79章 */,                         open:{chars:["HINA"],story:["n1"]}},
  {n:2, add:"敵の体力 ×1.2・エリートのマスが出やすい・分かれ道が1つ（雨のエリートはスプラッシュ）",open:{chars:["MOMO"],story:["n2"],parts:["drysump","forged"]}},

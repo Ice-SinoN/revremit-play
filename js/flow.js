@@ -20,6 +20,16 @@ const CHAR_STYLE={
 function clearRecOf(p){p=p||PRF();if(!p.clearRec||typeof p.clearRec!=="object"||Array.isArray(p.clearRec)){p.clearRec={};
   try{normMinicars(p.minicars).forEach(m=>{if(m.clear){const k=m.char+"|"+m.mode;if(!p.clearRec[k])p.clearRec[k]=[0]}})}catch(e){}}return p.clearRec}
 function clearMark(ch,mode,n){const r=clearRecOf(),k=ch+"|"+mode;r[k]=Array.isArray(r[k])?r[k]:[];if(!r[k].includes(n))r[k].push(n)}
+/* ★v0.22.301 AN-1 design 27-5：KURO アナザーのセーブの印 profile.another.kuro＝{open,at,seen,clear:[],best:{}}。消すのは「セーブを消す」のときだけ */
+const ANOTHER_TEN=["YUKI","HINA","MOMO","NANA","SORA","KAEDE","RIN","LUNA","MIO","KURO"];
+function anotherProf(p){p=p||PRF();if(!p.another||typeof p.another!=="object")p.another={};const k=p.another.kuro=p.another.kuro&&typeof p.another.kuro==="object"?p.another.kuro:{open:0,at:0,seen:0,clear:[],best:{}};
+  if(!Array.isArray(k.clear))k.clear=[];if(!k.best||typeof k.best!=="object")k.best={};return k}
+/* 10人がそれぞれ NIGHT 10 を全クリア（どの走りかたでも・n≥10）。練習・アナザーのランはクリアの印（clearRec）に入らない。full の BUILD だけ。印を立てるだけ（見せるのは AN-2） */
+function anotherTen(p){p=p||PRF();const r=clearRecOf(p);return ANOTHER_TEN.every(c=>Object.keys(r).some(k=>k.split("|")[0]===c&&Array.isArray(r[k])&&r[k].some(n=>n>=10)))}
+function anotherCheck(p){try{p=p||PRF();if(!p||(typeof window!=="undefined"&&window.RR_BUILD!=="full"))return false;const k=anotherProf(p);if(k.open)return false;if(!anotherTen(p))return false;k.open=1;k.at=Date.now();k.seen=0;return true}catch(e){return false}}
+/* アナザーのランの終わり：全クリアで clear に "A1"〜"A3"・best にいちばんよいランク（練習はつけない） */
+function anotherMark(A,clear,rank){if(!A||!G||G.practice||!clear)return;const k=anotherProf();if(!k.clear.includes(A))k.clear.push(A);
+  const R=typeof RANKS!=="undefined"?RANKS:["E","D","C","B","A","S","SS","SSS"];if(rank&&R.includes(rank)&&R.indexOf(rank)>R.indexOf(k.best[A]))k.best[A]=rank}
 function clearedAny(ch,mode){return(clearRecOf()[ch+"|"+mode]||[]).length>0}
 function clearedNight(ch,mode,n){return(clearRecOf()[ch+"|"+mode]||[]).includes(n)}
 function starHTML(on,lab){return`<span class="cst${on?" on":""}">${on?"★":"☆"}${lab?esc(lab):""}</span>`}

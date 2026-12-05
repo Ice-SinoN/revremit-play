@@ -44,12 +44,12 @@ window.NIGHT_AREAS=NIGHT_AREAS;window.AREA_STEPS=AREA_STEPS;window.AREA_X=AREA_X
 
 /* ===== その夜の並びに AREAS を入れかえる ===== */
 const BASE=AREAS.map(a=>Object.assign({},a)),BYKEY={};BASE.forEach(a=>BYKEY[a.key]=a);Object.assign(BYKEY,AREA_X);window.AREA_BYKEY=BYKEY;
-function applyAreas(night){const ks=NIGHT_AREAS[night|0]||NIGHT_AREAS[1],st=AREA_STEPS[ks.length]||ks.map(k=>BYKEY[k].rows);
-  const list=ks.map((k,i)=>{const a=Object.assign({},BYKEY[k]);a.rows=st[i];a.mid=Math.min(a.mid,a.rows-3);return a});
+function applyAreas(night,another){const AK=another&&typeof ANOTHER_KURO!=="undefined"&&ANOTHER_KURO[another]||null,ks=AK?AK.areas:NIGHT_AREAS[night|0]||NIGHT_AREAS[1],st=AREA_STEPS[ks.length]||ks.map(k=>BYKEY[k].rows);
+  const list=ks.map((k,i)=>{const a=Object.assign({},BYKEY[k]);a.rows=st[i];a.mid=Math.min(a.mid,a.rows-3);if(AK){a.boss=AK.boss[i];a.elite=AK.elite[i]}/* ★v0.22.301 KURO アナザー：エリアのボス・エリートを差しかえ（ふつうの敵・天候・体力の倍率はそのエリアのまま） */return a});
   AREAS.length=0;list.forEach(a=>AREAS.push(a));return AREAS}/* v0.5.21 design 26-3 ①：ボスのあとの回復は夜の決まりのまま（N1〜4 30%・N5〜11 10%・エリアの数によらない） */
 window.applyAreas=applyAreas;
-W("newRunState",f=>function(mode,charId,bring,dk,opt){applyAreas(opt&&opt.night);return f.apply(this,arguments)});
-W("continueRun",f=>function(){try{const r=loadRun();if(r&&r.G)applyAreas(r.G.night)}catch(e){}return f.apply(this,arguments)});
+W("newRunState",f=>function(mode,charId,bring,dk,opt){applyAreas(opt&&opt.night,opt&&opt.another);return f.apply(this,arguments)});
+W("continueRun",f=>function(){try{const r=loadRun();if(r&&r.G)applyAreas(r.G.night,r.G.another)}catch(e){}return f.apply(this,arguments)});
 
 /* ===== 絵（仮）：背景とマップは、絵が来るまでストリート ===== */
 if(typeof AREA_BG!=="undefined")["highway","harbor"].forEach(k=>{if(Object.getOwnPropertyDescriptor(AREA_BG,k))return;
@@ -156,5 +156,15 @@ W("redLo",f=>function(){const r=f.apply(this,arguments);return hasP("p_night_daw
 /* v0.5.26 QA：「つづきから」の札のエリアの名前は、その夜の並び（N9〜11 の5つ目など）で */
 W("runLabel",f=>function(r){try{const g=r.G,ks=NIGHT_AREAS[g.night|0];if(ks&&g.map){const row=Math.min(g.row,g.map.length-1),a=g.map[row][0].a,start=g.map.findIndex(x=>x[0].a===a),AR=BYKEY[ks[a]];
   if(AR)return`${g.mode}・エリア${a+1} ${AR.n} ${row-start+1}段・耐久${g.hp}/${g.maxhp}`}}catch(e){}return f.apply(this,arguments)});
+/* ★v0.22.301 AN-1 design 27-6・27-7：KURO アナザーの敵。色かえのボス6枚（key の終わり _ak＝もとのボスと数・手・天候・曲は同じ・akOf がもとの key）とエリート5体（another_＊）。
+   絵：エリートはグラ班のシート（js/pixel.js）。ボスの色かえ・残夜のシートが来るまでは、もとの絵の色かえ（仮）で出す */
+{const CL=(k,nk,o)=>{if(!ENEMIES[k]||ENEMIES[nk])return;const E=JSON.parse(JSON.stringify(ENEMIES[k]));E.akOf=k;E.art=nk;if(E.phase&&E.phase.art)E.phase.art=E.phase.art+"_ak";Object.assign(E,o||{});ENEMIES[nk]=E};
+ ["boss1","boss2","hw_boss","hb_boss"].forEach(k=>CL(k,k+"_ak"));
+ [["wraith","another_wraith"],["downhill","another_downhill"],["wrecker","another_wrecker"],["hw_long","another_hw_long"],["hb_quay","another_hb_quay"]].forEach(([k,nk])=>CL(k,nk));
+ if(typeof ART_FALLBACK!=="undefined")Object.assign(ART_FALLBACK,{boss1_ak:"boss1",boss2_ak:"boss2",hw_boss_ak:"hw_boss",hb_boss_ak:"hb_boss",zan_ya:"boss3",zan_ya_p2:"boss3",
+   another_wraith:"wraith",another_downhill:"downhill",another_wrecker:"wrecker",another_hw_long:"hw_long",another_hb_quay:"hb_quay"});
+ /* 仮の色：夜空の藍〜紫（art-direction の「エリアのボスの色かえ」）。残夜は零号の絵を暗い藍に */
+ if(typeof PALS!=="undefined")Object.assign(PALS,{f_boss1_ak:{hue:200,sat:1.1,lit:0.85},f_boss2_ak:{hue:230,sat:0.9,lit:0.9},f_hw_boss_ak:{hue:190,sat:1.0,lit:0.85},f_hb_boss_ak:{hue:210,sat:1.0,lit:0.85},
+   f_zan_ya:{hue:240,sat:1.2,lit:0.7},f_another_wraith:{hue:200,sat:1.1,lit:0.85},f_another_downhill:{hue:200,sat:1.1,lit:0.85},f_another_wrecker:{hue:200,sat:1.1,lit:0.85},f_another_hw_long:{hue:200,sat:1.1,lit:0.85},f_another_hb_quay:{hue:200,sat:1.1,lit:0.85}})}
 window.NIGHT2={VERSION:"0.5.31",applyAreas};
 })();

@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.300（β2）";
+const VERSION="試作 v0.22.301（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -94,7 +94,7 @@ function titleLogo(){const f=window.ART_HAVE?[...ART_HAVE].filter(p=>/\/revremit
 /* ★v0.22.68 クリアの★（キャラ × 走りかた × 夜）が抜けたセーブ（v0.22.28 より前の形・読みこんだセーブ）：②のランの記録（自分で走った全クリア）から足す。nightMax もそれに合わせる */
 function clearRecRepair(p){p=p||PRF();if(!p||!p.unlock)return 0;let n=0;const L=Array.isArray(p.runlog)?p.runlog:(p.runlog&&Array.isArray(p.runlog.list)?p.runlog.list:[]);
   const r=(typeof clearRecOf==="function")?clearRecOf(p):(p.clearRec=p.clearRec||{});
-  L.forEach(x=>{if(x&&x.res==="clear"&&!x.farm&&x.night>0&&x.char&&x.mode){const k=x.char+"|"+x.mode;r[k]=Array.isArray(r[k])?r[k]:[];if(!r[k].includes(x.night)){r[k].push(x.night);n++}if(x.night>(p.unlock.nightMax||0)){p.unlock.nightMax=x.night;n++}}});
+  L.forEach(x=>{if(x&&x.res==="clear"&&!x.farm&&!x.another/* ★v0.22.301 アナザーのランは本編のクリアに数えない */&&x.night>0&&x.char&&x.mode){const k=x.char+"|"+x.mode;r[k]=Array.isArray(r[k])?r[k]:[];if(!r[k].includes(x.night)){r[k].push(x.night);n++}if(x.night>(p.unlock.nightMax||0)){p.unlock.nightMax=x.night;n++}}});
   /* ★v0.22.68 虎雪 10:19：★の記録が入る前（v0.22.28 より前）のクリアは「夜は不明＝0」。夜のないころのクリアは NIGHT 1 と同じなので、0 だけのキャラ × 走りかたは NIGHT 1 をクリア済みにする */
   Object.keys(r).forEach(k=>{const a=r[k];if(Array.isArray(a)&&a.includes(0)&&!a.some(x=>x>=1)){a.push(1);n++}const mx=Math.max(0,...(Array.isArray(a)?a:[]));if(mx>(p.unlock.nightMax||0)){p.unlock.nightMax=mx;n++}});
   return n}

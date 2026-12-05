@@ -180,11 +180,11 @@ function newRunState(mode,charId,bring,dk,opt){
   if(!dk||deckErrors(dk,charId).length)dk=defaultDeck(charId);
   const deck=[];Object.entries(dk).forEach(([id,n])=>{for(let i=0;i<n;i++)deck.push(inst(id))});
   bring=(Array.isArray(bring)?bring:[]).slice(0,BRING_MAX);
-  const night=Math.max(0,+opt.night||0),nr=nightOf(night);
+  const AK=typeof ANOTHER_KURO!=="undefined"&&opt.another&&ANOTHER_KURO[opt.another]||null;/* ★v0.22.301 KURO アナザー：借りる夜の番号 */const night=AK?AK.night:Math.max(0,+opt.night||0),nr=nightOf(night);
   nr.startJam.forEach(id=>deck.push(inst(id)));
   G={char:charId,car:JSON.parse(JSON.stringify(ch.car)),mode,hp:ch.car.hp+nr.maxHp,maxhp:ch.car.hp+nr.maxHp,money:nr.money0!=null?nr.money0:RULES.money0,tickets:0,heat:0,heatMax:0,
      tune:{tire:0,shift:0,engine:0,light:0,ecu:0},parts:[],deck,map:null,row:0,path:[],cageUsed:false,seen:{},
-     night,ul:opt.ul||null,hiddenOn:!!opt.hidden,hiddenWon:[],newUnlocks:[],
+     night,another:AK?opt.another:null,ul:opt.ul||null,hiddenOn:!!opt.hidden,hiddenWon:[],newUnlocks:[],
      st:{shiftTry:0,perfect:0,good:0,otk:0,battles:0,clear:false,rowsDone:0,maxTurnDmg:0,maxChain:0,area:0,elites:0,bosses:0,hidden:0},bring,atkBonus:0,mcParts:[],soldParts:[]};/* ★v0.22.37 持ちこみのパーツ・売ったパーツ（10-14・10-19） */
   G.mods=JSON.parse(JSON.stringify(opt.mods||(typeof PRF==="function"&&SAVE&&SAVE.cur&&PRF().mods)||{}));/* ★v0.22.47 改造 */
   G.wxFirst=!!opt.wxFirst;G.ghostRec=opt.ghost||null;G.ghostDone=0;G.ghostMet=0;G.ghostWon=0;G.map=genMap();
@@ -268,7 +268,7 @@ function startBattleState(key){
   const E=ENEMIES[key];const C=car();const AR=curArea(),nr=NR(),node=G.map&&G.map[G.row]&&G.map[G.row][G.path[G.row]]||null,hid=!!(node&&node.k==="hidden");
   const el=E.rank==="elite"?nr.eliteMul:1,hm=hid?UNLOCK.hiddenMul:1;
   const abIn=areaBossRange(),abm=RULE().areaBossHp&&(G.night||0)>=2&&AREAS.some(a=>a.boss===key)?(abIn?(abIn[2]!=null?abIn[2]:1):RULE().areaBossHp):1;/* ★v0.22.268 areaBossOff＝[から,まで,倍率]（倍率なし＝×1.0）・273 から範囲をいくつも持てる（[[2,4,0.95],[5,7]]） *//* ★v0.22.255 areaBossOff＝その夜はかけない（HINA の N5〜N7） *//* ★v0.22.90 LD 11-47 A：HINA・NANA は NIGHT 2 からエリアのボス（残光・白夜・零号）×0.75 */
-  const hp=Math.round(E.hp*(AR.hpMul||1)*(E.rank==="boss"?(AR.bossMul||1)*nr.bossMul*((nr.bossKeyHp||{})[key]||1):1)*nr.hpMul*(typeof charNightHp==="function"?charNightHp(G.char,G.night||0):1)*el*hm*abm*heatMul());/* ★v0.22.293 design 26-59 子ごとの倍率 *//* ★v0.22.131 ヒート +3%／段 */
+  const hp=Math.round(E.hp*(AR.hpMul||1)*(E.rank==="boss"?(AR.bossMul||1)*nr.bossMul*((nr.bossKeyHp||{})[E.akOf||key]||1):1)*nr.hpMul*(typeof charNightHp==="function"?charNightHp(G.char,G.night||0):1)*el*hm*abm*heatMul()*(typeof anotherHp==="function"?anotherHp():1));/* ★v0.22.301 ANOTHER_HP（アナザーの夜だけ・はじめは 1） *//* ★v0.22.293 design 26-59 子ごとの倍率 *//* ★v0.22.131 ヒート +3%／段 */
   const wx=(node&&node.wx)||"dry";if(E.ghost)G.ghostMet=1;/* ★v0.22.137 */
   B={key,wx,am:(AR.atkMul||1)*nr.atkMul*el*hm*heatMul(),hidden:hid,pTurns:0,perf0:G.st.perfect,/* ★v0.22.45 この戦闘のパーフェクトの数（誇りの紅突） */e:{...E,hp,maxhp:hp,block:0,burn:0,noise:0,atkUp:0,pi:0,mi:0,spdUp:0,mAdd:0,next:100/E.spd,phased:false,mirrorArm:false},
      rpm:C.idle+(has("boost")?2500:0),gear:0,hand:[],draw:shuffle(G.deck.slice()),disc:[],block:0,
@@ -505,7 +505,7 @@ function wxName0(){const w=wxNow();return(typeof TEXT!=="undefined"&&TEXT.wx&&TE
 /* ★v0.22.128 ボスの第2形態の天候（design 10-18-1）：体力 50% で天候が変わる（残光 雨・白夜 雪・零号 霧・空転 雨・散花 霧・未決 夜明け）。形のないボス（残光・白夜）も天候だけ変わる */
 function checkWx2(){const e=B.e;if(!e.wx2||B.wx2On||e.hp<=0||e.hp>e.maxhp*(e.phase?e.phase.at:0.5))return;B.wx2On=true;B.wx=e.wx2;addLog(`天候が変わった：${wxName0()}`);ev({k:"wx2",wx:e.wx2,boss:B.key})}
 function checkPhase(){checkWx2();const e=B.e;if(e.phase&&!e.phased&&e.hp>0&&e.hp<=e.maxhp*e.phase.at){e.phased=true;e.spd=e.phase.spd;
-  if(e.phase.morph){e.morph=e.phase.morph;e.mi=0;e.pi=0}if(e.phase.pat){e.pat=e.phase.pat;e.pi=0}addLog(`${e.n} の形がくずれていく……`);ev({k:"phase",pal:e.phase.pal||null,glitch:!!e.phase.glitch,art:e.phase.art||null})}}
+  if(e.phase.morph){e.morph=e.phase.morph;e.mi=0;e.pi=0}if(e.phase.pat){e.pat=e.phase.pat;e.pi=0}if(e.phase.endBlk)e.endBlk=e.phase.endBlk;/* ★v0.22.301 残夜 */addLog(`${e.n} の形がくずれていく……`);ev({k:"phase",pal:e.phase.pal||null,glitch:!!e.phase.glitch,art:e.phase.art||null})}}
 function overRev(){const dmg=has("oilcool")?RULES.overDmgCool:RULES.overDmg;G.hp-=dmg;B.rpm=limit();addLog(`オーバーレブ！エンジン耐久 −${dmg}`);ev({k:"over",v:dmg});return dead()}
 /* ロールケージ：ランに1回、1で耐える */
 function dead(){if(G.hp<=0&&B&&B.phoenix&&!B.phoenixUsed){B.phoenixUsed=true;G.hp=B.phoenix;B.phoenix=0;addLog(`クリムゾン・フェニックス：耐久 ${G.hp} で耐えた`);ev({k:"cage"});return false}
@@ -703,7 +703,7 @@ function enemyAct(){return enemyStep()}
 function enemyStep(){
   const e=B.e;B.enemyActed=true;e.frzD=0;
   if(e.mirrorArm){e.mAdd=Math.floor(e.block*e.mirror);e.mirrorArm=false}
-  e.block=e.blkKeep?Math.floor(e.block*e.blkKeep):0;
+  {const keep=e.endBlk?Math.min(e.block,e.zb||0):0;e.block=e.blkKeep?Math.floor(e.block*e.blkKeep):0;if(e.endBlk){e.block+=keep;e.zb=keep}}/* ★v0.22.301 残夜の第2形態：番の終わりの防御（残った分は次の番へ持ちこす・最大 endBlk[1]） */
   if(e.gg){const g=e.gg;e.gAct=(e.gAct||0)+1;let v=0;if(g.k==="nth"&&e.gAct%g.n===0)v=g.v;else if(g.k==="low"&&!e.gLow&&e.hp<=e.maxhp/2){e.gLow=1;v=g.v}else if(g.k==="chain")v=Math.min(g.v,B.cards||0);if(v>0){e.block+=v;addLog(`ゴーストの守り：防御 +${v}`);ev({k:"eblk",v})}}/* ★v0.22.150 A1 */
   if(e.burn>0){e.hp-=e.burn;addLog(`炎上で ${e.burn}ダメージ`);ev({k:"eburn",v:e.burn});e.burn--;if(e.hp<=0)return"win";checkPhase()}
   const pat=curPat(e),p=pat[e.pi%pat.length];e.pi++;
@@ -713,6 +713,7 @@ function enemyStep(){
   if(e.rage){const ev2=e.rageEvery|0;if(ev2>1){e.rageN=(e.rageN|0)+1;if(e.rageN%ev2===0)e.atkUp+=e.rage}else e.atkUp+=e.rage}/* ★v0.22.233 rageEvery（N9 からのナイトレイス） */
   if(e.accel&&e.spdUp<6)e.spdUp+=e.accel;
   if(e.noise>0)e.noise--;
+  if(e.endBlk&&e.hp>0){const add=Math.max(0,Math.min(e.endBlk[0],e.endBlk[1]-(e.zb||0)));if(add>0){e.block+=add;e.zb=(e.zb||0)+add;addLog(`夜明けをぬりもどす：防御 +${add}`);ev({k:"eblk",v:add})}}/* ★v0.22.301 design 27-6 */
   e.next+=100/(e.spd+e.spdUp);
   if(G.hp<=0&&dead())return"dead";
   return null;

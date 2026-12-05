@@ -28,6 +28,10 @@ const ENEMIES={
    morph:[[["atk",20],["multi",8,3]],[["prc",26],["jam","crosstalk",2]],[["blk",24],["atk",30]]],
    phase:{at:0.5,spd:14,glitch:1,morph:[[["atk",24],["multi",10,3]],[["prc",32],["apd",20]],[["blk",30],["atk",36]]]}},
 };
+/* ★v0.22.301 AN-1 design 27-6：KURO アナザー A3 のサーキットのボス「残夜」。第1形態「夜空」→ 体力 50% で第2形態「ぬりもどし」（番の終わりに防御 +8・最大 +16＝endBlk・次の攻撃で消える）。
+   弱点のギアなし（KURO は自転車）・天候はそのエリアのまま（wx2 なし）。絵はグラ班のシートが来るまで零号の色かえ（js/night2.js の ART_FALLBACK） */
+ENEMIES.zan_ya={art:"zan_ya",n:"残夜",rank:"boss",hp:560,spd:14,pat:[["atk",22],["multi",9,3],["blk",26]],gimTxt:"体力 50% から：番の終わりに防御 +8（最大 +16）",
+  phase:{art:"zan_ya_p2",at:0.5,spd:15,pat:[["atk",30],["blk",30],["multi",11,3]],endBlk:[8,16]}};
 /* ★v0.22.3 その子のボス（story 7-4・text 11-6／13-6／14-6）。サーキットで、その子で走るときだけ零号の前に1戦（連戦・置き方は仮のまま）。
    ★v0.22.7 design v0.10 10-4 の数値と行動（測りなおし待ち）。art は kuuten／sanka／miketsu（graphics-hq 18-B）→ 絵がまだないので、ENEMY_ART にないときは
    今までの仮の絵（残光・白夜の色変え）で出す（js/screens.js の ALLY_BOSS_FB） */
