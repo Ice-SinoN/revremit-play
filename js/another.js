@@ -14,7 +14,7 @@ function devOn(){try{if(window.RR_ANOTHER_DEV)return true;if(/[?&]another_dev=1\
 window.anotherDevOn=devOn;
 
 /* アナザーのランを始める（開発用）：KURO・今のデッキ・今の解放のまま、借りる夜の番号で */
-async function anotherDevStart(A,mode){if(!ANOTHER_KURO[A])return false;mode=mode||"MT";
+async function anotherDevStart(A,mode){if(!ANOTHER_KURO[A])return false;mode=mode||"MT";/* KURO の自転車は中では MT（本編の流れと同じ） */
   try{if(typeof ensureSpr==="function")await ensureSpr(KEYS())}catch(e){}
   clearRun();newRunState(mode,"KURO",[],loadDeck("KURO"),Object.assign({},runOpts(),{another:A}));try{SND.setCar()}catch(e){}
   const run=G;B=null;areaIntro(0,()=>{G=run;showMap()});return true}
@@ -44,5 +44,5 @@ W("runEnd",f=>function(clear,rank){
 
 /* ミニカーの S ランクの数（カードの解放）はアナザーでは数えない */
 W("afterCar",f=>function(m){if(G&&G.another&&m)return f.call(this,Object.assign({},m,{rank:null}));return f.apply(this,arguments)});/* afterCar は m.rank を S ランクの数にだけ使う */
-window.ANOTHER={VERSION:"AN-1",KEYS,devOn};
+window.ANOTHER={VERSION:"AN-2",KEYS,devOn};
 })();

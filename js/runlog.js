@@ -25,7 +25,7 @@ function rlEntry(clear,X){const g=G;let a=0,row=0;try{const r=Math.min(g.row,g.m
 const RL_RES={clear:"全クリア",lose:"負け",giveup:"あきらめ"};
 const rlWhen=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return`${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const rlCard=k=>{const id=k.replace(/\+$/,"");return(CARDS[id]?CARDS[id].n:id)+(k.endsWith("+")?"+":"")};
-function rlFiltered(){return rlList().filter(x=>(RL.who==="all"||x.char===RL.who)&&(RL.mode==="all"||x.mode===RL.mode)&&(RL.night==="all"||x.night===+RL.night))}
+function rlFiltered(){return rlList().filter(x=>(RL.who==="all"||x.char===RL.who)&&(RL.mode==="all"||x.mode===RL.mode)&&(RL.night==="all"||!x.another&&x.night===+RL.night))}/* ★①v0.22.302 アナザーは本編の夜で絞らない */
 
 function showRunLog(from){RL.from=from||null;RL.sel=null;try{SND.se("ui_ok")}catch(e){}renderRunLog()}
 function runLogBack(){rr2CloseLayer();try{SND.se("ui_cancel")}catch(e){}}
@@ -34,7 +34,7 @@ function renderRunLog(){const v=rr2Layer(),L=rlFiltered(),all=rlList();
   const chars=[...new Set(all.map(x=>x.char))],nights=[...new Set(all.map(x=>x.night))].sort((a,b)=>a-b);
   const flt=chip("who","all","全員")+chars.map(c=>chip("who",c,rr2Name(c))).join("")+`<i class="sp"></i>`+chip("mode","all","MT・AT")+chip("mode","MT","MT")+chip("mode","AT","AT")+`<i class="sp"></i>`+
     chip("night","all","夜 全部")+nights.map(n=>chip("night",String(n),n?"N"+n:"夜なし")).join("");
-  const rows=L.length?L.map((x,i)=>`<button class="cdxrow rlrow${RL.sel===x.at?" sel":""} rl-${x.res}" onclick="RL.sel=${x.at};renderRunLog()"><span>${rlWhen(x.at)}</span><span>${rr2Esc(rr2Name(x.char))}</span><span>${x.mode}</span><span>${x.night?"N"+x.night:"－"}</span><span class="rlres">${RL_RES[x.res]||x.res}</span>${x.farm?'<span class="rlauto">オート</span>':""}${x.ghostWon?'<span class="rlghost won" title="ゴーストに勝った">G</span>':""}<span>${x.rank||"－"}</span></button>`).join("")
+  const rows=L.length?L.map((x,i)=>`<button class="cdxrow rlrow${RL.sel===x.at?" sel":""} rl-${x.res}" onclick="RL.sel=${x.at};renderRunLog()"><span>${rlWhen(x.at)}</span><span>${rr2Esc(rr2Name(x.char))}</span><span>${x.mode}</span><span>${x.another?x.another/* ★①v0.22.302 KURO アナザー */:x.night?"N"+x.night:"－"}</span><span class="rlres">${RL_RES[x.res]||x.res}</span>${x.farm?'<span class="rlauto">オート</span>':""}${x.ghostWon?'<span class="rlghost won" title="ゴーストに勝った">G</span>':""}<span>${x.rank||"－"}</span></button>`).join("")
     :`<div class="small dim">${all.length?"この絞りこみの記録はありません":"まだ記録がありません（ランが終わると、ここに残ります）"}</div>`;
   v.innerHTML=`<div class="hdr" ${at(40,22,140,18)}>ランの記録</div><div class="small dim" ${at(186,24,200,14)}>${all.length}／${RUNLOG_MAX}件（古いものから消えます）</div>`+
     `<button class="u9" ${at(396,18,130,30)} ${all.length?"":"disabled"} onclick="rlExport()">記録を書き出す</button>`+backBtn("もどる","runLogBack()")+

@@ -154,7 +154,7 @@ W("redLo",f=>function(){const r=f.apply(this,arguments);return hasP("p_night_daw
   "形ごとに、効くギアがちがいます……高い、中、低いの順かも！":"……形ごとに、効くギアがちがう。<br>高い、中、低い、の順かも。","弱点です！　この形には、このギア……！":"……弱点。この形には、このギア。"};
  W("toast2",f=>function(t){try{if(G&&G.char==="MIO"&&typeof t==="string"&&t.startsWith("みお：")){const y=WK[t.slice(3)];if(y){const a=[].slice.call(arguments);a[0]="こゆき："+y.replace(/<br>/g,"");return f.apply(this,a)}}}catch(e){}return f.apply(this,arguments)});}
 /* v0.5.26 QA：「つづきから」の札のエリアの名前は、その夜の並び（N9〜11 の5つ目など）で */
-W("runLabel",f=>function(r){try{const g=r.G,ks=NIGHT_AREAS[g.night|0];if(ks&&g.map){const row=Math.min(g.row,g.map.length-1),a=g.map[row][0].a,start=g.map.findIndex(x=>x[0].a===a),AR=BYKEY[ks[a]];
+W("runLabel",f=>function(r){try{const g=r.G,ks=g.another&&typeof ANOTHER_KURO!=="undefined"&&ANOTHER_KURO[g.another]?ANOTHER_KURO[g.another].areas/* ★v0.22.302 アナザー */:NIGHT_AREAS[g.night|0];if(ks&&g.map){const row=Math.min(g.row,g.map.length-1),a=g.map[row][0].a,start=g.map.findIndex(x=>x[0].a===a),AR=BYKEY[ks[a]];
   if(AR)return`${g.mode}・エリア${a+1} ${AR.n} ${row-start+1}段・耐久${g.hp}/${g.maxhp}`}}catch(e){}return f.apply(this,arguments)});
 /* ★v0.22.301 AN-1 design 27-6・27-7：KURO アナザーの敵。色かえのボス6枚（key の終わり _ak＝もとのボスと数・手・天候・曲は同じ・akOf がもとの key）とエリート5体（another_＊）。
    絵：エリートはグラ班のシート（js/pixel.js）。ボスの色かえ・残夜のシートが来るまでは、もとの絵の色かえ（仮）で出す */
