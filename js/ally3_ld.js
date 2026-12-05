@@ -283,8 +283,8 @@ A3.rinBowN=map=>{const C=CHARS.RIN;if(!C||!C.rule||!C.rule.bowPct)return;A3.T4.r
  (TREE.RIN||[]).forEach(b=>{if(b.id!=="r_nui")return;let top=b.top,tip=b.tip;const q=t=>{if(!ad()||!t)return t;const P=r.bowPct,n=v=>Math.round(v*10)/10;return t.replace(/遠 \+[\d.]+%/,"遠 +"+n(P[3]*(/1\.5倍（遠/.test(t)?1.5:1))+"%").replace(/中 \+[\d.]+%/,"中 +"+n(P[2]*(/1\.5倍（遠/.test(t)?1.5:1))+"%")};
   Object.defineProperty(b,"top",{configurable:true,enumerable:true,get(){return q(top)},set(v){top=v}});Object.defineProperty(b,"tip",{configurable:true,enumerable:true,get(){return q(tip)},set(v){tip=v}})})};
 /* ★v3.29／v3.30 design 26-60：カードの1段（1枚ずつ・芯の数を1つ）。A3.card26_60(id,o)＝カードの数・文の書きかえ */
-A3.dFixRun=()=>{(A3._dFix||[]).forEach(([id,d,re])=>{const c=CARDS[id];if(!c)return;if(d)c.d=d;if(re&&!c.d.includes(re[1]||"\u0000"))c.d=(c.d||"").replace(re[0],re[1])})};/* ★v3.29 文の直しは、あとから入る文の埋めのあとにもう一度かける（ld の終わりで A3.dFixRun） */
-A3.cardSet=(id,o)=>{const c=CARDS[id];if(!c)return;if(o.fx)c.fx=o.fx;["v","vu","k","ku","gas","hr","c"].forEach(k=>{if(o[k]!=null)c[k]=o[k]});if(o.d||o.dRe){(A3._dFix=A3._dFix||[]).push([id,o.d,o.dRe]);A3.dFixRun()}if(o.lp!==undefined){if(o.lp)c.lp=o.lp;else delete c.lp}};
+A3.dFixRun=()=>{(A3._dFix||[]).forEach(([id,d,re,fl])=>{const c=CARDS[id];if(!c)return;if(fl)c.flav=fl;if(d)c.d=d;if(re&&!c.d.includes(re[1]||"\u0000"))c.d=(c.d||"").replace(re[0],re[1])})};/* ★v3.29 文の直しは、あとから入る文の埋めのあとにもう一度かける（ld の終わりで A3.dFixRun） */
+A3.cardSet=(id,o)=>{const c=CARDS[id];if(!c)return;if(o.fx)c.fx=o.fx;["v","vu","k","ku","gas","hr","c"].forEach(k=>{if(o[k]!=null)c[k]=o[k]});if(o.d||o.dRe||o.flav){(A3._dFix=A3._dFix||[]).push([id,o.d,o.dRe,o.flav]);A3.dFixRun()}if(o.lp!==undefined){if(o.lp)c.lp=o.lp;else delete c.lp}};
 if(typeof OPS!=="undefined")Object.assign(OPS,{
  ntShapesK:(x,v,k)=>{const sh=Object.values(B.skyLines||{}).filter(Boolean).length+Object.values(B.skyTris||{}).filter(Boolean).length,lit=A3.luna?A3.luna.lit():0;x.attack(sh*k+lit*v)},
  ntBow2n:(x,v)=>{x.attack(v);x.attack(v)},
@@ -557,6 +557,10 @@ const STEPS=[
   A3.cardSet("s_nt2",{fx:[["ntRedCount","v","k"]],d:"音符の数 ×{v} ダメージ（倍率なし・最大 {k}）。音符は消さない。"});
   A3.cardSet("r_dig1",{fx:[["dgKeepBow","v"]],d:"この番、弓のアタック +{v}。",lp:null});
   A3.cardSet("ku_nt1",{v:1,vu:2})}],
+ ["v3.35 背水の火 1発 18→8（強化 27→12・窓口・③の測り N5 で +4.5＝線の中。18→12 は +10.0）／フレーバー（text-add v0.22.108 81章：盤の外・終夜楽章）",()=>{
+  A3.cardSet("f_k_haisuinohi",{v:8,vu:12});
+  A3.cardSet("r_dig1",{flav:"駒は、盤に残したまま。手は、外から打つものよ。"});
+  A3.cardSet("s_nt2",{flav:"夜どおし鳴らした音は、朝まで、鳴りやまない。"})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
