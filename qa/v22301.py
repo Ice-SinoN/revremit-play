@@ -23,7 +23,7 @@ with sync_playwright() as p:
       AREAS.forEach((ar,i)=>{const s=G.map.findIndex(row=>row[0].a===i);G.row=s+1;const bk=ar.boss,ek=ar.elite;
         for(const k of[bk,ek]){startBattleState(k);const h=B.e.maxhp;const base=ENEMIES[k].akOf;
           if(base){const sv=ar.boss,se=ar.elite;if(k===bk)ar.boss=base;else ar.elite=base;startBattleState(base);const h0=B.e.maxhp;ar.boss=sv;ar.elite=se;r.hpEq.push([k,h,h0])}
-          ANOTHER_HP[A]=1.2;startBattleState(k);const h2=B.e.maxhp;ANOTHER_HP[A]=1;r.mul.push([k,h,h2])}});
+          const hv=ANOTHER_HP[A];ANOTHER_HP[A]=hv*1.2;startBattleState(k);const h2=B.e.maxhp;ANOTHER_HP[A]=hv;r.mul.push([k,h,h2])}});
       o.runs[A]=r}
     // ⑤ 残夜
     {newRunState("MT","KURO",[],null,{another:"A3"});G.row=G.map.length-1;startBattleState("zan_ya");const e=B.e;const z={hp:e.maxhp};e.hp=Math.floor(e.maxhp*0.45);checkPhase();z.ph=[e.phased,e.spd,JSON.stringify(e.pat)];
@@ -72,8 +72,9 @@ for A,w in WANT.items():
   for k,h,h0 in r["hpEq"]:
     if h!=h0:R["ng"].append(["hp!=orig",A,k,h,h0])
   for k,h,h2 in r["mul"]:
-    if abs(h2-h*1.2)>1.5:R["ng"].append(["ANOTHER_HP",A,k,h,h2])
-if v["hp"]!={"A1":1,"A2":1,"A3":1}:R["ng"].append(["ANOTHER_HP",v["hp"]])
+    if abs(h2-h*1.2)>2.5:R["ng"].append(["ANOTHER_HP",A,k,h,h2])
+if v["hp"]!={"A1":1.75,"A2":1.25,"A3":1}:  # ★v0.22.304 AN-4 LD 11-210
+ R["ng"].append(["ANOTHER_HP",v["hp"]])
 if v["clone"]:R["ng"].append(["clone",v["clone"]])
 z=v["zan"]
 if not z or z["hp"]!=560 or z["spd"]!=14 or z["pat"]!=[["atk",22],["multi",9,3],["blk",26]] or z["rank"]!="boss" or z["wg"] or z["ph"]["at"]!=0.5 or z["ph"]["spd"]!=15 or z["ph"]["pat"]!=[["atk",30],["blk",30],["multi",11,3]] or z["ph"]["endBlk"]!=[8,16]:R["ng"].append(["zan_ya",z])

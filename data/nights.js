@@ -33,7 +33,7 @@ const ANOTHER_KURO=Object.freeze({
  A2:{night:7,areas:["highway","harbor","street"],boss:["hw_boss_ak","hb_boss_ak","boss1_ak"],elite:["another_hw_long","another_hb_quay","another_wrecker"]},
  A3:{night:8,areas:["harbor","highway","circuit"],boss:["hb_boss_ak","hw_boss_ak","zan_ya"],elite:["another_hb_quay","another_hw_long","another_wrecker"]}});
 /* その夜だけの体力の倍率（design 27-7 の3・LD が ±0.05 ずつ直す数。本編の NIGHT_HP・CHAR_NIGHT_HP はさわらない） */
-const ANOTHER_HP={A1:1,A2:1,A3:1};
+const ANOTHER_HP={A1:1.75,A2:1.25,A3:1.00};/* ★v0.22.304 AN-4 LD 11-210（窓口承認）：A1 1.75・A2 1.25・A3 1.00（残夜の体力 560 はそのまま） */
 const ANOTHER_FACE=Object.freeze({n:"ANOTHER",l:"KURO の、もう一つの夜",another:1});
 function anotherHp(){return typeof G!=="undefined"&&G&&G.another&&ANOTHER_HP[G.another]||1}
 const NIGHTS=[
