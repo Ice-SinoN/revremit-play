@@ -313,7 +313,11 @@ function driveGas(k){const D=RULES.drive[k];if(!D)return 0;const R0=RULE(),r5=(G
 function driveMult(k){const D=RULES.drive[k];if(!D)return RULES.atMult;const r=RULE()[k+"Mult"];if(r!=null)return r;return D.multN5!=null&&G&&(G.night|0)>=5?D.multN5:D.mult}/* ★v0.22.226 design 26-25：NIGHT 5 から multN5（エコ ×0.95）。キャラの決まり（HINA の sportMult など）が先 *//* ★v0.22.110 LD balance 11-65：キャラごとの倍率（HINA sportMult 0.9） */
 function atMultNow(){if(G.mode!=="AT")return 1;const D=driveDef();return D?driveMult(B.drive||"eco"):RULES.atMult}
 function canDrive(){return driveOn()&&B&&!B.over&&B.cards===0&&!B.driveT}
-function setDrive(k){if(!canDrive()||!RULES.drive[k]||(B.drive||"eco")===k)return false;const g0=maxGas();B.drive=k;B.driveT=true;const d=maxGas()-g0;B.gas=Math.max(0,B.gas+d);addLog(`ドライブモード：${k==="eco"?"エコ":"スポーツ"}`);return true}
+/* ★v0.22.305 ★虎雪 12-05 15:48「AT のモード切替が戦闘ごとに保存されていないのがだるい」：前の戦闘で選んだドライブモードを次の戦闘のはじめにも使う。
+   ラン（G.atDrive・ランのセーブに入る）とセーブ（profile.atDrive＝{キャラ: "eco"|"sport"}・次のランのはじめにも）に覚える。どちらもなければエコ（前のまま） */
+function driveStart(){try{const k=(G&&G.atDrive)||(typeof PRF==="function"&&SAVE&&SAVE.cur&&(PRF().atDrive||{})[G.char]);if(k&&RULES.drive[k])return k}catch(e){}return"eco"}
+function driveKeep(k){try{G.atDrive=k;if(typeof PRF==="function"&&SAVE&&SAVE.cur&&!(B&&B.sim)&&!(typeof window!=="undefined"&&window.TUTORIAL_ON)){const p=PRF();p.atDrive=Object.assign({},p.atDrive);p.atDrive[G.char]=k}}catch(e){}}
+function setDrive(k){if(!canDrive()||!RULES.drive[k]||(B.drive||"eco")===k)return false;const g0=maxGas();B.drive=k;B.driveT=true;driveKeep(k);const d=maxGas()-g0;B.gas=Math.max(0,B.gas+d);addLog(`ドライブモード：${k==="eco"?"エコ":"スポーツ"}`);return true}
 /* ★v0.22.41 走りかたで変わるガソリン（gasMT＝MT のときの値。強化の gasu があればそちら） */
 function gasMode(){return (typeof G!=="undefined"&&G&&G.mode)||(typeof PRF==="function"&&PRF()&&PRF().lastMode)||"MT"}
 function gasRaw(d,up,mode){if(up&&d.gasu!=null)return d.gasu;if((mode||gasMode())==="MT"&&d.gasMT!=null)return d.gasMT;return d.gas||0}
@@ -337,7 +341,7 @@ function shiftLeft(){return B.shiftsT<shiftCapNow()}
 /* 今のギアの倍率（表示用。AT の ×0.9 も入れる：BUG-06） */
 function gearMult(){return Math.round(car().mult[B.gear]*atMultNow()*100)/100}
 function startPlayerTurn(first){
-  B.block=B.blkCarry||0;if(B.blkCarry)addLog(`余熱：防御 ${B.blkCarry} が残った`);B.blkCarry=0;B.cards=0;B.atks=0;B.shifts=0;B.shiftsT=0;B.perfChain=0;B.gasDiscT=null;/* ★v0.22.96 design 14-3② */B.driveT=false;if(driveOn()){if(!B.drive)B.drive="eco";if(typeof DRIVE_PICK==="function"){const k=DRIVE_PICK();if(RULES.drive[k])B.drive=k}}/* ★v0.22.98 ドライブモード：ボット・測りは DRIVE_PICK で選ぶ */B.gas=Math.max(0,maxGas()-B.apPen);
+  B.block=B.blkCarry||0;if(B.blkCarry)addLog(`余熱：防御 ${B.blkCarry} が残った`);B.blkCarry=0;B.cards=0;B.atks=0;B.shifts=0;B.shiftsT=0;B.perfChain=0;B.gasDiscT=null;/* ★v0.22.96 design 14-3② */B.driveT=false;if(driveOn()){if(!B.drive)B.drive=driveStart();if(typeof DRIVE_PICK==="function"){const k=DRIVE_PICK();if(RULES.drive[k])B.drive=k}}/* ★v0.22.98 ドライブモード：ボット・測りは DRIVE_PICK で選ぶ */B.gas=Math.max(0,maxGas()-B.apPen);
   if(B.apPen)addLog(`ガソリン −${B.apPen}（イエローフラッグ）`);B.apPen=0;B.nShiftT=false;B.rescueT=0;B.rotT=false;B.chain5=false;B.chain=B.chainCarry||0;B.chainCarry=0;B.turnDmg=0;B.redT=0;B.limitGuard=false;B.dryT=0;B.turnAtkAdd=0;B.ftStep=0;B.ftAcc=0;B.openAir=0;B.jinbaT=false;B.paddleT=false;B.qrN=0;B.qrT=0;B.htTurn=false;B.htBonus=0;B.clutchT=false;
   B.curAdd=B.nextTurnAdd;B.nextTurnAdd=0;B.curDouble=B.nextTurnDouble;B.nextTurnDouble=false;
   if(B.nextGas){B.gas+=B.nextGas;addLog(`人馬一体：ガソリン +${B.nextGas}`);B.nextGas=0}
