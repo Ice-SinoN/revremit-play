@@ -561,6 +561,7 @@ const STEPS=[
   A3.cardSet("f_k_haisuinohi",{v:8,vu:12});
   A3.cardSet("r_dig1",{flav:"駒は、盤に残したまま。手は、外から打つものよ。"});
   A3.cardSet("s_nt2",{flav:"夜どおし鳴らした音は、朝まで、鳴りやまない。"})}],
+ ["v3.36 終夜楽章 音符の数 ×7→×8（強化 ×11→×12・窓口：v3.35 で −8.0〈8組〉と下の線の外）",()=>{A3.cardSet("s_nt2",{v:8,vu:12})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);

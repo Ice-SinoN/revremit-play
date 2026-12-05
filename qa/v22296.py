@@ -1,4 +1,4 @@
-# ★v0.22.296 ③ v3.34（LD 11-205・design 26-63）：夜のカード3枚の形の見なおし。盤の外＝駒を外さない・この番の弓 +{v}（長押しなし）／終夜楽章＝音符を消さずに 数 ×{v}（倍率なし・最大 {k}）／おやすみモード＝グリッチ +1（強化 2）・心拍 −15。
+# ★v0.22.296 ③ v3.34（★v0.22.300 ③ v3.36：終夜楽章 ×7→×8〈強化 ×11→×12〉）（LD 11-205・design 26-63）：夜のカード3枚の形の見なおし。盤の外＝駒を外さない・この番の弓 +{v}（長押しなし）／終夜楽章＝音符を消さずに 数 ×{v}（倍率なし・最大 {k}）／おやすみモード＝グリッチ +1（強化 2）・心拍 −15。
 #  数・文・fx と、戦闘で打ったときの動き（駒が残る・音符が残る・ダメージ＝min(k, 数×v)・グリッチ +1）。python qa/v22296.py <html>
 import sys,json,pathlib
 from playwright.sync_api import sync_playwright
@@ -14,10 +14,10 @@ with sync_playwright() as p:
     o.kuro=(()=>{let g0=0;const r=play("KURO","ku_nt1",()=>{B.gl=0;g0=0});return Object.assign(r,{gl:(B.gl||0)-g0})})();
     return o}""")
   R["v"]=v;c=v["c"]
-  if c["s_nt2"]["d"]!="音符の数 ×{v} ダメージ（倍率なし・最大 {k}）。音符は消さない。" or (c["s_nt2"]["v"],c["s_nt2"]["k"])!=(7,40) or "ntRedCount" not in c["s_nt2"]["fx"]:R["ng"].append(["s_nt2",c["s_nt2"]])
+  if c["s_nt2"]["d"]!="音符の数 ×{v} ダメージ（倍率なし・最大 {k}）。音符は消さない。" or (c["s_nt2"]["v"],c["s_nt2"]["vu"],c["s_nt2"]["k"])!=(8,12,40) or "ntRedCount" not in c["s_nt2"]["fx"]:R["ng"].append(["s_nt2",c["s_nt2"]])
   if c["r_dig1"]["d"]!="この番、弓のアタック +{v}。" or c["r_dig1"]["v"]!=10 or c["r_dig1"]["lp"] or "dgKeepBow" not in c["r_dig1"]["fx"]:R["ng"].append(["r_dig1",c["r_dig1"]])
   if (c["ku_nt1"]["v"],c["ku_nt1"]["vu"],c["ku_nt1"]["hr"])!=(1,2,-15) or c["ku_nt1"]["d"]!="心拍 −15・グリッチ +{v}。":R["ng"].append(["ku_nt1",c["ku_nt1"]])
-  if (v["sora"].get("left") or 0)<2 or v["sora"].get("dmg")!=7*v["sora"].get("left",0):R["ng"].append(["sora_play",v["sora"]])
+  if (v["sora"].get("left") or 0)<2 or v["sora"].get("dmg")!=8*v["sora"].get("left",0):R["ng"].append(["sora_play",v["sora"]])
   # 終夜楽章：打つと音符が並ぶので、消えていない＝打ったあとの数 ×7
   if v["sora9"].get("dmg")!=40:R["ng"].append(["sora_cap",v["sora9"]])
   if v["rin"].get("piece")!="knight" or v["rin"].get("bow")!=10:R["ng"].append(["rin_play",v["rin"]])
