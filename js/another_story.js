@@ -124,6 +124,10 @@ if(typeof TEXT!=="undefined"){TEXT.scenes=TEXT.scenes||{};
 if(typeof mioComm==="function"){const m0=mioComm;window.mioComm=function(s,i){const l=s&&s.sc&&s.sc.lines[i];if(l&&l.nocomm)return false;return m0.apply(this,arguments)}}
 if(typeof SND!=="undefined"&&typeof SND.se==="function"){const s0=SND.se;SND.se=function(id){try{if(/^comm_(open|close|blip)$/.test(id)&&S.sc&&S.sc.sc){const L=S.sc.sc.lines,c=L[S.sc.i],p=L[S.sc.i-1];if((c&&c.cq)||(id!=="comm_blip"&&p&&p.cq)){if(id!=="comm_blip")return;id="text_blip"}}}catch(e){}return s0.apply(this,[id].concat([].slice.call(arguments,1)))}}
 window.ANOTHER_STORY={AN_LOG,AN_CG};
+/* ★v0.22.306 AD・QA：一枚絵は「その夜の全クリア」でだけ図鑑に入れる（A1＝cg1・A2＝cg2・A3＝cg3）。会話で絵を見せたとき（②の seen_img）には入れない＝はじめの会話の cg1・残夜のあとの cg3 で先に入らない */
+/* 前の版で先に入ってしまった一枚絵は、まだクリアしていない夜の分を図鑑から外す（タイトルを開くとき） */
+W("showTitle",f=>function(){try{const c=window.RR2&&RR2.cx&&RR2.cx(),k=window.anotherProf&&anotherProf();if(c&&c.img&&k){let n=0;Object.entries(AN_CG).forEach(([A,id])=>{if(c.img[id]&&!k.clear.includes(A)){delete c.img[id];n++}});if(n)SAVE.auto()}}catch(e){}return f.apply(this,arguments)});
+if(window.RR2&&typeof RR2.mark==="function"){const mk0=RR2.mark;RR2.mark=function(k,id){if(k==="img"&&/^another_cg\d$/.test(String(id))&&S.anCgOK!==id)return;return mk0.apply(this,arguments)}}
 /* 82-4 2回目からの短いはじめ（1行）。60章の場面と同じく、text.js に入ったらそちらが勝つ */
 [["another_a1_first_short","くひひっ♪　また、端っこから行くよ〜。"],["another_a2_first_short","星のない夜。……ちゃんと、帰るからね。"],["another_a3_first_short","奥で、まだ呼んでる。……行こっか。"]].forEach(([k,t])=>{if(TEXT.scenes&&!TEXT.scenes[k])TEXT.scenes[k]={bg:"opening",lines:[["KURO",t,"normal"]]}});
 
@@ -161,7 +165,7 @@ W("nextRow",f=>function(){const A=AN();if(!A)return f.apply(this,arguments);
 
 /* ---- 4. 全クリア：一枚絵を図鑑に・ROAD LOG ---- */
 W("runEnd",f=>function(clear,rank){const A=AN(),pr=!!(G&&G.practice);const out=f.apply(this,arguments);
-  if(A&&clear&&!pr){try{const id=AN_CG[A],c=window.RR2&&RR2.cx&&RR2.cx();const had=!!(c&&c.img&&c.img[id]);if(window.RR2&&RR2.mark)RR2.mark("img",id);
+  if(A&&clear&&!pr){try{const id=AN_CG[A],c=window.RR2&&RR2.cx&&RR2.cx();const had=!!(c&&c.img&&c.img[id]);if(window.RR2&&RR2.mark){S.anCgOK=id;try{RR2.mark("img",id)}finally{S.anCgOK=null}}
       if(!had&&Array.isArray(S.runGot))S.runGot.push(TT("unlock_another_cg").replace("{name}",TT(AN_CGN[A])))}catch(e){console.error("[another] cg",e)}
     try{const rl=AN_LOG[A];if(rl&&has(rl)){const p=PRF();p.rlog=p.rlog||{got:[]};p.rlog.got=p.rlog.got||[];if(!p.rlog.got.includes(rl)){p.rlog.got.push(rl);if(Array.isArray(S.runGot))S.runGot.push("ストーリー："+(TEXT.scenes[rl].title||rl))}}}catch(e){}}
   return out});
