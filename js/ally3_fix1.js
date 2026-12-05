@@ -94,3 +94,9 @@ try{const F={r_dig1:["駒は、盤に残したまま。","手は、外から打�
     const sep=s=>/<br>/.test(s||"")?"<br>":/\n/.test(s||"")?"\n":"";
     if(c&&(c.flav||!(T&&T[id])))c.flav=F[id].join(sep(c.flav));
     if(T&&T[id])T[id]=F[id].join(sep(T[id]))}}catch(e){console.warn("ally3_fix1 v297",e)}
+
+/* ★v0.22.299 BUG-84：図鑑のフレーバーが2回出る。①の図鑑（codex.js）がフレーバーを出すようになったあとも、③の ally3_ui.js の上書きが CARDS.flav をもう1つ足していた。
+   ③の上書きのあとで包み、2つ目からの cdxflav を外す（①の図鑑の1つ目＝<br> を改行にした形を残す）。③の側で足すのをやめても、このままで1つ。 */
+if(typeof addEventListener==="function")addEventListener("DOMContentLoaded",()=>{if(typeof cdxDetailHTML!=="function")return;const cd1=cdxDetailHTML;
+  cdxDetailHTML=function(){let h=cd1.apply(this,arguments);try{const tag='<div class="cdxflav">';let i=h.indexOf(tag);if(i<0)return h;i=h.indexOf("</div>",i)+6;
+    let j;while((j=h.indexOf(tag,i))>=0){const k=h.indexOf("</div>",j);if(k<0)break;h=h.slice(0,j)+h.slice(k+6)}}catch(e){}return h}});
