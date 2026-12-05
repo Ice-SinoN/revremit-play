@@ -17,6 +17,7 @@ const AN_T={
  another_night_1_desc:"朝の ROAD の空の端。夜のままの細い道。",another_night_2_desc:"朝の街の、すぐ裏側。星が一つもない夜。",another_night_3_desc:"裏の道のいちばん奥。だれかが、朝を止めている。",
  another_select_head:"ANOTHER：KURO",another_night_label:"夜 A{n}",another_night_rule:"決まりは NIGHT {m} と同じ（エリアは3つ）",
  unlock_another_kuro:"ANOTHER：KURO が開いた",
+ another_res_clear:"クリア",another_res_best:"自己ベスト",another_res_new:"NEW",/* ★v0.22.303 シナリオ班（AN-3 の文 6） */
  dex_another_head:"ANOTHER：KURO",dex_another_empty:"まだ、何も見つけていない。"};
 const T=k=>(typeof TEXT!=="undefined"&&TEXT.ui&&TEXT.ui[k])||AN_T[k]||"";
 window.anT=T;
@@ -98,7 +99,7 @@ W("runLabel",f=>function(r){const s=f.apply(this,arguments);try{if(r&&r.G&&r.G.a
 /* ---- 7. リザルト：曲と clear／best の行 ---- */
 if(typeof SND!=="undefined"&&typeof SND.bgm==="function"){const b0=SND.bgm;SND.bgm=function(id){try{if(id==="result"&&typeof G!=="undefined"&&G&&G.another&&window.AUDIO&&(AUDIO.BGM_IDS||[]).includes("result_another_kuro"))id="result_another_kuro"}catch(e){}return b0.apply(this,[id].concat([].slice.call(arguments,1)))}}
 W("runEnd",f=>function(clear,rank){const A=G&&G.another,k=A&&prof(),had=k?k.clear.includes(A):false,b0=k?k.best[A]:null;const r=f.apply(this,arguments);
-  try{if(A&&clear&&!G.practice&&Array.isArray(S.runGot)){const k2=prof(),b=k2.best[A];S.runGot.unshift(`ANOTHER：${nightLab(A)}「${nightName(A)}」${T("another_rec_clear")}${b?`（ベスト ${b}${b0&&b0!==b?` ← ${b0}`:""}）`:""}${had?"":" NEW"}`)}}catch(e){}return r});
+  try{if(A&&clear&&!G.practice&&Array.isArray(S.runGot)){const k2=prof(),b=k2.best[A];S.runGot.unshift(`ANOTHER：${nightLab(A)}「${nightName(A)}」${T("another_res_clear")}${b?`（${T("another_res_best")} ${b}${b0&&b0!==b?` ← ${b0}`:""}）`:""}${had&&!(b0&&b0!==b)?"":" "+T("another_res_new")}`)}}catch(e){}return r});
 
 /* ---- 8. 図鑑：イラストの「ANOTHER：KURO」の段（開くまで出さない＝数にも入れない。中身の解放は AN-3） ---- */
 if(typeof cdxImgAvail==="function"){const a0=cdxImgAvail;window.cdxImgAvail=function(k){if(/^another_/.test(k)&&!isOpen())return false;return a0.apply(this,arguments)}}

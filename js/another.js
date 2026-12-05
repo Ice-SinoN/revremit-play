@@ -9,7 +9,7 @@
      QA・ボットは anotherDevStart("A1"[,"MT"]) を呼んでもよい。 */
 (function(){
 const W=(name,fn)=>{const f=window[name];if(typeof f!=="function")return;window[name]=fn(f)};
-const KEYS=()=>{const s=new Set(["KURO"]);Object.values(ANOTHER_KURO).forEach(a=>a.elite.forEach(k=>s.add(k)));return[...s]};
+const KEYS=()=>{const s=new Set(["KURO"]);Object.values(ANOTHER_KURO).forEach(a=>a.elite.concat(a.boss).forEach(k=>{s.add(k);const E=ENEMIES[k];if(E&&E.phase&&E.phase.art)s.add(E.phase.art)}));return[...s].filter(k=>typeof ART_SRC==="undefined"||ART_SRC[k])};/* ★v0.22.303 ボスと第2形態の絵も */
 function devOn(){try{if(window.RR_ANOTHER_DEV)return true;if(/[?&]another_dev=1\b/.test(location.search||""))return true;return localStorage.getItem("rr_another_dev")==="1"}catch(e){return false}}
 window.anotherDevOn=devOn;
 
@@ -17,7 +17,7 @@ window.anotherDevOn=devOn;
 async function anotherDevStart(A,mode){if(!ANOTHER_KURO[A])return false;mode=mode||"MT";/* KURO の自転車は中では MT（本編の流れと同じ） */
   try{if(typeof ensureSpr==="function")await ensureSpr(KEYS())}catch(e){}
   clearRun();newRunState(mode,"KURO",[],loadDeck("KURO"),Object.assign({},runOpts(),{another:A}));try{SND.setCar()}catch(e){}
-  const run=G;B=null;areaIntro(0,()=>{G=run;showMap()});return true}
+  const run=G;B=null;showScene("run_start_kuro",()=>{G=run;areaIntro(0,()=>{G=run;showMap()})});/* ★v0.22.303 はじめの話（js/another_story.js がアナザーの場面に） */return true}
 window.anotherDevStart=anotherDevStart;
 
 /* つづきから：アナザーのエリートの絵を読む */
