@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="v1.0.1";
+const VERSION="v1.0.2";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -431,7 +431,7 @@ function renderBattle(){if(G&&B&&!B.over&&!B.sim&&!G.duoLow&&G.hp>0&&G.hp<=G.max
   <div class="barn ${isBoss?"ra":"bl"}" ${at(...(isBoss?LB.barnE:L.barnE))}>${Math.max(0,e.hp)}/${e.maxhp}${e.block?` <span class="cy">防${e.block}</span>`:""}</div>
   ${METER.blank?"":`<div class="tachn ${red?"ngc":""}" ${at(...L.tachn)}>${B.rpm}<span class="dim">rpm</span></div><div class="gasn" ${at(...L.gasn)}>${B.gas}/${maxGas()}</div>`}
   <div class="tachm" ${at(...L.tachm)}>×${gearMult()}</div>
-  <div class="small dim ra" ${at(...L.counts)}>手札${n} 山${B.draw.length} 捨${B.disc.length}　カード${B.cards}/${RULES.cardCap}</div>`;
+  <div class="small dim ra num" ${at(...(isBoss?[440,18,196]:L.counts))/* ★v1.0.2 num＝数の行は文字の大きさを変えない（1-26 の③の決め・大で「次：」の札と重なった） *//* ★v1.0.2 AD：ボスは「次：」の札が1つ下がるぶん上へ（844×390 で重なった） */}>手札${n} 山${B.draw.length} 捨${B.disc.length}　カード${B.cards}/${RULES.cardCap}</div>`;
   if(!window.TUTORIAL_ON)h+=bandHtml(locked);/* ★v0.22.131 design 23-1：メーター枠の上の帯（走りかたの札・資源の行）。ドライブモードは AT の札に */
   if(!window.TUTORIAL_ON&&!G.practice)h+=heatBar(338,0);/* ★v0.22.133 AD：上の帯（行動順と右の情報のあいだ） */
   if(B.wx&&B.wx!=="dry"){const w=B.wx;h+=`<button class="wxb wx-${w}" ${at(4,74,96,14)} onclick="wxHelp()">${esc(wxNameB(w))}${wxFav(w)?"★得意":""}</button>`}/* ★v0.22.126 天候の札 */
@@ -642,8 +642,8 @@ function showResult(clear){if(S.runDone!==G){S.runDone=G;try{const st=SAVE.cur.p
   const res=calcResult(clear),st=G.st;S.res=res;const lg=runEnd(clear,res.rank);setTimeout(()=>{const ri=res.ri;if(ri>=5)SND.se("rank_high",{tier:ri-4});else SND.se(ri>=2?"rank_mid":"rank_low")},clear?2400:3900);S.pickSel=[];S.partSel=G.parts.length?0:-1;S.need=Math.min(MC_CARDS,res.ten.length);
   /* ★v0.16：背景 result。ショーケース（6列×4段）の上2段に候補のカード10枚、3段目にパーツ、下の床に説明と「ミニカーを作る」 */
   let h=`<div class="hdr" ${at(100,4,380,18)}>${clear?"全エリア クリア！":"エンジン停止……現実に戻った"}</div><div class="sign rk" ${at(486,4,54,40)}><div class="rank">${res.rank}</div></div>${res.lossCap?`<div class="small sh lossc" ${at(550,10,86,36)}>${(TEXT.ui&&TEXT.ui.rank_loss_cap||"負けたので<br>{r} まで").replace("{r}",res.lossCap)}</div>`:""}
-  <div class="small sh" ${at(100,24,380)}>${Object.entries(res.pts).map(([k,v])=>`${k}${v}`).join("・")}　合計${res.total}</div>
-  <div class="small dim sh" ${at(100,35,380)}>シフト${st.shiftTry}回（パーフェクト${st.perfect}・グッド${st.good}）・ワンターンキル${st.otk}${G.night?`・NIGHT ${G.night}`:""}</div><div class="small sh gold" ${at(546,48,92,12)}>ログ +${lg}</div>`;/* ★v0.22.154 QA：「ログ +n」は2行目の後ろから、ランクの札の下へ（長い行でランクの札にかかっていた） */
+  <div class="small sh rsl" ${at(100,24,380)}>${Object.entries(res.pts).map(([k,v])=>`${k}${v}`).join("・")}　合計${res.total}</div>
+  <div class="small dim sh rsl" ${at(100,35,380)}>${G.char==="KURO"?"":`シフト${st.shiftTry}回（パーフェクト${st.perfect}・グッド${st.good}）・`}ワンターンキル${st.otk}${G.another?`・夜 ${G.another}`:G.night?`・NIGHT ${G.night}`:""}</div><div class="small sh gold" ${at(546,48,92,12)}>ログ +${lg}</div>`;/* ★v0.22.154 QA：「ログ +n」は2行目の後ろから、ランクの札の下へ（長い行でランクの札にかかっていた） */
   h+=res.ten.map((c,i)=>{const[x,y]=CASE_XY(i);return caseCard(c,{attrs:`id="pk${i}" ${at(x,y,70,CASE_H)} onclick="togglePick(${i})"`})}).join("");
   if(G.parts.length){h+=G.parts.map((p,i)=>{const[x,y]=CASE_XY(12+i);return `<button id="pp${i}" class="case pc ${i===0?"sel":""}" ${at(x,y,70,CASE_H)} onclick="pickPart(${i})">${partIcon(p,32)}<span class="cn"${cnFit(PARTS[p].n)}>${esc(PARTS[p].n)}</span></button>`}).join("");
     const[x,y]=CASE_XY(12+G.parts.length);h+=`<button id="pp${G.parts.length}" class="case pc" ${at(x,y,70,CASE_H)} onclick="pickPart(${G.parts.length})"><span class="cn">パーツなし</span></button>`;
@@ -813,7 +813,7 @@ function labOpen(){return(PRF().unlock.nightMax||0)>=1||PRF().log>0}
 function runOpts(){const p=PRF();let gh=null;try{gh=window.runlog&&runlog.pickGhost?runlog.pickGhost(curChar()):null}catch(e){}/* ★v0.22.137 ゴーストのもと */return{ghost:gh,wxFirst:!((p.stats&&p.stats.runs)||0),/* ★v0.22.126 初めのラン＝エリア1 の最初の3段はドライ */night:curNight(),ul:{cards:unlockedCards(p),parts:unlockedParts(p)},hidden:(p.unlock.nightMax||0)>=1}}
 /* ★v0.22.143 E13：pickNight（前の夜の小窓）は消した */
 /* ★v0.22 ブローが入る夜に初めて入るとき（design 8-6・text 12-1）。どのキャラでも1回だけ。4行目は走るキャラ */
-function blowIntro(done){if(!G||G.night<3||noBlow()||seenGet().night3_first){done();return}
+function blowIntro(done){if(!G||G.night<3||noBlow()||G.char==="KURO"||G.another||seenGet().night3_first){done();return}/* ★v1.0.2 シナリオ：KURO（自転車・ギアもブローもない）とアナザーでは出さない */
   const sc=TEXT.scenes.night3_first;sc.lines=sc.lines.slice(0,3).concat([TEXT.night3Last[G.char]||TEXT.night3Last.YUKI]);showScene("night3_first",done)}
 /* ===== ★v0.22 キャラ選び（design 9-10・text 12-2）。加わる話を見たら選べる。スロットごと ===== */
 /* ★v0.22.287 QA（E の通し）：タイトルの版の行。全員の版（BUILD が full かなし）は「v0.22.287・こゆき」（TEXT.ui.title_ver：{ver}＝版の番号・{name}＝キャラの名前）。公開β（BUILD="beta"）は今までどおり「試作 v…（β2）・こゆき・3エリア」 */
@@ -1088,5 +1088,7 @@ function detailMore(){try{const dt=document.querySelector("#ui .detail");if(!dt)
   tx.addEventListener("scroll",up,{passive:true});up();requestAnimationFrame(()=>requestAnimationFrame(up));
   if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{if(!tx.isConnected){ro.disconnect();return}up()});ro.observe(tx);ro.observe(dt)}}catch(e){}}
 window.detailMore=detailMore;
-{const f=window.renderBattle;if(typeof f==="function"){window.renderBattle=function(){const r=f.apply(this,arguments);detailMore();return r}}}
-addEventListener("load",()=>{const f=window.fsAll;if(typeof f==="function"&&!f.__dm){window.fsAll=function(){const r=f.apply(this,arguments);detailMore();return r};window.fsAll.__dm=1}});/* 文字の大きさを変えたときも */
+/* ★v1.0.2 AD：ボスの特徴の字が帯の分だけ高くなっても、「弱点：」の行は特徴のすぐ下に（重ならない） */
+function bossTxtFit(){try{const g=document.querySelector("#ui .gim.boss"),w=document.querySelector("#ui .weakt");if(g&&w){const y=g.offsetTop+g.offsetHeight;if(parseFloat(w.style.top)<y)w.style.top=y+"px"}}catch(e){}}
+{const f=window.renderBattle;if(typeof f==="function"){window.renderBattle=function(){const r=f.apply(this,arguments);detailMore();bossTxtFit();return r}}}
+addEventListener("load",()=>{const f=window.fsAll;if(typeof f==="function"&&!f.__dm){window.fsAll=function(){const r=f.apply(this,arguments);detailMore();bossTxtFit();return r};window.fsAll.__dm=1}});/* 文字の大きさを変えたときも */

@@ -31,5 +31,21 @@
   window.cdxWrap=function(){const v=document.querySelector("#rr2v");if(!v)return;const bar=v.querySelector(".cdxbar"),fl=v.querySelector(".cdxflt");if(!bar||!fl)return;
     v.classList.remove("cdx2");if(fl.scrollWidth<=fl.clientWidth+1)return;v.classList.add("cdx2");
     const top=56+58+4;[".cdxlist",".cdxdet"].forEach(s=>{const e=v.querySelector(s);if(e){e.style.top=top+"px";e.style.height=(352-top)+"px"}})};
+  /* ★v1.0.2 AD・シナリオ 2：設定の画面（文字「大」・小さい画面）で、いちばん下の行がボタンにかくれて見えなかった → 中の行を送れる印「▼ つづき」を出す（下まで送ると消える）。②の settings2 の行を足すあとで */
+  if(typeof RRHOOK==="object"&&RRHOOK.on)RRHOOK.on("screen",o=>{if(o.n!=="opts")return;try{const sc=document.querySelector("#modal .opscroll");if(!sc||sc.parentNode.querySelector(".opmore"))return;
+    const m=document.createElement("div");m.className="opmore";m.textContent="▼ つづき（上下に動かせます）";sc.after(m);
+    const up=()=>{m.classList.toggle("off",!(sc.scrollTop+sc.clientHeight<sc.scrollHeight-2))};sc.addEventListener("scroll",up,{passive:true});up();requestAnimationFrame(up)}catch(e){}});
+  /* ★v1.0.2 AD 3：キャラ選びの説明が枠に入らないとき（小さい画面・文字「大」）は「ねらい：…」の行を省く。車の名前は1行に入るまで字を縮める（80% まで） */
+  const csRoom=d=>{const R=d.getBoundingClientRect(),bs=[...d.parentNode.querySelectorAll("button")].map(b=>b.getBoundingClientRect()).filter(q=>q.top>=R.top&&q.bottom<=R.bottom+1&&q.left>=R.left-1);
+    return[...d.children].filter(e=>e.tagName!=="BUTTON").every(e=>{const q=e.getBoundingClientRect();if(!q.height)return true;if(q.bottom>R.bottom-2)return false;return!bs.some(b=>q.left<b.right&&b.left<q.right&&q.top<b.bottom&&b.top<q.bottom)})};
+  window.csFit=function(){try{const ln=document.querySelector("#ui .csdesc .csline"),d=ln&&ln.closest(".csdesc");if(ln){ln.style.maxHeight="";ln.classList.remove("csclamp");ln.style.removeProperty("-webkit-line-clamp");if(ln.scrollHeight>ln.clientHeight+1){
+      ln.style.maxHeight="none";if(!csRoom(d)){ln.style.maxHeight="";const parts=ln.innerHTML.split("<br>");if(parts.length>1&&/^ねらい/.test(parts[parts.length-1].replace(/<[^>]*>/g,""))){ln.innerHTML=parts.slice(0,-1).join("<br>");ln.classList.add("nonerai");ln.style.maxHeight="none";if(!csRoom(d))ln.style.maxHeight=""}
+      if(ln.scrollHeight>ln.clientHeight+1){/* それでも入らない（文字「大」で1行目だけで4行）：入る行数で止めて最後を「…」（行の途中で切れない） */const lh=parseFloat(getComputedStyle(ln).lineHeight)||18,n=Math.max(2,Math.floor((ln.clientHeight+1)/lh));ln.style.setProperty("-webkit-line-clamp",String(n));ln.classList.add("csclamp")}}}}
+    const car=document.querySelector("#ui .cscar");if(car){car.style.fontSize="";const w=car.clientWidth;if(w&&car.scrollWidth>w+1){const f=parseFloat(getComputedStyle(car).fontSize);let k=1;while(k>0.8&&car.scrollWidth>w+1){k-=0.05;car.style.fontSize=(f*k)+"px"}}}}catch(e){}};
+  W("renderCharSel",f=>function(){const r=f.apply(this,arguments);try{csFit();requestAnimationFrame(csFit)}catch(e){}return r});
+  /* ★v1.0.2 シナリオ 6：マップの点の名前が点の幅に入らないとき、字を縮めて入れる（75% まで）。名前は暗い札（css）なので、となりとくっついて読めない */
+  window.nlFit=function(){try{document.querySelectorAll("#ui .node .nl").forEach(e=>{e.style.fontSize="";const w=e.parentNode.clientWidth;if(!w||e.scrollWidth<=w)return;const f=parseFloat(getComputedStyle(e).fontSize);let k=1;while(k>0.75&&e.scrollWidth>w){k-=0.05;e.style.fontSize=(f*k)+"px"}})}catch(x){}};
+  W("showMap",f=>function(){const r=f.apply(this,arguments);try{nlFit()}catch(e){}return r});
+  addEventListener("load",()=>W("fsAll",f=>function(){const r=f.apply(this,arguments);try{if(window.SCREEN==="chars")csFit();if(window.SCREEN==="hub"&&window.hubLayout)hubLayout();if(window.SCREEN==="map")nlFit()}catch(e){}return r}));/* 文字の大きさを変えたときも */
   W("enterBattle",f=>function(){const r=f.apply(this,arguments);try{if(B&&(B.key==="hw_boss")&&!B.sim&&!(G&&G.fullAuto))SND.se("zankyou_enter")}catch(e){}return r});
 })();
