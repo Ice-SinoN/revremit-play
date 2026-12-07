@@ -14,7 +14,7 @@ for k,w in W.items():
   if v[k]!=w:R["ng"].append([k,v[k]])
 if not v["d0"].startswith("グリッチ +3。") or not v["d1"].startswith("グリッチ +5。"):R["ng"].append(["douke",v["d0"],v["d1"]])
 if not v["ch"].startswith("グリッチ 3 以上：") or "×1.7。" not in v["ch"]:R["ng"].append(["chain",v["ch"]])
-if v["old"]!=[10,13,26]:R["ng"].append(["v3.38 のまま",v["old"]])
+if v["old"]!=[9,13,22]:R["ng"].append(["v3.40 の数",v["old"]])  # ★v0.22.313
 R["errs"]=errs[:5]
 if errs:R["ng"].append(["errs",errs[:3]])
 print(json.dumps(R,ensure_ascii=False))

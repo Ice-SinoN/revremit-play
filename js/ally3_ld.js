@@ -577,6 +577,9 @@ const STEPS=[
   A3.cardSet("ku_og_denno",{v:7,vu:9,k:69,ku:92});
   A3.cardSet("ku_og_douke",{k:3,ku:5,fx:[["kGl","k"],["ogDouke","v"]],d:"グリッチ +{k}。トリックの書きかえを {v} つ選ぶ（グリッチ 10 はいらない）。"});
   A3.cardSet("f_ku_akaikusariwana",{d:"グリッチ 3 以上：グリッチ ×{v} ダメージ・次のアタック +グリッチ ×1.7。"})}],
+ ["v3.40 奥義をもう1段下げる（LD 11-216：黒曜の伏矢 10→9〈強化 15→13〉・朔夜 26→22〈38→32〉／金冠成駒はデザインの形の決め待ち）",()=>{
+  A3.cardSet("r_og_yumi",{v:9,vu:13});
+  A3.cardSet("l_og_tsuki",{v:22,vu:32})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
