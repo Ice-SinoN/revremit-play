@@ -284,7 +284,7 @@ A3.rinBowN=map=>{const C=CHARS.RIN;if(!C||!C.rule||!C.rule.bowPct)return;A3.T4.r
   Object.defineProperty(b,"top",{configurable:true,enumerable:true,get(){return q(top)},set(v){top=v}});Object.defineProperty(b,"tip",{configurable:true,enumerable:true,get(){return q(tip)},set(v){tip=v}})})};
 /* ★v3.29／v3.30 design 26-60：カードの1段（1枚ずつ・芯の数を1つ）。A3.card26_60(id,o)＝カードの数・文の書きかえ */
 A3.dFixRun=()=>{(A3._dFix||[]).forEach(([id,d,re,fl])=>{const c=CARDS[id];if(!c)return;if(fl)c.flav=fl;if(d)c.d=d;if(re&&!c.d.includes(re[1]||"\u0000"))c.d=(c.d||"").replace(re[0],re[1])})};/* ★v3.29 文の直しは、あとから入る文の埋めのあとにもう一度かける（ld の終わりで A3.dFixRun） */
-A3.cardSet=(id,o)=>{const c=CARDS[id];if(!c)return;if(o.fx)c.fx=o.fx;["v","vu","k","ku","gas","hr","c"].forEach(k=>{if(o[k]!=null)c[k]=o[k]});if(o.d||o.dRe||o.flav){(A3._dFix=A3._dFix||[]).push([id,o.d,o.dRe,o.flav]);A3.dFixRun()}if(o.lp!==undefined){if(o.lp)c.lp=o.lp;else delete c.lp}};
+A3.cardSet=(id,o)=>{const c=CARDS[id];if(!c)return;if(o.fx)c.fx=o.fx;["v","vu","k","ku","j","ju","gas","hr","c"].forEach(k=>{if(o[k]!=null)c[k]=o[k]});if(o.d||o.dRe||o.flav){(A3._dFix=A3._dFix||[]).push([id,o.d,o.dRe,o.flav]);A3.dFixRun()}if(o.lp!==undefined){if(o.lp)c.lp=o.lp;else delete c.lp}};
 if(typeof OPS!=="undefined")Object.assign(OPS,{
  ntShapesK:(x,v,k)=>{const sh=Object.values(B.skyLines||{}).filter(Boolean).length+Object.values(B.skyTris||{}).filter(Boolean).length,lit=A3.luna?A3.luna.lit():0;x.attack(sh*k+lit*v)},
  ntBow2n:(x,v)=>{x.attack(v);x.attack(v)},
@@ -294,7 +294,10 @@ if(typeof OPS!=="undefined")Object.assign(OPS,{
  dgKeepBow:(x,a)=>{A3.turnVal("dgBow",a);addLog(`この番、弓のアタック +${a}`)},/* ★v3.33 盤の外：駒はそのまま */
  ntRedCount:(x,v,k)=>{const n=(B.staff||[]).length;if(!n){addLog("音符がない");return}x.attack(Math.min(k,n*v),true)},/* ★v3.34 終夜楽章：音符を消さずに 数 ×v（最大 k） */
  kChainR:(x,k)=>{const a=Math.round((B.gl||0)*k);B.atkAdd=(B.atkAdd||0)+a;addLog(`鎖罠：次のアタック +${a}`)},/* ★v3.38 赤い鎖罠：グリッチ ×1.7（四捨五入） */
+ ogKomaN:(x,v,n)=>{if(A3.rin){B.piece="queen";B.pieceT=n;addLog(`金冠成駒：駒がクイーンに（残る番 ${n}）`);A3.se("rin_promote",{lv:4})}x.attack(4*v)},/* ★v3.41 金冠成駒：残る番を n に（n＝カードの j） */
  dgDemote:(x,a)=>{if(!B.piece){addLog("盤の外：駒がない");return}const PI=["rook","bishop","knight","queen"],k=PI.indexOf(B.piece),JP={rook:"ルーク",bishop:"ビショップ",knight:"ナイト",queen:"クイーン"};if(k<=0){B.piece=null;B.pieceT=0;addLog("駒を外した")}else{B.piece=PI[k-1];addLog(`駒を1段下げた：${JP[B.piece]}（残る番 ${B.pieceT}）`)}A3.turnVal("dgBow",a);addLog(`この番、弓のアタック +${a}`)}});/* ★v3.31 design 26-61：盤の外＝駒を1段下げる（ルークなら外す） */
+/* ★v3.41 design 26-67：金冠成駒の残る番はここ1か所（LD の下見で 1／2／3） */
+A3.T4.komaOgT=1;
 A3.kuroBoss=(mul,from)=>{A3.T4.kuroBoss=mul;A3.T4.kuroBossFrom=from||8;const r=CHARS.KURO&&CHARS.KURO.rule;if(!r)return;Object.defineProperty(r,"areaBossHp",{configurable:true,enumerable:true,get(){return typeof G!=="undefined"&&G&&(G.night||0)>=A3.T4.kuroBossFrom?A3.T4.kuroBoss:0},set(v){A3.T4.kuroBoss=v}})};
 A3.t4Sora=cap=>{A3.T4.soraTwo=1;A3.T4.soraTwoCap=cap||0;T4b("SORA","s_tempo",b=>{const ad=A3.T4.soraAdd2?2:3;b.top=`強音の上乗せ +${ad}・右の2つが同じ色でも強音`+(cap?`（1戦に${cap}回まで）`:"");b.tip=`強音の締めは音符1つにつき +${ad}。五線の右の2つが同じ色でも強音になる`+(cap?`（1戦に${cap}回まで）`:"")+"。"});
  if(!A3._t4s&&A3.notes){A3._t4s=1;const N=A3.notes,pf=N.pats,fn=N.fin;
@@ -580,6 +583,19 @@ const STEPS=[
  ["v3.40 奥義をもう1段下げる（LD 11-216：黒曜の伏矢 10→9〈強化 15→13〉・朔夜 26→22〈38→32〉／金冠成駒はデザインの形の決め待ち）",()=>{
   A3.cardSet("r_og_yumi",{v:9,vu:13});
   A3.cardSet("l_og_tsuki",{v:22,vu:32})}],
+ ["v3.42 奥義を上げる4枚をもう1段（LD 11-217：女王の詰み 12→14〈強化 17→20〉最大 92→106〈127→146〉・天墜星 6→7〈8→9〉最大 104→120〈138→159〉・美ら海線 7→8〈9→10〉最大 69→79〈92→106〉・夜想心拍 23→26〈35→40〉）",()=>{
+  A3.cardSet("r_og_kime",{v:14,vu:20,k:106,ku:146});
+  A3.cardSet("l_og_yozora",{v:7,vu:9,k:120,ku:159});
+  A3.cardSet("mi_og_kaigan",{v:8,vu:10,k:79,ku:106});
+  A3.cardSet("ku_og_kodou",{v:26,vu:40})}],
+ ["v3.43 金冠成駒の形（design 26-67 案B・LD 11-217：駒をクイーンにする所はそのまま・残る番を満タンから A3.T4.komaOgT〈1〉に・数 13→11〈強化 19→16〉・文 text-add 85章「（あと {j} 番、残る）」）",()=>{
+  const n=A3.T4.komaOgT;A3.cardSet("r_og_koma",{v:11,vu:16,j:n,ju:n,fx:[["ogKomaN","v","j"]],dRe:[/（残る番は満タン）/,"（あと {j} 番、残る）"]})}],
+ ["v3.44 金冠成駒で止める（LD 11-218：残る番 1 のまま・数 11→9〈強化 16→14〉）",()=>{A3.cardSet("r_og_koma",{v:9,vu:14})}],
+ ["v3.45 奥義を上げる4枚の最後の1段（LD 11-218：女王の詰み 14→16〈強化 20→23〉最大 106→122〈146→168〉・天墜星 7→8〈9→10〉最大 120→138〈159→183〉・美ら海線 8→9〈10→12〉最大 79→91〈106→122〉・夜想心拍 26→30〈40→46〉）",()=>{
+  A3.cardSet("r_og_kime",{v:16,vu:23,k:122,ku:168});
+  A3.cardSet("l_og_yozora",{v:8,vu:10,k:138,ku:183});
+  A3.cardSet("mi_og_kaigan",{v:9,vu:12,k:91,ku:122});
+  A3.cardSet("ku_og_kodou",{v:30,vu:46})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);

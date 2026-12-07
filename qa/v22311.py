@@ -12,7 +12,7 @@ with sync_playwright() as p:
     o.has=!!f;if(f){f({},1.7);o.add=B.atkAdd}return o}""")
   b.close()
 R["v"]=v
-W={"r_og_yumi":[9,13],"r_og_koma":[13,19],"l_og_tsuki":[22,32]}  # ★v0.22.313 ③ v3.40 で伏矢・朔夜をもう1段
+W={"r_og_yumi":[9,13],"r_og_koma":[9,14],"l_og_tsuki":[22,32]}  # ★v0.22.314 ③ v3.45 で成駒 9／14  # ★v0.22.313 ③ v3.40 で伏矢・朔夜をもう1段
 for k,w in W.items():
   if v[k]!=w:R["ng"].append([k,v[k]])
 if v["f_ku_akaikusariwana"][1]!=4 or "グリッチ ×1.7。" not in v["d"] or "グリッチ ×2。" in v["d"]:R["ng"].append(["chain",v["f_ku_akaikusariwana"],v["d"]])

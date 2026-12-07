@@ -2,7 +2,7 @@
 import sys,json,pathlib
 from playwright.sync_api import sync_playwright
 html=pathlib.Path(sys.argv[1]).resolve().as_uri();R={"ng":[]};errs=[]
-W={"r_og_yumi":[9,13],"l_og_tsuki":[22,32],"r_og_koma":[13,19],"r_og_kime":[12,17],"l_og_yozora":[6,8],"ku_og_douke":[2,3]}
+W={"r_og_yumi":[9,13],"l_og_tsuki":[22,32],"r_og_koma":[9,14],"r_og_kime":[16,23],"l_og_yozora":[8,10],"ku_og_douke":[2,3]}
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={"width":854,"height":480});pg.on("pageerror",lambda e:errs.append(str(e)))
   pg.goto(html);pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)
