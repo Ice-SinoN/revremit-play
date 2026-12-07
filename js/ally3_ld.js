@@ -568,6 +568,15 @@ const STEPS=[
   A3.cardSet("r_og_koma",{v:13,vu:19});
   A3.cardSet("l_og_tsuki",{v:26,vu:38});
   A3.cardSet("f_ku_akaikusariwana",{vu:4,fx:[["fzGlAtk","v"],["kChainR",1.7]],dRe:[/グリッチ ×2。/,"グリッチ ×1.7。"]})}],
+ ["v3.39 奥義を上げる6枚と夜宴道化（版B・LD 11-215・design 26-65／26-66：蒼天連拍 4→5〈6→7〉最大 64→74〈96→110〉・女王の詰み 10→12〈15→17〉最大 80→92〈110→127〉・天墜星 5→6〈7→8〉最大 90→104〈120→138〉・美ら海線 6→7〈8→9〉最大 60→69〈80→92〉・夜想心拍 20→23〈30→35〉・蝙蝠の檻 6→7〈8→9〉最大 60→69〈80→92〉・夜宴道化 打つとグリッチ +3〈強化 +5〉）／文（text-add v0.22.111 84章：赤い鎖罠・夜宴道化）",()=>{
+  A3.cardSet("s_og_kyouon",{v:5,vu:7,k:74,ku:110});
+  A3.cardSet("r_og_kime",{v:12,vu:17,k:92,ku:127});
+  A3.cardSet("l_og_yozora",{v:6,vu:8,k:104,ku:138});
+  A3.cardSet("mi_og_kaigan",{v:7,vu:9,k:69,ku:92});
+  A3.cardSet("ku_og_kodou",{v:23,vu:35});
+  A3.cardSet("ku_og_denno",{v:7,vu:9,k:69,ku:92});
+  A3.cardSet("ku_og_douke",{k:3,ku:5,fx:[["kGl","k"],["ogDouke","v"]],d:"グリッチ +{k}。トリックの書きかえを {v} つ選ぶ（グリッチ 10 はいらない）。"});
+  A3.cardSet("f_ku_akaikusariwana",{d:"グリッチ 3 以上：グリッチ ×{v} ダメージ・次のアタック +グリッチ ×1.7。"})}],
 ];
 /* "pending" の版（準備だけ）は、ALLY3_LD_STEP でその番号まで指したときだけ入る */
 const lim=Number.isInteger(globalThis.ALLY3_LD_STEP)?globalThis.ALLY3_LD_STEP:STEPS.reduce((a,s0,i)=>s0[2]==="pending"?a:i,0);
