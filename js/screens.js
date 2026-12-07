@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.314（β2）";
+const VERSION="v1.0";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -1080,3 +1080,13 @@ function cardNightLine(id,up){try{const f=CARDS[id]&&CARDS[id].nightFrom;if(!f||
 function winHeadFit(){try{const s=[...document.querySelectorAll("#ui .sign")].find(e=>e.querySelector(".h")&&/をたおした/.test(e.querySelector(".h").textContent));if(!s)return;const h=s.querySelector(".h");h.style.whiteSpace="nowrap";
   if(h.scrollWidth>h.clientWidth+1){s.style.left="110px";s.style.width="420px"}let f=parseFloat(getComputedStyle(h).fontSize)||12;while(h.scrollWidth>h.clientWidth+1&&f>9){f--;h.style.fontSize=f+"px"}}catch(e){}}
 ["showWinBody","ghostReward"].forEach(n=>{const f=window[n];if(typeof f!=="function")return;window[n]=function(){const r=f.apply(this,arguments);winHeadFit();setTimeout(winHeadFit,0);return r}});
+/* ★v1.0 BUG-95（QA 151-2）：戦闘の説明の窓（手札をタップ）で説明の文が入りきらないとき、デッキの画面と同じ「▼ つづき」を文の下の端に重ねる。
+   文の中を下まで動かすと消える。文字の大きさが変わった・窓の高さが変わったときも見なおす（BUG-82 と同じ形）。 */
+function detailMore(){try{const dt=document.querySelector("#ui .detail");if(!dt)return;const tx=dt.querySelector(".dtx");if(!tx)return;
+  let mo=dt.querySelector(".dtmore");if(!mo){mo=document.createElement("div");mo.className="dtmore";mo.textContent="▼ つづき（上下に動かせます）";dt.appendChild(mo)}
+  const up=()=>{if(!tx.isConnected)return;const more=tx.scrollTop+tx.clientHeight<tx.scrollHeight-2;mo.classList.toggle("on",more);if(more){mo.style.top=(tx.offsetTop+tx.clientHeight-14)+"px";mo.style.left=tx.offsetLeft+"px";mo.style.width=tx.clientWidth+"px"}};
+  tx.addEventListener("scroll",up,{passive:true});up();requestAnimationFrame(()=>requestAnimationFrame(up));
+  if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{if(!tx.isConnected){ro.disconnect();return}up()});ro.observe(tx);ro.observe(dt)}}catch(e){}}
+window.detailMore=detailMore;
+{const f=window.renderBattle;if(typeof f==="function"){window.renderBattle=function(){const r=f.apply(this,arguments);detailMore();return r}}}
+addEventListener("load",()=>{const f=window.fsAll;if(typeof f==="function"&&!f.__dm){window.fsAll=function(){const r=f.apply(this,arguments);detailMore();return r};window.fsAll.__dm=1}});/* 文字の大きさを変えたときも */

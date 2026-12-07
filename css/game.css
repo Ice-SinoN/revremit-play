@@ -701,3 +701,6 @@ button.lpbtn{display:inline-block;font-size:10px;padding:0 6px;margin-left:4px;v
 #ui > .wxleg.wrap .wxi{display:inline-block;max-width:100%;margin-right:.8em;vertical-align:top}
 #ui > .wxleg.wrap.tight{line-height:1.15}#ui > .wxleg.wrap.tight .wxi{display:inline;margin-right:.6em}
 #ui .sign.hidwin{padding-top:1px;padding-bottom:1px}#ui .sign.hidwin .small{line-height:11px}#ui .sign.hidwin .h{line-height:12px}#ui .sign.hidwin .commk{line-height:10px;vertical-align:top}/* ★v0.22.309 BUG-89 */
+/* ★v1.0 BUG-95：戦闘の説明の窓の「▼ つづき」（デッキの画面の .dkmore と同じ見た目） */
+#ui .detail .dtmore{display:none;position:absolute;height:14px;pointer-events:none;text-align:center;font:10px/14px 'PM10';color:var(--ink);background:linear-gradient(transparent,rgba(197,255,69,.9) 40%);z-index:1}
+#ui .detail .dtmore.on{display:block}

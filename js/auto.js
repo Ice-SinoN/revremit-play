@@ -1,11 +1,11 @@
 "use strict";
-/* ===== ★v0.22.11 オート戦闘（試遊用・★虎雪 18:45「微妙だったら消せばいい」）・設定の画面（★虎雪 19:06） =====
-   FEATURES.auto を false にすると、オートのボタン・設定のオートの行が丸ごと消える（ほかは何も変わらない）。
+/* ===== ★v0.22.11 オート戦闘・設定の画面（★虎雪 19:06） =====
+   ★v1.0 製品に残す（masterup 10・試遊用のフラグをやめた）。オートはいつも入る（FEATURES.auto は true のまま。遊ぶ人が切る口はない）。
    オート：戦闘の画面の「オート」で入／切。AI（js/bot.js の AUTOBOT＝QA のボットの写し・smart）がカードを選んでターンを進める。
      報酬・パーツ・ショップ・ガレージは手動のまま。早送り 1・2・4倍（モーションの速さ）。
    設定：戦闘・マップの「設定」。音量（BGM・効果音）・オートの早送りの初期値・全画面・つづける／タイトルへ／あきらめる。
      音量と早送りは端末に覚える（localStorage revremit_opts。セーブのスロットとは別）。 */
-const FEATURES={auto:true};
+const FEATURES={auto:true};/* ★v1.0 製品の機能（QA の auto2211 だけが false にして消えるのを見る） */
 const OPTS={bgm:0.55,se:0.9,engine:0.38,amb:0.4,speed:1};/* ★v0.22.64 audio-list 16章：engine・amb は別のつまみ */
 try{Object.assign(OPTS,JSON.parse(localStorage.getItem("revremit_opts")||"{}"))}catch(e){}
 function optsSave(){try{localStorage.setItem("revremit_opts",JSON.stringify(OPTS))}catch(e){}}

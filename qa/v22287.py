@@ -13,7 +13,7 @@ with sync_playwright() as p:
     o.mc=JSON.stringify((TEXT.ally3||{}).run||{}).match(/クロのミニベロ[^"]*/);o.ver=VERSION_NO();return o}""")
   R["v"]=v
   if v["full"]!=v["ver"]+"・"+"こゆき" or "エリア" in v["full"] or "試作" in v["full"]:R["ng"].append(["title_full",v["full"]])
-  if not v["beta"].endswith("・3エリア") or "試作" not in v["beta"]:R["ng"].append(["title_beta",v["beta"]])
+  if not v["beta"].endswith("・3エリア") or not v["beta"].startswith(v["ver"]):R["ng"].append(["title_beta",v["beta"]])  # ★v1.0 版の名前から「試作」がなくなった＝β の行は版の名前で始まる
   if "クロ" not in v["kuro"] and "KURO" not in v["kuro"]:R["ng"].append(["title_kuro",v["kuro"]])
   if v["car"]!="ミニベロ" or v["molton"]:R["ng"].append(["kuro_car",v["car"],v["molton"]])
   for k,w in [("j31","ミニベロの記録なら"),("op1","タイヤの小さな自転車"),("op7","ミニベロの記録が光"),("mc","ミニチャリ")]:

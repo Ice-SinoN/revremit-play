@@ -50,7 +50,7 @@ with sync_playwright() as p:
     newRunState("MT","KURO",[],null,{night:3});o.n3rows=G.map.length;newRunState("MT","KURO",[],null,{night:8});G.row=G.map.length-1;startBattleState("boss3");o.b3n8=B.e.maxhp;
     o.dev0=!!document.querySelector("#ui .anDev");return o}""")
   # ⑧ 開発用の入口
-  pg.evaluate("()=>{localStorage.setItem('rr_another_dev','1');G=null;B=null;showTitle()}")
+  pg.evaluate("()=>{window.RR_ANOTHER_DEV=1;G=null;B=null;showTitle()}")
   pg.wait_for_timeout(300)
   d=pg.evaluate("()=>({n:document.querySelectorAll('#ui .anDev .anDevB').length,labels:[...document.querySelectorAll('#ui .anDev .anDevB')].map(x=>x.textContent)})")
   pg.click("#ui .anDev .anDevB[data-a='A3']")
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     if pg.evaluate("window.SCREEN")=="map":break
     pg.mouse.click(427,300);pg.wait_for_timeout(250)
   d2=pg.evaluate("()=>({scr:window.SCREEN,an:G&&G.another,ch:G&&G.char,night:G&&G.night,areas:AREAS.map(a=>a.key),spr:['another_hb_quay','another_hw_long','another_wrecker'].map(k=>!!(SPR[k]&&!SPR[k].proc))})")
-  pg.evaluate("()=>localStorage.removeItem('rr_another_dev')")
+  pg.evaluate("()=>{delete window.RR_ANOTHER_DEV}")
   b.close()
 R["v"]={k:v.get(k) for k in ("b3n8","rlKind","tab","hp","zan","zan2","end1","best2","lose","prac","rep","chk","main","dev0","clone")};R["runs"]={A:{k:x[k] for k in ("night","another","areas","rows","face","mapRows")} for A,x in v["runs"].items()};R["dev"]=[d,d2,ok]
 for A,w in WANT.items():

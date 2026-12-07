@@ -2,7 +2,7 @@
 import sys,json,pathlib,re
 from playwright.sync_api import sync_playwright
 hp=pathlib.Path(sys.argv[1]).resolve();html=hp.as_uri();R={"ng":[]};errs=[]
-_m=re.search(r"v0\.22\.(\d+)",hp.name) or re.search(r"v0\.22\.(\d+)",(hp.parent/"js/screens.js").read_text(encoding="utf-8"));ver=int(_m.group(1))  # ★v0.22.293 play の index.html でも（版は js/screens.js から）
+_m=re.search(r"v0\.22\.(\d+)",hp.name) or re.search(r'const VERSION="[^"]*v0\.22\.(\d+)',(hp.parent/"js/screens.js").read_text(encoding="utf-8"));ver=int(_m.group(1)) if _m else 999  # ★v1.0 版の名前が v1.0 になった＝いちばん新しい扱い  # ★v0.22.293 play の index.html でも（版は js/screens.js から）
 want=min(77,72+ver-210);want=min(77,72+ver-210)
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))

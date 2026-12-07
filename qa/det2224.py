@@ -14,7 +14,7 @@ with sync_playwright() as p:
       r=pg.evaluate(f"""()=>{{newRunState('{mode}','{ch}',[]);G.row=1;startBattleState('kei');enterBattle();B.gas=9;B.gear={gear};B.rpm=1000;B.hand=[inst('{id}',true),inst('hyouga'),inst('slip')];S.sel=0;renderBattle();
         const d=document.querySelector('.detail');if(!d)return null;const r=d.getBoundingClientRect(),st=document.querySelector('#stage').getBoundingClientRect(),k=st.height/360;
         const btn=[...d.querySelectorAll('button')].map(x=>x.getBoundingClientRect()),tx=d.querySelector('.dtx');
-        const pv=[...d.children].filter(x=>!x.matches('button,.dtx')).map(x=>x.getBoundingClientRect());
+        const pv=[...d.children].filter(x=>!x.matches('button,.dtx,.dtmore'))/* ★v1.0 BUG-95 の ▼ は文の上に重ねる印（数えない） */.map(x=>x.getBoundingClientRect());
         const inside=q=>q.top>=r.top-0.5&&q.bottom<=r.bottom+0.5&&q.height>4;
         const bars=[...document.querySelectorAll('.barn')].map(x=>x.getBoundingClientRect());
         return{{n:btn.length,btnIn:btn.every(inside),pvIn:pv.every(inside),txScroll:tx.scrollHeight>tx.clientHeight+1,txH:tx.clientHeight/k,

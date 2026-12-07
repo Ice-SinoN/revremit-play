@@ -5,12 +5,12 @@
    - アナザーのランの終わり：本編の印（clearRec・nightMax・夜の解放・仲間・奥義・S ランクの数・ROAD LOG・夜のカード）には入れない。
      お金（ログ）と型のポイントは借りる夜と同じ。全クリアで profile.another.kuro の clear・best に印（練習はつけない）。
    - フルオート周回は出さない（入口はここだけ）。
-   - 開発用の入口（フラグ1つ）：URL に ?another_dev=1 ／ localStorage.rr_another_dev="1" ／ window.RR_ANOTHER_DEV=1 → タイトルの左下に「DEV A1・A2・A3」。
+   - 開発用の入口（QA の口だけ）：window.RR_ANOTHER_DEV=1 → タイトルの左下に「DEV A1・A2・A3」。★v1.0 で URL・localStorage の入口は切った（遊ぶ人には出ない）。
      QA・ボットは anotherDevStart("A1"[,"MT"]) を呼んでもよい。 */
 (function(){
 const W=(name,fn)=>{const f=window[name];if(typeof f!=="function")return;window[name]=fn(f)};
 const KEYS=()=>{const s=new Set(["KURO"]);Object.values(ANOTHER_KURO).forEach(a=>a.elite.concat(a.boss).forEach(k=>{s.add(k);const E=ENEMIES[k];if(E&&E.phase&&E.phase.art)s.add(E.phase.art)}));return[...s].filter(k=>typeof ART_SRC==="undefined"||ART_SRC[k])};/* ★v0.22.303 ボスと第2形態の絵も */
-function devOn(){try{if(window.RR_ANOTHER_DEV)return true;if(/[?&]another_dev=1\b/.test(location.search||""))return true;return localStorage.getItem("rr_another_dev")==="1"}catch(e){return false}}
+function devOn(){try{return!!window.RR_ANOTHER_DEV}catch(e){return false}}/* ★v1.0 製品：URL（?another_dev=1）と localStorage の入口は切った。QA・ボットだけが window.RR_ANOTHER_DEV=1 か anotherDevStart() を使う */
 window.anotherDevOn=devOn;
 
 /* アナザーのランを始める（開発用）：KURO・今のデッキ・今の解放のまま、借りる夜の番号で */
