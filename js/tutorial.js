@@ -75,7 +75,7 @@ function tutRender(){if(!window.TUTORIAL_ON)return;let el=document.getElementByI
   else if(rs.length)rs.forEach(r=>{h+=TUTP.frame&&TUTP.frame.urls?`<div class="tglow t9" ${at(r[0]-5,r[1]-5,r[2]+10,r[3]+10)}></div>`:`<div class="tglow" style="pointer-events:none" ${at(r[0]-2,r[1]-2,r[2]+4,r[3]+4)}></div>`});// free の段も光らせる（幕なし）
   const hit=y=>rs.some(r=>r[1]<y+76&&r[1]+r[3]>y),who=l[0],by=st.screen==="map"?10:!hit(136)?136:!hit(10)?10:136,/* 光る所（説明の小窓のボタンなど）に帯が重なるときは上へ */comm=TUTP.comm&&TUTP.comm.urls&&who==="MIO"?`<img class="px tcomm" src="${TUTP.comm.urls[0]}" ${at(84,by+6,24,24)}>`:"";
   h+=comm+`<div class="tband${who?"":" nar"}" ${at(110,by,420,76)} onclick="${waiting?"":"tutTap()"}"><div class="scname">${who?esc(TEXT.names[who]||"")+'<span class="small dim">　通信</span>':""}</div><div class="sctext">${esc(String(l[1]).replace(/<br>/g,"\n"))}</div>${waiting?"":'<div class="scnext small">▼</div>'}</div>
-   <button class="mini tskip" ${at(552,by===10?96:24,80,28)} onclick="tutSkip()">スキップ</button>`;
+   <button class="mini tskip" ${at(552,by===10||window.SCREEN==="battle"?96:24,80,28)} onclick="tutSkip()">スキップ</button>`;
   el.innerHTML=h;tutTick()}
 /* 部品のコマ送り（枠 400ms・矢印 160ms・通信 500ms） */
 function tutTick(){if(!window.TUTORIAL_ON){clearInterval(TUTS.tm);TUTS.tm=null;return}if(!TUTS.tm)TUTS.tm=setInterval(tutTick,80);const t=Date.now(),el=document.getElementById("tut");if(!el)return;

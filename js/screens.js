@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="試作 v0.22.308（β2）";
+const VERSION="試作 v0.22.309（β2）";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -411,7 +411,7 @@ function renderBattle(){if(G&&B&&!B.over&&!B.sim&&!G.duoLow&&G.hp>0&&G.hp<=G.max
   h+=B.hand.map((c,i)=>{const p=preview(c);const sel=S.sel===i;
     return cardSmall(c,{num:faceNumber(i,false),cost:costOf(c),gas:gasOf(c),gasNow:B.gas,band:inBand(c),modeMk:modeMark(c),wk:weakHit(c),cls:(p.ok?"":"no ")+(sel?"sel":""),vis:i<n-1&&!sel?stepX:0,
       attrs:`${at(L.hand.x+i*stepX,L.hand.y-(sel?L.hand.selUp:0))} onclick="clickCard(${i})" onpointerdown="cardLP(${i})" onpointerup="cardLPx()" onpointerleave="cardLPx()" onpointercancel="cardLPx()" ${locked?"disabled":""}`})}).join("");
-  if(S.wxNote&&Date.now()<S.wxNote.until)h+=`<div class="drvnote wxn" style="left:4px;top:194px;width:174px;position:absolute">${esc(S.wxNote.t)}</div>`;/* ★v0.22.157 描きなおしても1秒は残す */
+  if(S.wxNote&&Date.now()<S.wxNote.until&&!document.getElementById("ogcut"))h+=`<div class="drvnote wxn" style="left:4px;top:194px;width:174px;position:absolute">${esc(S.wxNote.t)}</div>`;/* ★v0.22.157 描きなおしても1秒は残す */
   h+=shiftTabs(n,stepX,locked);/* ★v0.22.95 design 14-3①：手札に「シフトできる」印 */
   // 選んだカードの説明と打ち方
   /* ★BUG-46（v0.22.23）：説明の窓の上の端は体力のバー・数字（y 82〜98）の下まで。入りきらない分はスクロール */
@@ -463,7 +463,7 @@ function drivePick(k){const T=TEXT.ui||{};if(B.over)return;if(busy())uiSkip();
 /* ★v0.22.158 text 34-2b：「夜霧《よぎり》」の《》はルビ／夜霧をタップで説明 */
 function rubyTxt(t){return esc(t).replace(/([^\s《》]+)《([^》]+)》/g,"<ruby>$1<rt>$2</rt></ruby>")}
 function yogiriHelp(){const U=TEXT.ui||{};SND.se("ui_ok");toast2(U.fog_map_help||"霧の夜は、マップの先が見えない。",80,3500)}
-function wxBlkNote(v){const T=TEXT.ui||{},t=(T.fog_buff||T.wx_fog_blk||"霧 防御 +{v}").replace("{v}",v);S.wxNote={t,until:Date.now()+1000};document.querySelectorAll("#ui .drvnote.wxn").forEach(e=>e.remove());const d=document.createElement("div");d.className="drvnote wxn";d.textContent=t;Object.assign(d.style,{left:"4px",top:"194px",width:"174px",position:"absolute"});const u=ui();if(u){u.appendChild(d);setTimeout(()=>{document.querySelectorAll("#ui .drvnote.wxn").forEach(e=>e.remove())},1000)}}
+function wxBlkNote(v){if(document.getElementById("ogcut"))return;/* ★v0.22.309 BUG-93：カットインの間は出さない（あとから来た霧の得の1行） */const T=TEXT.ui||{},t=(T.fog_buff||T.wx_fog_blk||"霧 防御 +{v}").replace("{v}",v);S.wxNote={t,until:Date.now()+1000};document.querySelectorAll("#ui .drvnote.wxn").forEach(e=>e.remove());const d=document.createElement("div");d.className="drvnote wxn";d.textContent=t;Object.assign(d.style,{left:"4px",top:"194px",width:"174px",position:"absolute"});const u=ui();if(u){u.appendChild(d);setTimeout(()=>{document.querySelectorAll("#ui .drvnote.wxn").forEach(e=>e.remove())},1000)}}
 function driveNote(k){const T=TEXT.ui||{},D=RULES.drive[k]||{},m0=atMultNow?atMultNow():D.mult,m=Number.isInteger(m0)?m0.toFixed(1):String(m0),g=driveGas(k);
   const t=T["drive_note_"+k]||(k==="eco"?`エコ：${g?`ガソリン +${g}・`:""}×${m}`:`スポーツ：×${m}・高回転まで`);
   document.querySelectorAll("#ui .drvnote").forEach(e=>e.remove());const d=document.createElement("div");d.className="drvnote";d.textContent=t;Object.assign(d.style,{left:"4px",top:"198px",width:"174px",position:"absolute"});const u=ui();if(u){u.appendChild(d);setTimeout(()=>d.remove(),1000)}}
@@ -491,7 +491,7 @@ function showWinBody(w){if(w.ghost){ghostReward(w);return}if(w.rank==="boss"&&S.
   /* ★背景 reward：ライト3つ（x 156・319・483）の下にカード、作業台の前にお金と「もらわない」 */
   let h=hud()+`<div class="sign" ${at(170,20,300,30)}><div class="h">${esc(w.name)} をたおした！${w.otk?"　<span class='gold'>ワンターンキル！</span>":""}</div><div class="small">${w.rank==="hidden"?"裏道のカードを開いた":"カードを1枚もらう（デッキに足す）"}</div></div>`;
   {const T=G.ticket,four=T&&T.k==="cardPick"&&!T.used&&w.rank!=="hidden";if(four)T.used=1;S.rewards=w.rank==="hidden"?[]:rewardOptions(w.rank,four?4:3);S.rewardUp=rewardUpRoll(S.rewards)}/* ★v0.22.230 design 26-24 *//* ★v0.22.65 整備チケット：最初の戦闘の報酬を4枚から */
-  if(w.rank==="hidden")h+=(w.hidCard?cardBig(w.hidCard,{art:true,cls:"lit",attrs:`${at(LAMP_X[1]-70,52,140,184)}`})+`<div class="sign" ${at(170,240,300,40)}><div class="h">裏道のカード「${esc(CARDS[w.hidCard].n)}」を開いた</div><div class="small"><span class="commk">通信</span>みお：${esc(TEXT.ui.hidden_win.replace(/<br>/g,""))}</div><div class="small">デッキに1枚入った（次のランからも報酬に出る）</div></div>`
+  if(w.rank==="hidden")h+=(w.hidCard?cardBig(w.hidCard,{art:true,cls:"lit",attrs:`${at(LAMP_X[1]-70,52,140,184)}`})+`<div class="sign hidwin" ${at(100,237,440,46)}><div class="h">裏道のカード「${esc(CARDS[w.hidCard].n)}」を開いた</div><div class="small"><span class="commk">通信</span>みお：${esc(TEXT.ui.hidden_win.replace(/<br>/g,""))}</div><div class="small">デッキに1枚入った（次のランからも報酬に出る）</div></div>`
     :`<div class="sign" ${at(170,120,300,40)}><div class="h">裏道のカードは全部開いている</div><div class="small">お金とログが多めに入る</div></div>`)+`<button class="main u9" ${at(484,300,120,32)} onclick="takeCard(null)">つぎへ</button>`;
   h+=S.rewards.map((id,i)=>{const x=S.rewards.length>3?30+i*148:LAMP_X[i]-70,u=!!(S.rewardUp&&S.rewardUp.has(id));return cardBig(id,{art:true,up:u,cls:"lit",attrs:`${at(x,52,140,184)} onclick="takeCard('${id}')"`})+(u?`<i class="upmk" ${at(x+120,55,16,16)}>＋</i>`:"")}).join("")/* ★v0.22.230 3択の札の右上に小さな「＋」 */+
    (w.rank==="hidden"?"":backBtn("もらわない","takeCard(null)"))+/* ★v0.22.1 BUG-30：裏道は「つぎへ」だけ */
@@ -788,7 +788,7 @@ function toggleFS(){const d=document.documentElement;
   if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
   const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"});
   Promise.resolve(p).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{toast2("全画面にできませんでした")})}
-function toast2(t,y,ms){const u=ui();if(!u)return;const d=document.createElement("div");d.className="toast2";d.textContent=t;Object.assign(d.style,{left:"200px",top:(y||300)+"px",width:"240px",position:"absolute"});u.appendChild(d);
+function toast2(t,y,ms){const u=ui();if(!u)return;const d=document.createElement("div");d.className="toast2";d.textContent=t;Object.assign(d.style,{left:"200px",top:(y||300)+"px",width:"240px",position:"absolute"});u.appendChild(d);u.querySelectorAll(".duo").forEach(x=>duoPlace(x));setTimeout(()=>u.querySelectorAll(".duo").forEach(x=>duoPlace(x)),60);/* ★v0.22.309 BUG-88：あとから出たみおの窓によける */
   /* ★v0.22.128 QA：戦闘では手札（y 246 から）にかけない・前の窓と重ねない（空いている所へ上にずらす） */
   if(window.SCREEN==="battle"){const H=d.offsetHeight||20,others=[...u.querySelectorAll(".toast2")].filter(e=>e!==d).map(e=>[e.offsetTop,e.offsetTop+e.offsetHeight]);
     let top=Math.min(y||300,246-H);const hit=tp=>others.some(([a,b])=>tp<b+2&&tp+H>a-2);
@@ -886,7 +886,7 @@ function modTab(){const op=charsOpen();if(S.modTab!=="N"&&!op.includes(S.modTab)
 function modList(p){const ch=modTab(),have=unlockedCards(p).filter(id=>CARDS[id]&&CARDS[id].own===ch&&modKind(id));
   const fz=ch==="N"?[]:Object.keys((p.codex&&p.codex.fuse)||{}).filter(id=>CARDS[id]&&CARDS[id].own===ch);return have.concat(fz).sort((a,b)=>"SKERC".indexOf(rarityOf(b))-"SKERC".indexOf(rarityOf(a))||CARDS[a].c-CARDS[b].c)}
 function renderMod(){const p=PRF();p.mods=p.mods||{};const L=modList(p);if(!L.includes(S.modSel))S.modSel=L[0]||null;const id=S.modSel,m=id?p.mods[id]||{lv:0}:null,inf=id?modInfo(id):null;
-  let h=`<div class="hdr" ${at(8,6,300,18)}>みおのラボ</div><div class="sign" ${at(330,26,190,30)}><div class="h">${itemIcon("money",24)} ログ ${p.log}</div></div>${backBtn("もどる","hubBack()")}${labTabs()}
+  let h=`<div class="hdr" ${at(8,6,300,18)}>みおのラボ</div><div class="sign" ${at(330,26,190,30)}><div class="h" style="display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:18px">${itemIcon("money",18).replace("height:18px","height:18px;margin:0")}<span style="margin:0;flex:none">ログ ${p.log}</span></div></div>${backBtn("もどる","hubBack()")}${labTabs()}
    <div class="sign" ${at(8,26,300,328)}></div><div class="modtabs" ${at(12,30,292,22)}>${["N"].concat(charsOpen()).map(k=>`<button class="u9${modTab()===k?" main":""}" onclick="S.modTab='${k}';S.modSel=null;SND.se('ui_ok');renderLab()">${esc(k==="N"?"共通":TEXT.names[k]||k)}</button>`).join("")}</div><div class="small dim" ${at(16,54,284)}>改造できるカード（開いたカードだけ）</div><div class="scroll grid1" id="mdl" ${at(14,68,288,282)}>`+
    L.map(x=>{const q=p.mods[x],lv=q&&q.lv||0;return `<button class="u9 lrow${x===id?" main":""}" onclick="S.modSel='${x}';renderLab()"><span class="ln">${esc(CARDS[x].n)}</span><span class="small dim"> ${RARITY_JP[rarityOf(x)]}</span><span class="lp ${lv?"gold":"dim"}">${lv?`改造 ${lv}／2${q.br?"・"+q.br:""}`:"改造なし"}</span></button>`}).join("")+`</div>`;
   if(id){MOD_PREVIEW=m.lv?{[id]:m}:null;h+=cardBig(id,{art:true,attrs:at(322,92,120,170)});MOD_PREVIEW=null;
@@ -908,7 +908,7 @@ function modAsk(id,lv,br){const p=PRF(),m=p.mods[id]||{lv:0,spent:0},n=CARDS[id]
   S.modGo=()=>{closeModal();go();SAVE.auto&&SAVE.auto();renderLab()};SND.se("ui_ok");
   modal(`<div class="h">${q}</div><div class="row"><button class="main" onclick="S.modGo()">${lv===0?"もどす":lv===3?"変える":"改造する"}</button><button onclick="closeModal()">やめる</button></div>`)}
 function renderLab(){if(S.labTab==="mod"){renderMod();return}const p=PRF(),have=new Set(unlockedCards(p)),sel=S.labSel,pr=(UNLOCK.shop.find(x=>x[0]===sel)||[])[1];
-  ui().innerHTML=`<div class="hdr" ${at(8,6,300,18)}>みおのラボ</div><div class="sign" ${at(330,26,190,30)}><div class="h">${itemIcon("money",24)} ログ ${p.log}</div></div>
+  ui().innerHTML=`<div class="hdr" ${at(8,6,300,18)}>みおのラボ</div><div class="sign" ${at(330,26,190,30)}><div class="h" style="display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:18px">${itemIcon("money",18).replace("height:18px","height:18px;margin:0")}<span style="margin:0;flex:none">ログ ${p.log}</span></div></div>
   ${backBtn("もどる","hubBack()")}${labTabs()}<div class="sign" ${at(8,26,300,260)}></div>
   <div class="small" ${at(16,32,284)}><span class="nmtag">みお</span>ロガーに残った記録から、カードを作れます……！</div>`+
   UNLOCK.shop.map(([id,price],i)=>{const d=CARDS[id],own=have.has(id);return `<button class="u9 lrow${sel===id?" main":""}" ${at(16,52+i*38,284,35)} onclick="S.labSel='${id}';renderLab()"><span class="ln">${esc(d.n)}</span><span class="small dim"> ${RARITY_JP[d.r]}</span><span class="lp ${own?"dim":p.log>=price?"gold":"ngc"}">${own?"解放ずみ":"ログ "+price}</span></button>`}).join("")+
@@ -1015,8 +1015,19 @@ function duoShow(sc){try{if((typeof OPTS!=="undefined"&&OPTS.banter===false)||wi
   const [a,b]=(bn?TB:T)[key],nm=c=>(TEXT.names&&TEXT.names[c])||c,face=`assets/c2/ui/c2/charsel/revremit_ui_charsel_face_${ak}.png`,bt=window.SCREEN==="battle",y=bt?186:window.SCREEN==="win"?20:282;/* ★v0.22.134 QA：報酬の画面は上（お金の行にかけない） */
   document.querySelectorAll("#ui .duo").forEach(e=>e.remove());const d=document.createElement("div");d.className="duo";Object.assign(d.style,{left:"184px",top:y+"px",width:"272px",position:"absolute"});
   d.innerHTML=`<div class="dl me"><b>${esc(nm(G.char))}</b>${esc(a).replace(/\n/g,"<br>")}</div><div class="dl al">${artHave(face)?`<img class="px" src="${artURL(face)}" alt="">`:""}<div><span class="commk">通信</span><b>${esc(nm(al))}</b><br>${esc(b).replace(/\n/g,"<br>")}</div></div>`;
-  d.onclick=ev=>{ev.stopPropagation();d.remove()};const u=ui();if(!u)return;u.appendChild(d);if(bt&&d.offsetTop+d.offsetHeight>246)d.style.top=Math.max(40,246-d.offsetHeight)+"px";if(window.SCREEN==="win"){d.classList.add("win");const H=d.offsetHeight;d.style.top=(H>44?282-H:Math.max(286,359-H))+"px"}/* ★v0.22.138 BUG-57：4行のときは「お金 +n」の枠の上へ *//* ★v0.22.136 QA：報酬の画面は下のはし（見出しにも、お金の行にもなるべくかけない） */
+  d.onclick=ev=>{ev.stopPropagation();d.remove()};const u=ui();if(!u)return;u.appendChild(d);if(window.SCREEN==="win")d.classList.add("win");duoPlace(d);setTimeout(()=>duoPlace(d),0)/* ★v0.22.138 BUG-57：4行のときは「お金 +n」の枠の上へ *//* ★v0.22.136 QA：報酬の画面は下のはし（見出しにも、お金の行にもなるべくかけない） */
   try{SND.se("comm_blip")}catch(e){}const ms=(typeof OPTS!=="undefined"&&OPTS.bspd===2)?2000:3500;setTimeout(()=>d.remove(),ms)}catch(e){}}
+/* ★v0.22.309 BUG-88：掛け合いの吹き出しの置き場所。画面の部品（報酬の「お金 +n」・マップのマスの名前と絵・戦闘のみおの窓や手札）と重ならない所を、
+   置ける高さ（4px おき）と左右（中・右・左）からえらぶ（重なりがいちばん少ない所・同じなら前の置き場所に近い所）。報酬の画面で入らなければ字を小さくしてもう一度 */
+function duoPlace(d){try{const u=ui();if(!u||!d.isConnected)return;const R=u.getBoundingClientRect(),k=R.width/640||1,rr=e=>{const r=e.getBoundingClientRect();return{l:(r.left-R.left)/k,t:(r.top-R.top)/k,r:(r.right-R.left)/k,b:(r.bottom-R.top)/k}};
+  const sc=window.SCREEN,bt=sc==="battle",win=sc==="win";
+  const av=[...u.children].filter(e=>e!==d&&!e.classList.contains("tap")&&!e.classList.contains("duo")&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden").map(rr).filter(r=>r.r-r.l>2&&r.b-r.t>2&&(r.r-r.l)*(r.b-r.t)<640*360*0.4)
+    .concat([...u.querySelectorAll(".nl,.toast,.toast2,.node,.gain,.cs,.end,.cards")].filter(e=>e.getClientRects().length).map(e=>Object.assign(rr(e),{w:e.matches(".nl,.toast,.toast2,.gain,.cs,.end")?1000:1})));
+  const fit=()=>{const W=d.offsetWidth,H=d.offsetHeight,def=bt?186:win?282-H:282,xs=[184,640-W-4,4];let best=null;
+    const yMax=bt?Math.max(40,246-H):360-H-1;/* 戦闘は手札の帯（y246）より上 */for(const x of xs)for(let y=24;y<=yMax;y+=4){let o=0;for(const a of av){const w=Math.min(x+W,a.r)-Math.max(x,a.l),h=Math.min(y+H,a.b)-Math.max(y,a.t);if(w>0&&h>0)o+=w*h*(a.w||1)}
+      const sc2=o*100+Math.abs(y-def)+(x===184?0:40);if(!best||sc2<best.s)best={s:sc2,o,x,y}}
+    d.style.left=best.x+"px";d.style.top=best.y+"px";return best.o};
+  if(fit()>0&&win&&!d.classList.contains("cmp")){d.classList.add("cmp");fit()}}catch(e){}}
 /* ★v0.22.137 ライバルのゴースト（design 10-17-2）：見た目＝そのキャラの戦闘の絵を左右反転し、薄紫〜灰に寄せて1ドットの薄紫の縁。新しい絵は要らない */
 function ghostSpr(ch){const k="ghost_"+ch;if(SPR[k]&&!SPR[k].proc)return;const S0=SPR[ch];if(!S0||S0.proc)return;
   const T=S0.tags,pickT=(...ns)=>ns.map(n=>T[n]).find(Boolean)||T.stand||[0,0],use={stand:pickT("idle","stand"),atk:pickT("atk_l","atk_h","atk"),hit:pickT("hit")};
@@ -1064,3 +1075,8 @@ function outOfRun(){return typeof window!=="undefined"&&!!window.SCREEN&&!RUN_SC
 function nightFromTxt(n,x){const U=TEXT.ui||{};return x==null?(U.night_from_only||"（NIGHT {n} から）").replace("{n}",n):(U.night_from||"（NIGHT {n} から {x}）").replace("{n}",n).replace("{x}",x)}
 /* カードの説明の下の1行（CARDS[id].nightFrom＝{n,x,xu}）。ランの中では出さない */
 function cardNightLine(id,up){try{const f=CARDS[id]&&CARDS[id].nightFrom;if(!f||!outOfRun())return"";const U=TEXT.ui||{};return`<div class="small dim nfl">${esc((U.night_from_line||"NIGHT {n} から：{x}").replace("{n}",f.n).replace("{x}",up&&f.xu!=null?f.xu:f.x))}</div>`}catch(e){return""}}
+/* ★v0.22.309 BUG-94：勝ちの画面の見出し「〇〇をたおした！　ワンターンキル！」は1行のまま（文字「大」でも上の帯にかけない）。
+   入らないときは札を左右に広げ（110〜530・右の「もらわない」にはかけない）、それでも入らなければ字を 1px ずつ小さく（9px まで） */
+function winHeadFit(){try{const s=[...document.querySelectorAll("#ui .sign")].find(e=>e.querySelector(".h")&&/をたおした/.test(e.querySelector(".h").textContent));if(!s)return;const h=s.querySelector(".h");h.style.whiteSpace="nowrap";
+  if(h.scrollWidth>h.clientWidth+1){s.style.left="110px";s.style.width="420px"}let f=parseFloat(getComputedStyle(h).fontSize)||12;while(h.scrollWidth>h.clientWidth+1&&f>9){f--;h.style.fontSize=f+"px"}}catch(e){}}
+["showWinBody","ghostReward"].forEach(n=>{const f=window[n];if(typeof f!=="function")return;window[n]=function(){const r=f.apply(this,arguments);winHeadFit();setTimeout(winHeadFit,0);return r}});

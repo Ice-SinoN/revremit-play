@@ -233,7 +233,7 @@ button.sub{padding:0;line-height:12px}
 .bstrip{background:linear-gradient(rgba(10,8,18,.78),rgba(10,8,18,.62));box-shadow:inset 0 -1px 0 0 rgba(255,64,64,.5);pointer-events:none}
 .ename.boss{text-align:left}
 .gim.boss{background:none;padding:0;white-space:nowrap;line-height:11px;text-shadow:1px 1px 0 #000}
-.barn.ra{text-align:right}
+.barn.ra{text-align:right;white-space:nowrap}
 /* ★v0.16：デッキ・ガレージ・休憩・リザルト・入れ替え */
 .grid1{display:flex;flex-direction:column;gap:3px}
 .grid1 .dr{min-height:28px}.grid1 .mc{min-height:30px;width:100%}
@@ -634,7 +634,7 @@ button.lpbtn{display:inline-block;font-size:10px;padding:0 6px;margin-left:4px;v
 
 .bmode .dimg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .bmode.pic b{z-index:1}
-.duo.win{padding:1px 4px;line-height:11px}.duo.win .dl.al{margin-top:1px;padding-top:1px}.duo.win .dl.al img{width:20px;height:20px;flex-basis:20px}
+.duo.win{padding:1px 4px;line-height:11px}.duo.cmp{font-size:9px;line-height:10px}.duo.cmp .dl.al img{width:16px;height:16px;flex-basis:16px}/* ★v0.22.309 BUG-88 */.duo.win .dl.al{margin-top:1px;padding-top:1px}.duo.win .dl.al img{width:20px;height:20px;flex-basis:20px}
 .bmadd{font:10px "PM12B";line-height:11px;color:#b6ff3a;text-align:center;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;pointer-events:none}
 .bmode *{pointer-events:none}
 
@@ -700,3 +700,4 @@ button.lpbtn{display:inline-block;font-size:10px;padding:0 6px;margin-left:4px;v
 #ui > .wxleg.wrap{white-space:normal;overflow:visible;height:auto!important;line-height:1.25;z-index:3}
 #ui > .wxleg.wrap .wxi{display:inline-block;max-width:100%;margin-right:.8em;vertical-align:top}
 #ui > .wxleg.wrap.tight{line-height:1.15}#ui > .wxleg.wrap.tight .wxi{display:inline;margin-right:.6em}
+#ui .sign.hidwin{padding-top:1px;padding-bottom:1px}#ui .sign.hidwin .small{line-height:11px}#ui .sign.hidwin .h{line-height:12px}#ui .sign.hidwin .commk{line-height:10px;vertical-align:top}/* ★v0.22.309 BUG-89 */
