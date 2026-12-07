@@ -1,5 +1,5 @@
 # ★v1.0（masterup 10）：版の名前・開発用の入口を切った・古い合成カードの絵12枚を外した・オートは製品・BUG-95 戦闘の説明の窓の「▼ つづき」。python qa/v100.py <html>
-import sys,json,pathlib
+import sys,json,pathlib,re
 from playwright.sync_api import sync_playwright
 hp=pathlib.Path(sys.argv[1]).resolve();html=hp.as_uri();R={"ng":[]};errs=[]
 OLD="f_k_kouranzenkai f_k_ookaminooofuri f_k_souhatsugiri f_ku_nukemichinokoumori f_ku_shoukyuushi f_ku_uranokaraburi f_l_getsureiuchi f_mi_naminokaigansen f_mi_saitekiobiuchi f_mi_sangonoshiokaze f_r_ittesaki f_r_tsumenoisshi".split()
@@ -15,7 +15,7 @@ with sync_playwright() as p:
   v=pg.evaluate("""()=>{G=null;B=null;showTitle();return{ver:VERSION,no:VERSION_NO(),title:document.title,dev:anotherDevOn(),anDev:!!document.querySelector('#ui .anDev'),og:!!(window.DBG&&DBG.ogAll),
     line:(document.querySelector('#ui .logo .t3')||{}).textContent||'',auto:FEATURES.auto}}""")
   R["v"]=v
-  if v["ver"]!="v1.0" or v["no"]!="v1.0" or "v1.0" not in v["title"] or "試作" in v["title"]:R["ng"].append(["ver",v["ver"],v["title"]])
+  if not re.fullmatch(r"v1\.0(\.\d+)?",v["ver"]) or v["no"]!=v["ver"] or v["ver"] not in v["title"] or "試作" in v["title"]:R["ng"].append(["ver",v["ver"],v["title"]])  # ★v1.0.1 v1.0.x もR["ng"].append(["ver",v["ver"],v["title"]])
   if v["dev"] or v["anDev"]:R["ng"].append(["another dev open",v["dev"],v["anDev"]])
   if v["og"]:R["ng"].append(["dbg=ogall works"])
   if not v["auto"]:R["ng"].append(["auto off"])

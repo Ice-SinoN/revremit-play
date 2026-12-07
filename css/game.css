@@ -704,3 +704,9 @@ button.lpbtn{display:inline-block;font-size:10px;padding:0 6px;margin-left:4px;v
 /* ★v1.0 BUG-95：戦闘の説明の窓の「▼ つづき」（デッキの画面の .dkmore と同じ見た目） */
 #ui .detail .dtmore{display:none;position:absolute;height:14px;pointer-events:none;text-align:center;font:10px/14px 'PM10';color:var(--ink);background:linear-gradient(transparent,rgba(197,255,69,.9) 40%);z-index:1}
 #ui .detail .dtmore.on{display:block}
+/* ★v1.0.1 BUG-96 ガレージの型 5列（10人）：名前と型の名前を1行ずつ・はみ出しは「…」 */
+#ui .hubb.hubt.hubt5{padding:2px 6px;overflow:hidden}#ui .hubb.hubt.hubt5 b{white-space:nowrap}#ui .hubb.hubt.hubt5>*{flex-shrink:0}#ui .hubb.hubt.hubt5 .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+/* ★v1.0.1 図鑑のキャラの札：はみ出すときは2段に折り返す（数・全体・届けたは2段目の右へ） */
+#rr2v.cdx2 .cdxbar{height:58px!important;flex-wrap:wrap;align-content:flex-start;row-gap:2px;column-gap:2px}
+#rr2v.cdx2 .cdxflt{display:contents}
+#rr2v.cdx2 .cdxr{margin-left:4px}

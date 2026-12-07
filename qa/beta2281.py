@@ -32,7 +32,7 @@ with sync_playwright() as p:
     if R[f"after{vw}"]!=["title",True]:R["ng"].append([vw,"after",R[f"after{vw}"]])
     pg.evaluate("showHub()");hb=pg.evaluate("[...document.querySelectorAll('#ui button')].some(b=>/正式版の予告/.test(b.textContent))");hov=pg.evaluate(OV)
     pg.evaluate("showBetaEnd(()=>showHub(),true)");pg.wait_for_timeout(600);pg.evaluate("betaEndGo()");back=pg.evaluate("SCREEN")
-    if not hb or back!="hub" or any(hov.values()):R["ng"].append([vw,"hub",hb,back,hov])
+    if hb or back!="hub" or any(hov.values()):R["ng"].append([vw,"hub",hb,back,hov])  # ★v1.0.1 BUG-97 ガレージの「正式版の予告」は消した（ないのが正しい）
     # ★v0.22.143 E13：夜をえらぶ画面は消した。β は準備の画面で NIGHT 4 より上へ進めない
     nl=pg.evaluate("()=>{PRF().unlock.nightMax=11;PRF().night=4;S.flow={mode:'MT'};showReady();readyNight(1);return [typeof showNights,PRF().night,window.SCREEN]}")
     if nl!=["undefined",4,"runok"]:R["ng"].append([vw,"nights",nl])

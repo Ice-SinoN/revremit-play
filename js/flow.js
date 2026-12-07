@@ -162,7 +162,7 @@ function showHub(){S.hubOpen=true;setScreen("hub");setScene("dim");setBg("garage
    B(428,62,196,66,"みおのラボ",`ログ ${p.log||0}・カードを開く／改造`,"showLab()")+
    `<div class="hubsec" ${at(20,138,600,30)}><b>型（スキルツリー）</b><span class="small dim">　キャラごとに型のメモ3つ。ランの前の「型をえらぶ」と同じもの</span></div>`+
    op.map((c,i)=>B(16+i*152,170,146,52,`${esc(TEXT.names[c]||c)}の型`,`「${esc(treeName(c))}」<br>ポイント ${(treeData(c).pts||0)-treeSpent(treeData(c).presets[treeData(c).cur||0].lv)}`/* ★v0.22.154 QA：文字「大」ではみ出すので2行 */,`S.treeHub=true;S.treeCh='${c}';showTree()`,"hubt")).join("")+
-   B(222,240,196,56,esc(BETA_TXT.noticeHead),"","showBetaEnd(()=>showHub(),true)")+(typeof showCodex==="function"?B(16,240,196,56,"図鑑",typeof cdxPct==="function"&&typeof cdxAll==="function"?`${cdxPct(cdxAll())}%`:"","showCodex('card','title')"):"");
+   /* ★v1.0.1 BUG-97：「正式版の予告」のボタンはマスターで消した（窓口の決め） */(typeof showCodex==="function"?B(16,240,196,56,"図鑑",typeof cdxPct==="function"&&typeof cdxAll==="function"?`${cdxPct(cdxAll())}%`:"","showCodex('card','title')"):"");
   ui().innerHTML=h}
 /* ミニカーの保管庫：一覧（新しい順）・右に中身（mcDetail）・処分（確認あり） */
 function showMcBox(){setScreen("mcbox");setScene("dim");setBg("garage");closeModal();const mc=loadMinicars().slice().reverse();S.mcbox=mc;if(!mc.some(m=>m.id===S.mcboxSel))S.mcboxSel=mc[0]&&mc[0].id;
