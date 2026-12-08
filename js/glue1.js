@@ -47,5 +47,15 @@
   window.nlFit=function(){try{document.querySelectorAll("#ui .node .nl").forEach(e=>{e.style.fontSize="";const w=e.parentNode.clientWidth;if(!w||e.scrollWidth<=w)return;const f=parseFloat(getComputedStyle(e).fontSize);let k=1;while(k>0.75&&e.scrollWidth>w){k-=0.05;e.style.fontSize=(f*k)+"px"}})}catch(x){}};
   W("showMap",f=>function(){const r=f.apply(this,arguments);try{nlFit()}catch(e){}return r});
   addEventListener("load",()=>W("fsAll",f=>function(){const r=f.apply(this,arguments);try{if(window.SCREEN==="chars")csFit();if(window.SCREEN==="hub"&&window.hubLayout)hubLayout();if(window.SCREEN==="map")nlFit()}catch(e){}return r}));/* 文字の大きさを変えたときも */
+  /* ★v1.0.6 ★虎雪 12-08 16:24「いつも ふつう 足して」：設定の「奥義の演出」に3つ目「いつも ふつう」（同じランの2回目からも、毎回カットイン → 12コマ）。
+     「ふつう」（2回目から自動で短く）が初期値のまま。値はセーブ（profile.ogFxAlways・引き継ぎコードにも入る）と端末（OPTS.ogAlways・セーブがないとき）の両方に。
+     「短く」は今までどおり OPTS.ogFx="short"。フルオート周回は今までどおり出さない（anim.js ogQuiet）。②の settings2 の行を外から3つにする */
+  window.ogAlways=function(){try{const p=SAVE.cur&&SAVE.cur.profile;if(p&&p.ogFxAlways!=null)return!!p.ogFxAlways}catch(e){}return!!OPTS.ogAlways};
+  window.ogFxMode=function(){return OPTS.ogFx==="short"?"short":ogAlways()?"always":"full"};
+  window.ogFxSet=function(v){OPTS.ogFx=v==="short"?"short":"full";const a=v==="always"?1:0;OPTS.ogAlways=a;try{const p=SAVE.cur&&SAVE.cur.profile;if(p){p.ogFxAlways=a;SAVE.auto()}}catch(e){}optsSave();try{SND.se("ui_ok")}catch(e){}renderOpts()};
+  if(typeof RRHOOK==="object"&&RRHOOK.on)RRHOOK.on("screen",o=>{if(o.n!=="opts")return;try{const row=[...document.querySelectorAll("#modal .oprow")].find(r=>/^奥義の演出/.test((r.firstElementChild||{}).textContent||""));if(!row)return;
+    const bx=row.querySelector(".opbtns");if(!bx||bx.dataset.og3)return;const m=ogFxMode();bx.dataset.og3=1;bx.classList.add("og3");
+    bx.innerHTML=[["full","ふつう"],["always","いつも ふつう"],["short","短く"]].map(([v,n])=>`<button class="${m===v?"main":""}" data-og="${v}" onclick="ogFxSet('${v}')">${n}</button>`).join("");
+    const note=[...document.querySelectorAll("#modal .small.dim.rr2opt")].find(e=>e.textContent.includes("奥義の「短く」"));if(note&&!note.dataset.og3){note.dataset.og3=1;note.textContent=note.textContent.replace("奥義の「短く」はカットインだけ（2回目からはいつも短く）。","奥義の「ふつう」は2回目から短く、「いつも ふつう」は毎回カットインと12コマ、「短く」はカットインだけ。")}}catch(e){}});
   W("enterBattle",f=>function(){const r=f.apply(this,arguments);try{if(B&&(B.key==="hw_boss")&&!B.sim&&!(G&&G.fullAuto))SND.se("zankyou_enter")}catch(e){}return r});
 })();

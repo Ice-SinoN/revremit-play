@@ -115,7 +115,7 @@ function mShift(g,sub){const f=FIST(),at=G&&G.mode==="AT";sub=sub||[];return{d:1
 /* ★v0.22.102 奥義の演出（design 10-15-3・10-15-4）。フルオートは出さない（音もなし）。同じランで2回目から・設定 OPTS.ogFx==="short" は「短く」（カットインだけ 0.6秒）。タップで飛ばす。戦闘の速さはアニメの速さのとおり */
 function ogQuiet(){return !!((typeof FARM!=="undefined"&&FARM&&FARM.on)||(G&&G.fullAuto))}
 function mOugi(e,D){if(ogQuiet()||!D.og)return[];const A0=(typeof OUGI_ART!=="undefined"&&OUGI_ART[D.og])||{},T=(typeof TEXT!=="undefined"&&TEXT.og&&TEXT.og[D.og])||{};
-  G.ogSeen=G.ogSeen||{};const short=(typeof OPTS!=="undefined"&&OPTS.ogFx==="short")||!!G.ogSeen[e.id];G.ogSeen[e.id]=1;
+  G.ogSeen=G.ogSeen||{};const short=(typeof OPTS!=="undefined"&&OPTS.ogFx==="short")||(!!G.ogSeen[e.id]&&!(typeof ogAlways==="function"&&ogAlways()));G.ogSeen[e.id]=1;/* ★v1.0.6「いつも ふつう」：2回目からも短くしない */
   const gold=(()=>{try{return !!(PRF().ogGold||{})[e.id]}catch(x){return false}})(),who=String(D.own||"yuki").toLowerCase(),sprK=A0.spr&&SPR[A0.spr]&&!SPR[A0.spr].proc?A0.spr:null;
   const skip=function(){if(A.ogSkip)this.t=this.d};A.ogSkip=false;
   const st=[{d:short?600:800,on(){ogCutShow(A0,D,T,gold);SND.se("og_cutin",{who});try{AUDIO.bgmDuck&&AUDIO.bgmDuck(short?.6:2,.3)}catch(x){}},up:skip,end(){ogCutHide()}}];
