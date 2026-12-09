@@ -66,15 +66,20 @@
      絵：graphics\ui\c2\mark\ → assets/c2/ui/c2/mark/revremit_mark_<名前>.png（MARK_ART）。ART_HAVE にあれば絵、なければ仮の形（1色＋暗い縁1ドット）。 */
   const MK={a:1,hideT:0,last:0,box:null,cv:null,bb:new WeakMap(),st:{},
     /* 置く場所の表（graphics\ui\c2\mark\revremit_mark_parts.json）。読めるまでは同じ中身の写し */
-    parts:{staff:[256,300],note:[72,144],slots:[[38,120],[94,120],[150,120],[206,120],[38,274],[94,274],[150,274],[206,274]],note_anchor:[30,117],rin_piece:[256,256],rin_dot:[24,24],rin_dot_slots:[[98,238],[128,238],[158,238]]}};window.MARK=MK;
-  try{fetch("assets/c2/ui/c2/mark/revremit_mark_parts.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.slots&&j.rin_dot_slots)Object.assign(MK.parts,j)}).catch(()=>{})}catch(e){}
+    parts:{staff:[256,300],note:[72,144],slots:[[38,120],[94,120],[150,120],[206,120],[38,274],[94,274],[150,274],[206,274]],note_anchor:[30,117],rin_piece:[256,256],rin_dot:[24,24],rin_dot_slots:[[98,238],[128,238],[158,238]],
+      luna_moon:[256,256],luna_star:[48,48],luna_dot:[16,16],luna_cells:[[40,40],[128,40],[216,40],[40,128],[128,128],[216,128],[40,216],[128,216],[216,216]],kuro_glitch:[35,45]}};window.MARK=MK;
+  try{fetch("assets/c2/ui/c2/mark/revremit_mark_parts.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.slots)Object.assign(MK.parts,j)}).catch(()=>{})}catch(e){}
   window.MARK_ART={rin:{rook:"rin_rook",bishop:"rin_bishop",knight:"rin_knight",queen:"rin_queen",dot:"rin_dot"},sora:{staff:"sora_staff",r:"sora_note_red",b:"sora_note_blue",g:"sora_note_green",w:"sora_note_white"}};
   const MP=n=>`assets/c2/ui/c2/mark/revremit_mark_${n}.png`,MIMG={};
   const mImg=n=>{const p=MP(n);if(!(window.ART_HAVE&&ART_HAVE.has(p)))return null;let i=MIMG[p];if(!i){i=MIMG[p]=new Image();i.src=p}return i.complete&&i.naturalWidth?i:null};
   window.markOn=()=>OPTS.markOn!==0&&OPTS.markOn!==false;
   /* 立ちの1コマ目の見える所の高さ（透けていない行） */
-  const charH=()=>{try{const set=PSPR();let h=MK.bb.get(set);if(h)return h;const cv=frameOf(set,"stand",0),x=cv.getContext("2d"),d=x.getImageData(0,0,cv.width,cv.height).data;let t=-1,b=-1;
-    for(let y=0;y<cv.height;y++){for(let i=0;i<cv.width;i++)if(d[(y*cv.width+i)*4+3]>40){if(t<0)t=y;b=y;break}}h=t<0?cv.height:(b-t+1);MK.bb.set(set,h);return h}catch(e){return 80}};
+  const charBB=()=>{try{const set=PSPR();let o=MK.bb.get(set);if(o)return o;const cv=frameOf(set,"stand",0),x=cv.getContext("2d"),d=x.getImageData(0,0,cv.width,cv.height).data;let t=-1,b=-1,l=cv.width;
+    for(let y=0;y<cv.height;y++){let row=false;for(let i=0;i<cv.width;i++)if(d[(y*cv.width+i)*4+3]>40){row=true;if(i<l)l=i}if(row){if(t<0)t=y;b=y}}
+    o={h:t<0?cv.height:(b-t+1),left:l<cv.width?l:0,fx:(set.foot||[cv.width/2,cv.height])[0]};MK.bb.set(set,o);return o}catch(e){return{h:80,left:0,fx:0}}};
+  const charH=()=>charBB().h;
+  /* キャラの体の左はし（RES の x）：立ちの1コマ目の見える所の左はし */
+  window.markBodyLeft=()=>{const o=charBB();return A.P.x-o.fx+o.left};
   /* 今の印の箱（RES の座標）。出さないときは null */
   /* ★design v0.11.230（★虎雪 12-09 08:42「ずらした版でいいよ」・AD v2.29）：真後ろでは駒が体にかくれるので、足元のまん中から後ろ（敵と反対の側）へ印の幅の 0.4 倍ずらす。
      左はしは画面の左はしから 4px で止める（はみ出しそうなら、ずらす量を減らす）。右は敵の足元 −16 のまま。RIN の点は駒の真下（板の中）なので印といっしょに動く */
@@ -82,9 +87,9 @@
     let w=H,c=cx+dir*0.4*w;if(dir<0)c=Math.max(c,4+w/2);else c=Math.min(c,RES.W-4-w/2);
     if(dir<0&&c+w/2>right){w=Math.max(0,Math.min(w,(right-4)));c=Math.max(cx-0.4*w,4+w/2);if(c+w/2>right)w=Math.max(0,2*(right-c))}if(w<16)return null;
     const k=(()=>{const cv=document.getElementById("cv");return cv?cv.getBoundingClientRect().height/RES.H:1})();
-    return{x:c-w/2,y:foot-H,w,h:H,cx,mx:c,foot,k,px:H*k,shift:Math.round((cx-c)*100)/100}};
+    return{x:c-w/2,y:foot-H,w,h:H,cx,mx:c,foot,k,px:H*k,shift:Math.round((cx-c)*100)/100,bodyLeft:markBodyLeft()}};
   const TALK=/^(?!(MT|AT|CVT|BIKE)：)[^\s：]{1,8}：/;
-  window.markHidden=function(){if(MK.hideT>performance.now())return"phase";if(document.getElementById("ogcut"))return"ogcut";const u=document.getElementById("ui");if(u&&(u.querySelector(".duo")||[...u.querySelectorAll(".toast2")].some(e=>TALK.test(e.textContent||""))))return"talk";return""};/* 会話＝掛け合いの吹き出しと「名前：」の小窓（走りかたの説明「MT：…」などは会話でない） */
+  window.markHidden=function(){if(MK.hideT>performance.now())return"phase";if(document.getElementById("ogcut"))return"ogcut";const u=document.getElementById("ui");if(u){const mb=(()=>{try{return(modeBanner()||[]).join("　")}catch(e){return""}})();if(u.querySelector(".duo")||[...u.querySelectorAll(".toast2")].some(e=>{const t=e.textContent||"";return t!==mb&&TALK.test(t)}))return"talk"}return""};/* 走りかたの説明（modeBanner・「自転車：」など）は会話でない *//* 会話＝掛け合いの吹き出しと「名前：」の小窓（走りかたの説明「MT：…」などは会話でない） */
   if(typeof phaseSnd==="function"){const f=phaseSnd;window.phaseSnd=function(){MK.hideT=performance.now()+1200;return f.apply(this,arguments)}}/* 第2形態の変わり目（白い光 0.3秒＋形の入れかえ）は 1.2秒 */
   const ease=t=>t<0?0:t>1?1:1-(1-t)*(1-t);
   const MARKS={
@@ -103,7 +108,7 @@
       if(st.old){const f=(now-st.oldT)/200;if(f>=1)st.old=null;else piece(st.old,1-f,1)}
       if(st.p){const sc=st.pop&&now-st.pop<200?1.15-0.15*ease((now-st.pop)/200):1;piece(st.p,1,sc);
         if(st.pop&&now-st.pop<200){g.save();g.globalAlpha=0.6*(1-(now-st.pop)/200);g.fillStyle="#FFD34D";g.fillRect(pcx-110*k,oy+20*k,220*k,200*k);g.restore()}
-        if(!bx.small){/* 小さい形は点を省く（28-1b） */const DS=P.rin_dot_slots,dz=24*k,dot=(i,a)=>{const q=DS[Math.min(i,DS.length-1)],x=q[0]+(i>=DS.length?(i-DS.length+1)*30:0),y=q[1];
+        if(false){/* ★AD v2.32・design 28-2 の直し：残る番の点は印から省く（8サイズとも資源の行にかくれた＝数は行で読む）。作りは残すが描かない */const DS=P.rin_dot_slots,dz=24*k,dot=(i,a)=>{const q=DS[Math.min(i,DS.length-1)],x=q[0]+(i>=DS.length?(i-DS.length+1)*30:0),y=q[1];
             const L=Math.min(st.t,6),sh=L>DS.length?-(L-DS.length)*15:0;const im=mImg(MARK_ART.rin.dot);g.globalAlpha=a;const X=ox+(x+sh)*k-dz/2,Y=oy+y*k-dz/2;
             if(im)g.drawImage(im,X,Y,dz,dz);else{g.fillStyle="#1A1F33";g.fillRect(X-1,Y-1,dz+2,dz+2);g.fillStyle="#C5FF45";g.fillRect(X,Y,dz,dz)}g.globalAlpha=1};
           for(let i=0;i<st.t;i++)dot(i,1);st.fadeDot.forEach(([i,t0])=>dot(i,1-(now-t0)/200))}}}},
@@ -124,15 +129,63 @@
         if(im)g.drawImage(im,x-AN[0]*k,y-AN[1]*k,w,h);else{const r=w*0.36;g.fillStyle="#1A1F33";g.beginPath();g.arc(x,y,r+1.5,0,Math.PI*2);g.fill();g.fillStyle=C[c]||"#fff";g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.fillRect(x+r-2,y-h*0.7,Math.max(2,r*0.25),h*0.7)}g.globalAlpha=1};
       n.forEach((c,i)=>{const [x,y]=pos(i),t=st.born[i]!=null?(now-st.born[i])/150:1;note(c,x,y-(t<1?(1-ease(t))*bx.h*0.3:0),1)});
       st.gone.forEach(([i,c,t0])=>{const f=(now-t0)/200,[x,y]=pos(i);note(c,x+f*bx.w*0.5,y,1-f)})}},
+   /* ★版2の準備（AD v2.31・窓口 12-09 11:01）：KURO の心拍の線は①が描く。明るい2ドット＋暗い縁1ドット（SORA の五線と同じ形）。
+      色＝帯の中は明るい赤、帯の外は同じ赤の 60%。帯は `MARK.kuroBand`（仮に 170 以上＝行の数字が赤くなる所・決めが来たら直す）。
+      波の速さは行の心拍の線と同じ（1拍 60/max(60,心拍)×2 秒）。転倒＝線が一度平らに（0.3秒）。その下にグリッチの四角（今の数・最大 glMax・仮の形、絵 35×45 は版2で）。
+      小さい形は線だけ。**出すのは版2（v1.0.8）の絵がそろってから**＝MARK_ON に KURO を入れるまで出さない */
+   KURO:{state:()=>({hr:B.hr||0,gl:B.gl||0,gm:(()=>{try{return ALLY3.kuro.glMax()}catch(e){return 10}})(),fall:!!B.fallNext}),
+    draw(g,bx,s,now){const st=MK.st.KURO||(MK.st.KURO={ph:0,last:now,gl:0,born:[],gone:[],fall:false,flatT:0});
+      const dt=Math.min(100,now-st.last);st.last=now;const per=Math.max(250,60/Math.max(60,s.hr)*2*1000);st.ph=(st.ph+dt/per)%1;
+      if(s.fall&&!st.fall)st.flatT=now;st.fall=s.fall;
+      if(s.gl>st.gl)for(let i=st.gl;i<s.gl;i++)st.born[i]=now;if(s.gl<st.gl)for(let i=s.gl;i<st.gl;i++)st.gone.push([i,now]);st.gl=s.gl;st.gone=st.gone.filter(x=>now-x[1]<200);
+      const W=bx.w,H=bx.h,y0=Math.round(H*(bx.small?0.55:0.42)),amp=H*0.22,flat=now-st.flatT<300?1-(now-st.flatT)/300:0,col=markKuroCol(s.hr);
+      const beat=u=>{u=((u%1)+1)%1;if(u<0.30)return 0;if(u<0.36)return-0.18*Math.sin((u-0.30)/0.06*Math.PI);if(u<0.42)return 0;if(u<0.45)return 1*(u-0.42)/0.03;if(u<0.49)return 1-1.6*(u-0.45)/0.04;if(u<0.52)return-0.6+0.6*(u-0.49)/0.03;return 0};
+      const beats=2,pts=[];for(let x=0;x<=W;x+=1){const u=x/W*beats-st.ph*beats;pts.push([x,y0-amp*beat(u)*(1-flat)])}
+      const path=()=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
+      g.save();g.lineJoin="miter";g.lineCap="butt";path();g.lineWidth=4;g.strokeStyle="#140A10";g.stroke();path();g.lineWidth=2;g.strokeStyle=col;g.stroke();g.restore();
+      if(bx.small)return;/* 小さい形は線だけ（28-1b・色は同じ4色） */
+      /* ★AD v2.32：四角は印の左はしから並べ、キャラの体の左はしの 8px 手前で止める。入りきらない分は段を足す（左上から右・上の段から下）。線の場所はそのまま */
+      const k=Math.min(W,H)/256,cw=35*k,ch=45*k,gap=Math.max(1,6*k),n=Math.min(s.gl,s.gm),lim=bx.bodyLeft-8-bx.x,per5=Math.max(1,Math.floor((lim+gap)/(cw+gap))),yq=y0+4;MK.kuroGrid={per:per5,cw,ch,gap,lim};
+      const cell=(i,a,dx)=>{const r=Math.floor(i/per5),c=i%per5,x=c*(cw+gap)+dx+(i%2?2.5:-2.5)*k/* 1つずつ左右に 2〜3px ずらす（parts） */,y=yq+r*(ch+gap);const im=mImg(MARK_ART.kuro.cell);g.globalAlpha=a;
+        if(im)g.drawImage(im,x,y,cw,ch);else{g.fillStyle="#140A10";g.fillRect(x-1,y-1,cw+2,ch+2);g.fillStyle="#FF4A5A";g.fillRect(x,y,cw,ch)}g.globalAlpha=1};
+      for(let i=0;i<n;i++){const b0=st.born[i],f=b0!=null&&now-b0<150?(now-b0)/150:1;cell(i,f<1?(Math.sin(f*Math.PI*6)>0?1:0.3):1,0)}
+      st.gone.forEach(([i,t0])=>{const f=(now-t0)/200;cell(i,1-f,(i%2?1:-1)*f*6*k)})}},
+   /* ★design 28 版2：LUNA＝大きな月（今の月の段の形）と、まわりに夜空の9マスの星（灯った星は明るく・空いたマスは点）。256×256 の座標（parts：月の真ん中 (128,128)・9マス luna_cells・5 は月の上）。
+      動き：月が進む＝形を入れかえ（0.2秒）／星が灯る＝点が星に（0.15秒）／星座の完成・流星群＝9つが一度に光る（0.3秒）。小さい形は月だけ（完成・流星群のとき月のまわりが一度光る）。
+      値：G.moon%4（ALLY3.luna.moon()）・B.sky。完成＝ALLY3.se("luna_full")、流星群＝OPS.ryuuseigun（ためし打ちの B.sim は数えない） */
+   LUNA:{state:()=>({m:(()=>{try{return ALLY3.luna.moon()}catch(e){return 0}})(),sky:(B.sky||[]).map(Boolean)}),
+    draw(g,bx,s,now){const st=MK.st.LUNA||(MK.st.LUNA={m:null,old:null,oldT:0,sky:[],born:[]}),P=MK.parts,MN=["new","crescent","half","full"];
+      if(st.m!==s.m){if(st.m!=null){st.old=st.m;st.oldT=now}st.m=s.m}
+      s.sky.forEach((v,i)=>{if(v&&!st.sky[i])st.born[i]=now});st.sky=s.sky.slice();
+      const k=Math.min(bx.w,bx.h)/256,ox=(bx.w-256*k)/2,oy=bx.h-256*k,sz=256*k,fl=MK.lunaFlash&&now-MK.lunaFlash<300?1-(now-MK.lunaFlash)/300:0;
+      const moon=(m,a)=>{if(a<=0)return;const im=mImg(MARK_ART.luna[MN[m]]);g.globalAlpha=a;if(im)g.drawImage(im,ox,oy,sz,sz);else{g.fillStyle="#1A1F33";g.beginPath();g.arc(ox+128*k,oy+128*k,94*k,0,Math.PI*2);g.fill();g.fillStyle=m===0?"#2A2F55":"#F8E9A8";g.beginPath();g.arc(ox+128*k,oy+128*k,92*k,0,Math.PI*2);g.fill()}g.globalAlpha=1};
+      if(st.old!=null&&now-st.oldT<200){const f=(now-st.oldT)/200;moon(st.old,1-f);moon(st.m,f)}else moon(st.m,1);
+      if(fl>0){g.save();g.globalAlpha=0.8*fl;g.strokeStyle="#FFF6C8";g.lineWidth=Math.max(3,10*k);g.beginPath();g.arc(ox+128*k,oy+128*k,104*k,0,Math.PI*2);g.stroke();g.restore()}
+      if(bx.small)return;/* 小さい形は月だけ（28-1b） */
+      const C=P.luna_cells,SW=P.luna_star[0]*k,DW=P.luna_dot[0]*k;
+      C.forEach(([cx,cy],i)=>{const x=ox+cx*k,y=oy+cy*k,lit=s.sky[i],b0=st.born[i],t=lit&&b0!=null&&now-b0<150?(now-b0)/150:1;
+        if(lit){const sc=0.4+0.6*ease(t),im=mImg(MARK_ART.luna.star),w=SW*sc;if(t<1){const id=mImg(MARK_ART.luna.dot);if(id){g.globalAlpha=1-t;g.drawImage(id,x-DW/2,y-DW/2,DW,DW);g.globalAlpha=1}}
+          if(im)g.drawImage(im,x-w/2,y-w/2,w,w);else{g.fillStyle="#1A1F33";g.fillRect(x-w/2-1,y-w/2-1,w+2,w+2);g.fillStyle="#FFD34D";g.fillRect(x-w/2,y-w/2,w,w)}}
+        else{const im=mImg(MARK_ART.luna.dot);if(im)g.drawImage(im,x-DW/2,y-DW/2,DW,DW);else{g.fillStyle="#8D93C8";g.fillRect(x-DW/2,y-DW/2,DW,DW)}}
+        if(fl>0){g.save();g.globalAlpha=0.9*fl;g.fillStyle="#FFF6C8";g.beginPath();g.arc(x,y,SW*0.6,0,Math.PI*2);g.fill();g.restore()}})}},
   };
   window.MARKS=MARKS;
-  window.markDraw=function(g){try{const ch=G&&G.char,M=MARKS[ch],now=performance.now(),dt=Math.min(100,now-(MK.last||now));MK.last=now;
+  /* ★design v0.11.232 28-2：心拍の線の色は 16-5 の心拍の帯（倍率の段）の4色＝白・黄・橙・赤（180〜200＝転倒の手前）。境は手で書かず CHARS.KURO.rule.hrMul（今の RULE()）の帯から読む */
+  MK.kuroCols=["#F7F9F5","#FFD34D","#FF8A40","#FF4040"];
+  window.markKuroTier=hr=>{let t=0;try{const T=(RULE().hrMul||CHARS.KURO.rule.hrMul||[]);T.forEach(([lo],i)=>{if(hr>=lo)t=i})}catch(e){}return Math.min(t,MK.kuroCols.length-1)};
+  window.markKuroCol=hr=>MK.kuroCols[markKuroTier(hr)];
+  window.MARK_ON={RIN:1,SORA:1,LUNA:1,KURO:1};/* ★v1.0.8 版2（LUNA・KURO）の絵がそろった */
+  MARK_ART.kuro={cell:"kuro_glitch"};MARK_ART.luna={new:"luna_moon_new",crescent:"luna_moon_crescent",half:"luna_moon_half",full:"luna_moon_full",star:"luna_star",dot:"luna_dot"};
+  /* LUNA の「9つが一度に光る」の合図：星座の完成（③の音 luna_full と同じ時）・流星群（カードの効き）。③のファイルは書きかえず、外から包む */
+  try{if(window.ALLY3&&ALLY3.se){const f=ALLY3.se;ALLY3.se=function(id){if(id==="luna_full"&&!(B&&B.sim))setTimeout(()=>{MK.lunaFlash=performance.now()},(arguments[2]|0));return f.apply(this,arguments)}}}catch(e){}
+  try{if(typeof OPS!=="undefined"&&OPS.ryuuseigun){const f=OPS.ryuuseigun;OPS.ryuuseigun=function(){if(!(B&&B.sim))MK.lunaFlash=performance.now();return f.apply(this,arguments)}}}catch(e){}
+  window.markDraw=function(g){try{const ch=G&&G.char,M=MARK_ON[ch]&&MARKS[ch],now=performance.now(),dt=Math.min(100,now-(MK.last||now));MK.last=now;
     if(!M||!B||window.SCREEN!=="battle"||!markOn()){MK.a=0;MK.box=null;return}
     const bx=markBox(),hid=markHidden(),tgt=hid?0:1;MK.a+=Math.sign(tgt-MK.a)*Math.min(Math.abs(tgt-MK.a),dt/150);MK.hid=hid;
     /* ★design v0.11.231 28-1b：印の高さ 96px 以上＝ふつうの形・64〜96px＝小さい形（不透明度 0.55・細かいものを省く）・64px 未満は出さない */
     if(!bx||bx.px<64){MK.box=null;MK.small=false;MK.tiny=!!bx;return}bx.small=bx.px<96;MK.small=bx.small;MK.tiny=false;MK.box=bx;const s=M.state();
-    let cv=MK.cv;const W=Math.ceil(bx.w),H=Math.ceil(bx.h);if(!cv){cv=MK.cv=document.createElement("canvas")}if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-    const c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.imageSmoothingEnabled=false;M.draw(c,{w:W,h:H,small:bx.small},s,now);MK.drawn=now;
+    let cv=MK.cv;const W=Math.ceil(bx.w),H=Math.ceil(bx.h)+(ch==='KURO'?Math.ceil(bx.h*0.8):0)/* KURO の4段目より下（足元の下へ出る分・上限 15 で5段まで） */;if(!cv){cv=MK.cv=document.createElement("canvas")}if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    const c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.imageSmoothingEnabled=false;M.draw(c,{w:W,h:Math.ceil(bx.h),small:bx.small,x:bx.x,bodyLeft:bx.bodyLeft},s,now);MK.drawn=now;
     if(MK.a<=0.001)return;MK.al=bx.small?0.55:0.45;g.save();g.globalAlpha=MK.al*MK.a;g.drawImage(cv,Math.round(bx.x),Math.round(bx.y));g.restore()}catch(e){if(!MK.err){MK.err=1;console.warn(e)}}};
   /* 設定：「後ろの印 入／切」（text-add v0.22.114 87章 opt_bgmark・説明 opt_bgmark_desc は下の説明の行のあとに） */
   window.markSet=function(v){OPTS.markOn=v?1:0;optsSave();try{SND.se("ui_ok")}catch(e){}renderOpts()};

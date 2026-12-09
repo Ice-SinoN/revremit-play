@@ -19,7 +19,7 @@ with sync_playwright() as p:
         const res={{n:bs.length,out,labH:Math.round(lab.height),h,sel:bs.filter(x=>x.classList.contains('main')).map(x=>x.dataset.mark),txt:r.textContent}};try{{optsClose()}}catch(e){{closeModal()}}return res}}""");R["n"]+=1
       if not v or v["n"]!=2 or v["out"] or v["labH"]>v["h"][0]+2 or v["sel"]!=["1"] or "後ろの印" not in v["txt"]:R["ng"].append([vw,fz,"opts",v])
     pg.evaluate("()=>{OPTS.fsz='m';try{fsAll()}catch(e){}}")
-    for ch in ["RIN","SORA"]:
+    for ch in ["RIN","SORA","LUNA","KURO"]:  # ★v1.0.8 版2（LUNA・KURO）も同じ層・同じ置き方
       pg.evaluate(BAT,ch);pg.wait_for_timeout(500)
       v=pg.evaluate("""()=>{const bx=MARK.box,c=document.getElementById('cv'),k=c.getBoundingClientRect().height/RES.H;let h=0;try{const cv=frameOf(PSPR(),'stand',0),d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let t=-1,bb=-1;for(let y=0;y<cv.height;y++){for(let i=0;i<cv.width;i++)if(d[(y*cv.width+i)*4+3]>40){if(t<0)t=y;bb=y;break}}h=bb-t+1}catch(e){}
         const H=Math.round(h*1.1);return{bx,H,px:H*k,ex:A.E.x,px0:A.P.x,foot:A.P.y,a:MARK.a,small:MARK.small}}""");R["n"]+=1
@@ -52,6 +52,7 @@ with sync_playwright() as p:
       R.setdefault("hide",{})[ch]=[h1,h1b,h2,h3,h3b,h4,h4b,h5,h5v,h6]
       if h1!=["talk",0] or h1b[1]!=1 or h2[1]!=1 or h3!=["ogcut",0] or h3b[1]!=1 or h4!=["phase",0] or h4b[1]!=1 or h5[1]!=0 or h5v!=[0,None] or h6[1]!=1:R["ng"].append([ch,"hide",R["hide"][ch]])
       # 子ごとの動き（前の値との差）
+      if ch in("LUNA","KURO"):continue  # 動きは下の版2の確かめで見る
       if ch=="RIN":
         m=pg.evaluate("""()=>new Promise(r=>{const o={};B.piece=null;B.pieceT=0;setTimeout(()=>{B.piece='rook';B.pieceT=3;setTimeout(()=>{const s=MARK_ST();o.up=[s.p,s.t,performance.now()-s.pop<400];B.pieceT=2;setTimeout(()=>{o.dot=[MARK_ST().fadeDot.length];
           B.piece='queen';B.pieceT=2;setTimeout(()=>{const s=MARK_ST();o.q=[s.p,performance.now()-s.pop<400];B.piece=null;B.pieceT=0;setTimeout(()=>{const s=MARK_ST();o.gone=[s.p,s.old];setTimeout(()=>{o.after=[MARK_ST().old];r(o)},300)},60)},60)},60)},60)},60)})""".replace("MARK_ST()","MARK.st.RIN"))
@@ -66,8 +67,29 @@ with sync_playwright() as p:
     art=pg.evaluate("""()=>new Promise(r=>{const L=[...ART_HAVE].filter(x=>x.includes('/mark/'));if(ART_HAVE.size<100)return r({skip:1});let n=0,ok=0;const P=L.filter(x=>x.endsWith('.png'));
       P.forEach(p=>{const i=new Image();i.onload=()=>{ok++;if(++n===P.length)fin()};i.onerror=()=>{if(++n===P.length)fin()};i.src=p});function fin(){r({n:L.length,png:P.length,ok,slots:MARK.parts.slots.length,dots:MARK.parts.rin_dot_slots.length})}})""")
     R.setdefault("art",{})[vw]=art
-    if not art.get("skip") and (art["n"]!=11 or art["ok"]!=10 or art["slots"]!=8 or art["dots"]!=3):R["ng"].append([vw,"mark art",art])
-    # ほかの子では出さない（版1＝RIN・SORA）
+    if not art.get("skip") and (art["n"]!=18 or art["ok"]!=17 or art["slots"]!=8 or art["dots"]!=3):R["ng"].append([vw,"mark art",art])
+    # ★版2の準備：KURO の心拍の線（AD v2.31）。v1.0.7 では出さない（MARK_ON）・入れると線とグリッチの動き
+    if vw==1280:
+      pg.evaluate(BAT,"KURO");pg.wait_for_timeout(300)
+      k0=pg.evaluate("()=>[!!MARK.box,!!MARK_ON.KURO,!!MARK_ON.LUNA]")
+      if k0!=[True,True,True]:R["ng"].append(["v2 not on",k0])
+      kv=pg.evaluate("""()=>new Promise(r=>{MARK_ON.KURO=1;document.querySelectorAll('#ui .toast2').forEach(e=>e.remove());B.hr=60;B.gl=0;B.fallNext=0;const o={};
+        setTimeout(()=>{o.box=!!MARK.box;B.gl=3;setTimeout(()=>{const s=MARK.st.KURO;o.born=s.born.filter(x=>x!=null).length;B.gl=1;setTimeout(()=>{o.gone=MARK.st.KURO.gone.length;B.fallNext=1;setTimeout(()=>{o.flat=performance.now()-MARK.st.KURO.flatT<300;
+          const T=RULE().hrMul.map(x=>x[0]);o.tiers=[60,99,100,139,140,179,180,200].map(markKuroTier).join('');o.bounds=[T[1],T[2],T[3]].every((lo,i)=>markKuroTier(lo)===i+1&&markKuroTier(lo-1)===i);
+          B.gl=10;setTimeout(()=>{const q=MARK.kuroGrid;o.grid=[q.per,(q.per*(q.cw+q.gap)-q.gap)<=q.lim+0.01];B.fallNext=0;r(o)},60)},80)},80)},80)},200)})""")
+      R["kuro"]=kv
+      # ★design v0.11.232：線の色は hrMul の帯の4色（白・黄・橙・赤）・境は hrMul から。★AD v2.32：四角はキャラの体の左はし −8 まで・1280 で1段3つ
+      if kv!={"box":True,"born":3,"gone":2,"flat":True,"tiers":"00112233","bounds":True,"grid":[3,True]}:R["ng"].append(["KURO line",kv])
+    # ★v1.0.8 LUNA：月が進む＝入れかえ・星が灯る＝点が星に・星座の完成と流星群＝9つが一度に光る
+    if vw==1280:
+      pg.evaluate(BAT,"LUNA");pg.wait_for_timeout(300)
+      lv=pg.evaluate("""()=>new Promise(r=>{document.querySelectorAll('#ui .toast2').forEach(e=>e.remove());G.moon=0;B.sky=Array(9).fill(0);const o={};
+        setTimeout(()=>{o.box=!!MARK.box;G.moon=1;B.sky[2]=1;setTimeout(()=>{const s=MARK.st.LUNA;o.moon=[s.m,s.old];o.born=s.born.filter(x=>x!=null).length;
+          ALLY3.se('luna_full');setTimeout(()=>{o.full=performance.now()-(MARK.lunaFlash||0)<300;MARK.lunaFlash=0;B.sim=null;OPS.ryuuseigun({attack(){}},1);o.meteor=performance.now()-(MARK.lunaFlash||0)<300;
+          MARK.lunaFlash=0;B.sim={};OPS.ryuuseigun({attack(){}},1);o.sim=!MARK.lunaFlash;B.sim=null;r(o)},60)},80)},200)})""")
+      R["luna"]=lv
+      if lv!={"box":True,"moon":[1,0],"born":1,"full":True,"meteor":True,"sim":True}:R["ng"].append(["LUNA anim",lv])
+    # ほかの子では出さない（版1＝RIN・SORA・版2＝LUNA・KURO のほか）
     pg.evaluate(BAT,"YUKI");pg.wait_for_timeout(200)
     if pg.evaluate("()=>MARK.box"):R["ng"].append([vw,"YUKI shows"])
     pg.close()
