@@ -57,5 +57,88 @@
     const bx=row.querySelector(".opbtns");if(!bx||bx.dataset.og3)return;const m=ogFxMode();bx.dataset.og3=1;bx.classList.add("og3");
     bx.innerHTML=[["full","ふつう"],["always","いつも ふつう"],["short","短く"]].map(([v,n])=>`<button class="${m===v?"main":""}" data-og="${v}" onclick="ogFxSet('${v}')">${n}</button>`).join("");
     const note=[...document.querySelectorAll("#modal .small.dim.rr2opt")].find(e=>e.textContent.includes("奥義の「短く」"));if(note&&!note.dataset.og3){note.dataset.og3=1;note.textContent=note.textContent.replace("奥義の「短く」はカットインだけ（2回目からはいつも短く）。","奥義の「ふつう」は2回目から短く、「いつも ふつう」は毎回カットインと12コマ、「短く」はカットインだけ。")}}catch(e){}});
+  /* ===== ★design 28（★虎雪 12-09 07:39・窓口 08:08）：キャラの後ろの大きな印＝「印の層」。強さは変えない（読むだけ）。
+     28-1 共通：重なり 背景 → 印 → 味方・敵（anim.js drawBattle のはじめで描く）→ 数字・予告・小窓（DOM）→ 手札・メーター。
+       場所＝味方の足元の x がまん中・下の端は足元。高さ＝キャラの絵（立ちの1コマ目の見える所）の 1.1 倍。横は高さ以内・敵の足元の x から 16px 手前で切る。
+       透け 0.45（いったん別の板に不透明で描いてから透かす）。奥義のカットイン・第2形態の変わり目・会話の小窓（toast2・掛け合い）の間は 0.15秒で消して、終わったら 0.15秒でもどす。
+       画面での高さが 96px より小さいときは出さない。設定「キャラの後ろの印 入／切」（OPTS.markOn・初めは入・端末の設定＝セーブの判定に入れない）。
+     28-2 子ごと：③のファイルは書きかえず、今の行と同じ値を読む（RIN＝B.piece・B.pieceT、SORA＝B.staff・ALLY3.notes.cap()）。動きは前の値との差で出す。
+     絵：graphics\ui\c2\mark\ → assets/c2/ui/c2/mark/revremit_mark_<名前>.png（MARK_ART）。ART_HAVE にあれば絵、なければ仮の形（1色＋暗い縁1ドット）。 */
+  const MK={a:1,hideT:0,last:0,box:null,cv:null,bb:new WeakMap(),st:{},
+    /* 置く場所の表（graphics\ui\c2\mark\revremit_mark_parts.json）。読めるまでは同じ中身の写し */
+    parts:{staff:[256,300],note:[72,144],slots:[[38,120],[94,120],[150,120],[206,120],[38,274],[94,274],[150,274],[206,274]],note_anchor:[30,117],rin_piece:[256,256],rin_dot:[24,24],rin_dot_slots:[[98,238],[128,238],[158,238]]}};window.MARK=MK;
+  try{fetch("assets/c2/ui/c2/mark/revremit_mark_parts.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.slots&&j.rin_dot_slots)Object.assign(MK.parts,j)}).catch(()=>{})}catch(e){}
+  window.MARK_ART={rin:{rook:"rin_rook",bishop:"rin_bishop",knight:"rin_knight",queen:"rin_queen",dot:"rin_dot"},sora:{staff:"sora_staff",r:"sora_note_red",b:"sora_note_blue",g:"sora_note_green",w:"sora_note_white"}};
+  const MP=n=>`assets/c2/ui/c2/mark/revremit_mark_${n}.png`,MIMG={};
+  const mImg=n=>{const p=MP(n);if(!(window.ART_HAVE&&ART_HAVE.has(p)))return null;let i=MIMG[p];if(!i){i=MIMG[p]=new Image();i.src=p}return i.complete&&i.naturalWidth?i:null};
+  window.markOn=()=>OPTS.markOn!==0&&OPTS.markOn!==false;
+  /* 立ちの1コマ目の見える所の高さ（透けていない行） */
+  const charH=()=>{try{const set=PSPR();let h=MK.bb.get(set);if(h)return h;const cv=frameOf(set,"stand",0),x=cv.getContext("2d"),d=x.getImageData(0,0,cv.width,cv.height).data;let t=-1,b=-1;
+    for(let y=0;y<cv.height;y++){for(let i=0;i<cv.width;i++)if(d[(y*cv.width+i)*4+3]>40){if(t<0)t=y;b=y;break}}h=t<0?cv.height:(b-t+1);MK.bb.set(set,h);return h}catch(e){return 80}};
+  /* 今の印の箱（RES の座標）。出さないときは null */
+  /* ★design v0.11.230（★虎雪 12-09 08:42「ずらした版でいいよ」・AD v2.29）：真後ろでは駒が体にかくれるので、足元のまん中から後ろ（敵と反対の側）へ印の幅の 0.4 倍ずらす。
+     左はしは画面の左はしから 4px で止める（はみ出しそうなら、ずらす量を減らす）。右は敵の足元 −16 のまま。RIN の点は駒の真下（板の中）なので印といっしょに動く */
+  window.markBox=function(){if(!B||!G||!A||!A.P||!A.E)return null;const H=Math.round(charH()*1.1),cx=A.P.x,foot=A.P.y,right=A.E.x-16,dir=A.E.x>=cx?-1:1;
+    let w=H,c=cx+dir*0.4*w;if(dir<0)c=Math.max(c,4+w/2);else c=Math.min(c,RES.W-4-w/2);
+    if(dir<0&&c+w/2>right){w=Math.max(0,Math.min(w,(right-4)));c=Math.max(cx-0.4*w,4+w/2);if(c+w/2>right)w=Math.max(0,2*(right-c))}if(w<16)return null;
+    const k=(()=>{const cv=document.getElementById("cv");return cv?cv.getBoundingClientRect().height/RES.H:1})();
+    return{x:c-w/2,y:foot-H,w,h:H,cx,mx:c,foot,k,px:H*k,shift:Math.round((cx-c)*100)/100}};
+  const TALK=/^(?!(MT|AT|CVT|BIKE)：)[^\s：]{1,8}：/;
+  window.markHidden=function(){if(MK.hideT>performance.now())return"phase";if(document.getElementById("ogcut"))return"ogcut";const u=document.getElementById("ui");if(u&&(u.querySelector(".duo")||[...u.querySelectorAll(".toast2")].some(e=>TALK.test(e.textContent||""))))return"talk";return""};/* 会話＝掛け合いの吹き出しと「名前：」の小窓（走りかたの説明「MT：…」などは会話でない） */
+  if(typeof phaseSnd==="function"){const f=phaseSnd;window.phaseSnd=function(){MK.hideT=performance.now()+1200;return f.apply(this,arguments)}}/* 第2形態の変わり目（白い光 0.3秒＋形の入れかえ）は 1.2秒 */
+  const ease=t=>t<0?0:t>1?1:1-(1-t)*(1-t);
+  const MARKS={
+   RIN:{state:()=>({p:B.piece||null,t:B.pieceT|0}),
+    /* 絵の座標（256×256）：駒の台の下 y218・残る番の点 24×24 は駒の真下 rin_dot_slots（30px おき・4つ目からも同じ間）。印の箱に、下の端をそろえて縮める */
+    draw(g,bx,s,now){const R=["rook","bishop","knight","queen"],st=MK.st.RIN||(MK.st.RIN={p:null,t:0,pop:0,old:null,oldT:0,fadeDot:[]}),P=MK.parts;
+      if(s.p!==st.p){const up=R.indexOf(s.p)>R.indexOf(st.p);if(st.p&&!up){st.old=st.p;st.oldT=now}if(s.p&&up)st.pop=now;if(!s.p&&st.p){st.old=st.p;st.oldT=now}st.p=s.p}
+      if(s.t<st.t&&s.p)for(let i=s.t;i<st.t;i++)st.fadeDot.push([i,now]);st.t=s.t;st.fadeDot=st.fadeDot.filter(d=>now-d[1]<200);
+      const k=Math.min(bx.w,bx.h)/256,ox=(bx.w-256*k)/2,oy=bx.h-256*k,pcx=ox+128*k,pcy=oy+128*k;
+      const piece=(p,a,sc)=>{if(!p||a<=0)return;g.save();g.globalAlpha=a;g.translate(pcx,pcy);g.scale(sc,sc);const im=mImg(MARK_ART.rin[p]),sz=256*k;
+        if(im){g.drawImage(im,-sz/2,-sz/2,sz,sz)}else{const col=p==="queen"?"#FFF2B0":"#D8E6FF",edge="#1A1F33",s2=sz*0.36;
+          const shp=()=>{g.beginPath();if(p==="rook")g.rect(-s2*.7,-s2*.9,s2*1.4,s2*1.8);else if(p==="bishop"){g.moveTo(0,-s2*.95);g.lineTo(s2*.75,s2*.9);g.lineTo(-s2*.75,s2*.9);g.closePath()}
+            else if(p==="knight"){g.moveTo(-s2*.7,s2*.9);g.lineTo(-s2*.7,-s2*.9);g.lineTo(s2*.7,-s2*.9);g.lineTo(s2*.7,-s2*.2);g.lineTo(0,-s2*.2);g.lineTo(0,s2*.9);g.closePath()}else g.arc(0,0,s2*.88,0,Math.PI*2)};
+          shp();g.lineWidth=2;g.strokeStyle=edge;g.fillStyle=col;g.fill();g.stroke();if(p==="queen"){g.strokeStyle="#FFC83D";shp();g.stroke()}}
+        g.restore()};
+      if(st.old){const f=(now-st.oldT)/200;if(f>=1)st.old=null;else piece(st.old,1-f,1)}
+      if(st.p){const sc=st.pop&&now-st.pop<200?1.15-0.15*ease((now-st.pop)/200):1;piece(st.p,1,sc);
+        if(st.pop&&now-st.pop<200){g.save();g.globalAlpha=0.6*(1-(now-st.pop)/200);g.fillStyle="#FFD34D";g.fillRect(pcx-110*k,oy+20*k,220*k,200*k);g.restore()}
+        if(!bx.small){/* 小さい形は点を省く（28-1b） */const DS=P.rin_dot_slots,dz=24*k,dot=(i,a)=>{const q=DS[Math.min(i,DS.length-1)],x=q[0]+(i>=DS.length?(i-DS.length+1)*30:0),y=q[1];
+            const L=Math.min(st.t,6),sh=L>DS.length?-(L-DS.length)*15:0;const im=mImg(MARK_ART.rin.dot);g.globalAlpha=a;const X=ox+(x+sh)*k-dz/2,Y=oy+y*k-dz/2;
+            if(im)g.drawImage(im,X,Y,dz,dz);else{g.fillStyle="#1A1F33";g.fillRect(X-1,Y-1,dz+2,dz+2);g.fillStyle="#C5FF45";g.fillRect(X,Y,dz,dz)}g.globalAlpha=1};
+          for(let i=0;i<st.t;i++)dot(i,1);st.fadeDot.forEach(([i,t0])=>dot(i,1-(now-t0)/200))}}}},
+   SORA:{state:()=>({n:(B.staff||[]).slice(),cap:(()=>{try{return ALLY3.notes.cap()}catch(e){return 8}})()}),
+    /* 絵の座標（256×300）：五線2段（上1〜4・下5〜8・古いものが上の左）、音符 72×144 の玉の真ん中 (30,117) を slots に置く。上限が 8 より多い（余韻の木で 10）ときは1段の数を増やして同じ幅に詰める */
+    draw(g,bx,s,now){const st=MK.st.SORA||(MK.st.SORA={n:[],born:[],gone:[]}),P=MK.parts,C={r:"#FF4040",b:"#5CB8FF",g:"#5BE37D",w:"#F7F9F5"},CN={r:"red",b:"blue",g:"green",w:"white"};
+      const o=st.n,n=s.n;let pre=0;while(pre<o.length&&pre<n.length&&o[pre]===n[pre])pre++;
+      if(n.length!==o.length||pre<Math.max(n.length,o.length)){
+        if(pre===o.length&&n.length>o.length){for(let i=o.length;i<n.length;i++)st.born[i]=now}
+        else{const cnt={};n.forEach(c=>cnt[c]=(cnt[c]||0)+1);o.forEach((c,i)=>{if(cnt[c])cnt[c]--;else st.gone.push([i,c,now])});st.born=[];for(let i=pre;i<n.length;i++)st.born[i]=now}
+        st.n=n.slice()}
+      st.gone=st.gone.filter(x=>now-x[2]<200);
+      const cap=Math.max(s.cap,n.length,1),SL=P.slots,AN=P.note_anchor,NW=P.note[0],NH=P.note[1],k=Math.min(bx.w/256,bx.h/300),ox=(bx.w-256*k)/2,oy=bx.h-300*k;
+      let pos;if(bx.small){/* 小さい形：五線を省いて音符だけを横一列（大きさは同じ・箱の幅に詰める） */const nw=NW*k,step=cap>1?Math.min(56*k,(bx.w-nw)/(cap-1)):0,y=bx.h-(NH-AN[1])*k-2;pos=i=>[AN[0]*k+i*step,y]}
+      else{const per=Math.max(4,Math.ceil(cap/2)),x0=SL[0][0],x1=SL[3][0];pos=i=>{const row=i<per?0:1,j=row?i-per:i,x=per>1?x0+(x1-x0)*j/(per-1):x0;return[ox+x*k,oy+SL[row?4:0][1]*k]}
+        const stf=mImg(MARK_ART.sora.staff);if(stf)g.drawImage(stf,ox,oy,256*k,300*k);else for(const y0 of [32,186])for(let i=0;i<5;i++){const y=oy+(y0+i*22)*k;g.fillStyle="#1A1F33";g.fillRect(ox+8*k,y-1,240*k,4);g.fillStyle="#D8E6FF";g.fillRect(ox+8*k,y,240*k,2)}}
+      const note=(c,x,y,a)=>{if(a<=0)return;const im=mImg(MARK_ART.sora[c]),w=NW*k,h=NH*k;g.globalAlpha=a;
+        if(im)g.drawImage(im,x-AN[0]*k,y-AN[1]*k,w,h);else{const r=w*0.36;g.fillStyle="#1A1F33";g.beginPath();g.arc(x,y,r+1.5,0,Math.PI*2);g.fill();g.fillStyle=C[c]||"#fff";g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.fillRect(x+r-2,y-h*0.7,Math.max(2,r*0.25),h*0.7)}g.globalAlpha=1};
+      n.forEach((c,i)=>{const [x,y]=pos(i),t=st.born[i]!=null?(now-st.born[i])/150:1;note(c,x,y-(t<1?(1-ease(t))*bx.h*0.3:0),1)});
+      st.gone.forEach(([i,c,t0])=>{const f=(now-t0)/200,[x,y]=pos(i);note(c,x+f*bx.w*0.5,y,1-f)})}},
+  };
+  window.MARKS=MARKS;
+  window.markDraw=function(g){try{const ch=G&&G.char,M=MARKS[ch],now=performance.now(),dt=Math.min(100,now-(MK.last||now));MK.last=now;
+    if(!M||!B||window.SCREEN!=="battle"||!markOn()){MK.a=0;MK.box=null;return}
+    const bx=markBox(),hid=markHidden(),tgt=hid?0:1;MK.a+=Math.sign(tgt-MK.a)*Math.min(Math.abs(tgt-MK.a),dt/150);MK.hid=hid;
+    /* ★design v0.11.231 28-1b：印の高さ 96px 以上＝ふつうの形・64〜96px＝小さい形（不透明度 0.55・細かいものを省く）・64px 未満は出さない */
+    if(!bx||bx.px<64){MK.box=null;MK.small=false;MK.tiny=!!bx;return}bx.small=bx.px<96;MK.small=bx.small;MK.tiny=false;MK.box=bx;const s=M.state();
+    let cv=MK.cv;const W=Math.ceil(bx.w),H=Math.ceil(bx.h);if(!cv){cv=MK.cv=document.createElement("canvas")}if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    const c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.imageSmoothingEnabled=false;M.draw(c,{w:W,h:H,small:bx.small},s,now);MK.drawn=now;
+    if(MK.a<=0.001)return;MK.al=bx.small?0.55:0.45;g.save();g.globalAlpha=MK.al*MK.a;g.drawImage(cv,Math.round(bx.x),Math.round(bx.y));g.restore()}catch(e){if(!MK.err){MK.err=1;console.warn(e)}}};
+  /* 設定：「後ろの印 入／切」（text-add v0.22.114 87章 opt_bgmark・説明 opt_bgmark_desc は下の説明の行のあとに） */
+  window.markSet=function(v){OPTS.markOn=v?1:0;optsSave();try{SND.se("ui_ok")}catch(e){}renderOpts()};
+  if(typeof RRHOOK==="object"&&RRHOOK.on)RRHOOK.on("screen",o=>{if(o.n!=="opts")return;try{const sc=document.querySelector("#modal .opscroll");if(!sc||sc.querySelector(".markrow"))return;
+    const rows=[...sc.querySelectorAll(".oprow")],after=rows.find(r=>/^撃破演出/.test((r.firstElementChild||{}).textContent||""))||rows[rows.length-1];if(!after)return;const on=markOn();
+    const r=document.createElement("div");r.className="oprow rr2opt markrow";r.innerHTML=`<span>${(typeof TEXT!=="undefined"&&TEXT.ui&&TEXT.ui.opt_bgmark)||"後ろの印"}</span><span class="opbtns">${[[1,"入"],[0,"切"]].map(([v,n])=>`<button class="${(on?1:0)===v?"main":""}" data-mark="${v}" onclick="markSet(${v})">${n}</button>`).join("")}</span>`;after.after(r);
+    const note=[...document.querySelectorAll("#modal .small.dim.rr2opt")].pop();if(note&&!note.dataset.mark){note.dataset.mark=1;note.textContent+=((typeof TEXT!=="undefined"&&TEXT.ui&&TEXT.ui.opt_bgmark_desc)||"りんの駒・そらの音符などを、後ろに大きく出します。")/* ★text-add v0.22.114 87章 opt_bgmark・opt_bgmark_desc */}}catch(e){}});
   W("enterBattle",f=>function(){const r=f.apply(this,arguments);try{if(B&&(B.key==="hw_boss")&&!B.sim&&!(G&&G.fullAuto))SND.se("zankyou_enter")}catch(e){}return r});
 })();

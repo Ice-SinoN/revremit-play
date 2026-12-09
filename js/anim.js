@@ -243,6 +243,7 @@ function draw(dt){
 }
 function drawBattle(g){
   if(A.dim){g.fillStyle=`rgba(5,6,14,${A.dim})`;g.fillRect(0,0,RES.W,RES.H)}
+  if(typeof markDraw==="function")markDraw(g);/* ★design 28：キャラの後ろの大きな印（背景 → 印 → キャラ・敵 → 数字・手札） */
   // 足元の影
   // 足元の影（2段の楕円・graphics-hq の基準）
   const sh=(x,w)=>{g.fillStyle="rgba(0,0,0,.28)";g.fillRect(Math.round(x-w/2),PX.FLOOR-2,Math.round(w),4);g.fillStyle="rgba(0,0,0,.22)";g.fillRect(Math.round(x-w*0.35),PX.FLOOR-3,Math.round(w*0.7),6)};
