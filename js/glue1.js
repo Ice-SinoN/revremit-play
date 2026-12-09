@@ -87,7 +87,9 @@
     let w=H,c=cx+dir*0.4*w;if(dir<0)c=Math.max(c,4+w/2);else c=Math.min(c,RES.W-4-w/2);
     if(dir<0&&c+w/2>right){w=Math.max(0,Math.min(w,(right-4)));c=Math.max(cx-0.4*w,4+w/2);if(c+w/2>right)w=Math.max(0,2*(right-c))}if(w<16)return null;
     const k=(()=>{const cv=document.getElementById("cv");return cv?cv.getBoundingClientRect().height/RES.H:1})();
-    return{x:c-w/2,y:foot-H,w,h:H,cx,mx:c,foot,k,px:H*k,shift:Math.round((cx-c)*100)/100,bodyLeft:markBodyLeft()}};
+    return{x:c-w/2,y:foot-H,w,h:H,cx,mx:c,foot,k,px:H*k,shift:Math.round((cx-c)*100)/100,bodyLeft:markBodyLeft(),rowTop:markRowTop()}};
+  /* 資源の行（③の .a3band）の上の端（RES の y）。なければ足元 */
+  window.markRowTop=()=>{try{const e=document.querySelector("#ui .a3band"),c=document.getElementById("cv");if(e&&c){const r=e.getBoundingClientRect(),q=c.getBoundingClientRect();if(r.height)return(r.top-q.top)/(q.height/RES.H)}}catch(x){}return A.P.y};
   const TALK=/^(?!(MT|AT|CVT|BIKE)：)[^\s：]{1,8}：/;
   window.markHidden=function(){if(MK.hideT>performance.now())return"phase";if(document.getElementById("ogcut"))return"ogcut";const u=document.getElementById("ui");if(u){const mb=(()=>{try{return(modeBanner()||[]).join("　")}catch(e){return""}})();if(u.querySelector(".duo")||[...u.querySelectorAll(".toast2")].some(e=>{const t=e.textContent||"";return t!==mb&&TALK.test(t)}))return"talk"}return""};/* 走りかたの説明（modeBanner・「自転車：」など）は会話でない *//* 会話＝掛け合いの吹き出しと「名前：」の小窓（走りかたの説明「MT：…」などは会話でない） */
   if(typeof phaseSnd==="function"){const f=phaseSnd;window.phaseSnd=function(){MK.hideT=performance.now()+1200;return f.apply(this,arguments)}}/* 第2形態の変わり目（白い光 0.3秒＋形の入れかえ）は 1.2秒 */
@@ -139,17 +141,18 @@
       if(s.fall&&!st.fall)st.flatT=now;st.fall=s.fall;
       if(s.gl>st.gl)for(let i=st.gl;i<s.gl;i++)st.born[i]=now;if(s.gl<st.gl)for(let i=s.gl;i<st.gl;i++)st.gone.push([i,now]);st.gl=s.gl;st.gone=st.gone.filter(x=>now-x[1]<200);
       const W=bx.w,H=bx.h,y0=Math.round(H*(bx.small?0.55:0.42)),amp=H*0.22,flat=now-st.flatT<300?1-(now-st.flatT)/300:0,col=markKuroCol(s.hr);
+      /* ★AD v2.33 案A（design 28-2）：四角は上へ積む。1段目は資源の行のすぐ上に 8px あけ、2段目・3段目…と上へ。1段3つ（体の左はし −8 まで）・左から右・下の段から。上限 15 で5段。
+         心拍の線は今の場所のまま、四角は線の後ろ（先に描く）。小さい形は線だけ */
+      if(!bx.small){const k=Math.min(W,H)/256,cw=35*k,ch=45*k,gap=Math.max(1,4*k),n=Math.min(s.gl,s.gm),lim=bx.bodyLeft-8-bx.x,per=Math.max(1,Math.floor((lim+gap)/(cw+gap))),base=(bx.rowTop-8)-bx.y;
+        MK.kuroGrid={per,cw,ch,gap,lim,base};
+        const cell=(i,a,dx)=>{const r=Math.floor(i/per),c=i%per,x=c*(cw+gap)+dx+(i%2?2.5:-2.5)*k,y=base-ch-r*(ch+gap);const im=mImg(MARK_ART.kuro.cell);g.globalAlpha=a;
+          if(im)g.drawImage(im,x,y,cw,ch);else{g.fillStyle="#140A10";g.fillRect(x-1,y-1,cw+2,ch+2);g.fillStyle="#FF4A5A";g.fillRect(x,y,cw,ch)}g.globalAlpha=1};
+        MK.kuroCells=[];for(let i=0;i<n;i++){const b0=st.born[i],f=b0!=null&&now-b0<150?(now-b0)/150:1;cell(i,f<1?(Math.sin(f*Math.PI*6)>0?1:0.3):1,0);const r=Math.floor(i/per),c=i%per;MK.kuroCells.push([bx.x+c*(cw+gap)+(i%2?2.5:-2.5)*k,bx.y+base-ch-r*(ch+gap),cw,ch])}
+        st.gone.forEach(([i,t0])=>{const f=(now-t0)/200;cell(i,1-f,(i%2?1:-1)*f*6*k)})}
       const beat=u=>{u=((u%1)+1)%1;if(u<0.30)return 0;if(u<0.36)return-0.18*Math.sin((u-0.30)/0.06*Math.PI);if(u<0.42)return 0;if(u<0.45)return 1*(u-0.42)/0.03;if(u<0.49)return 1-1.6*(u-0.45)/0.04;if(u<0.52)return-0.6+0.6*(u-0.49)/0.03;return 0};
       const beats=2,pts=[];for(let x=0;x<=W;x+=1){const u=x/W*beats-st.ph*beats;pts.push([x,y0-amp*beat(u)*(1-flat)])}
       const path=()=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
-      g.save();g.lineJoin="miter";g.lineCap="butt";path();g.lineWidth=4;g.strokeStyle="#140A10";g.stroke();path();g.lineWidth=2;g.strokeStyle=col;g.stroke();g.restore();
-      if(bx.small)return;/* 小さい形は線だけ（28-1b・色は同じ4色） */
-      /* ★AD v2.32：四角は印の左はしから並べ、キャラの体の左はしの 8px 手前で止める。入りきらない分は段を足す（左上から右・上の段から下）。線の場所はそのまま */
-      const k=Math.min(W,H)/256,cw=35*k,ch=45*k,gap=Math.max(1,6*k),n=Math.min(s.gl,s.gm),lim=bx.bodyLeft-8-bx.x,per5=Math.max(1,Math.floor((lim+gap)/(cw+gap))),yq=y0+4;MK.kuroGrid={per:per5,cw,ch,gap,lim};
-      const cell=(i,a,dx)=>{const r=Math.floor(i/per5),c=i%per5,x=c*(cw+gap)+dx+(i%2?2.5:-2.5)*k/* 1つずつ左右に 2〜3px ずらす（parts） */,y=yq+r*(ch+gap);const im=mImg(MARK_ART.kuro.cell);g.globalAlpha=a;
-        if(im)g.drawImage(im,x,y,cw,ch);else{g.fillStyle="#140A10";g.fillRect(x-1,y-1,cw+2,ch+2);g.fillStyle="#FF4A5A";g.fillRect(x,y,cw,ch)}g.globalAlpha=1};
-      for(let i=0;i<n;i++){const b0=st.born[i],f=b0!=null&&now-b0<150?(now-b0)/150:1;cell(i,f<1?(Math.sin(f*Math.PI*6)>0?1:0.3):1,0)}
-      st.gone.forEach(([i,t0])=>{const f=(now-t0)/200;cell(i,1-f,(i%2?1:-1)*f*6*k)})}},
+      g.save();g.lineJoin="miter";g.lineCap="butt";path();g.lineWidth=4;g.strokeStyle="#140A10";g.stroke();path();g.lineWidth=2;g.strokeStyle=col;g.stroke();g.restore()}},
    /* ★design 28 版2：LUNA＝大きな月（今の月の段の形）と、まわりに夜空の9マスの星（灯った星は明るく・空いたマスは点）。256×256 の座標（parts：月の真ん中 (128,128)・9マス luna_cells・5 は月の上）。
       動き：月が進む＝形を入れかえ（0.2秒）／星が灯る＝点が星に（0.15秒）／星座の完成・流星群＝9つが一度に光る（0.3秒）。小さい形は月だけ（完成・流星群のとき月のまわりが一度光る）。
       値：G.moon%4（ALLY3.luna.moon()）・B.sky。完成＝ALLY3.se("luna_full")、流星群＝OPS.ryuuseigun（ためし打ちの B.sim は数えない） */
@@ -184,9 +187,9 @@
     const bx=markBox(),hid=markHidden(),tgt=hid?0:1;MK.a+=Math.sign(tgt-MK.a)*Math.min(Math.abs(tgt-MK.a),dt/150);MK.hid=hid;
     /* ★design v0.11.231 28-1b：印の高さ 96px 以上＝ふつうの形・64〜96px＝小さい形（不透明度 0.55・細かいものを省く）・64px 未満は出さない */
     if(!bx||bx.px<64){MK.box=null;MK.small=false;MK.tiny=!!bx;return}bx.small=bx.px<96;MK.small=bx.small;MK.tiny=false;MK.box=bx;const s=M.state();
-    let cv=MK.cv;const W=Math.ceil(bx.w),H=Math.ceil(bx.h)+(ch==='KURO'?Math.ceil(bx.h*0.8):0)/* KURO の4段目より下（足元の下へ出る分・上限 15 で5段まで） */;if(!cv){cv=MK.cv=document.createElement("canvas")}if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-    const c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.imageSmoothingEnabled=false;M.draw(c,{w:W,h:Math.ceil(bx.h),small:bx.small,x:bx.x,bodyLeft:bx.bodyLeft},s,now);MK.drawn=now;
-    if(MK.a<=0.001)return;MK.al=bx.small?0.55:0.45;g.save();g.globalAlpha=MK.al*MK.a;g.drawImage(cv,Math.round(bx.x),Math.round(bx.y));g.restore()}catch(e){if(!MK.err){MK.err=1;console.warn(e)}}};
+    let cv=MK.cv;const TOP=ch==='KURO'?Math.ceil(bx.h*0.6):0/* KURO の四角は上へ積む（上限 15 で5段・印の上の端より上へ出る分） */,W=Math.ceil(bx.w),H=Math.ceil(bx.h)+TOP;if(!cv){cv=MK.cv=document.createElement("canvas")}if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    const c=cv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.imageSmoothingEnabled=false;c.translate(0,TOP);M.draw(c,{w:W,h:Math.ceil(bx.h),small:bx.small,x:bx.x,y:bx.y,bodyLeft:bx.bodyLeft,rowTop:bx.rowTop},s,now);MK.drawn=now;
+    if(MK.a<=0.001)return;MK.al=bx.small?0.55:0.45;g.save();g.globalAlpha=MK.al*MK.a;g.drawImage(cv,Math.round(bx.x),Math.round(bx.y)-TOP);g.restore()}catch(e){if(!MK.err){MK.err=1;console.warn(e)}}};
   /* 設定：「後ろの印 入／切」（text-add v0.22.114 87章 opt_bgmark・説明 opt_bgmark_desc は下の説明の行のあとに） */
   window.markSet=function(v){OPTS.markOn=v?1:0;optsSave();try{SND.se("ui_ok")}catch(e){}renderOpts()};
   if(typeof RRHOOK==="object"&&RRHOOK.on)RRHOOK.on("screen",o=>{if(o.n!=="opts")return;try{const sc=document.querySelector("#modal .opscroll");if(!sc||sc.querySelector(".markrow"))return;

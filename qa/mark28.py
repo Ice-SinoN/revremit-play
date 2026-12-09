@@ -69,17 +69,27 @@ with sync_playwright() as p:
     R.setdefault("art",{})[vw]=art
     if not art.get("skip") and (art["n"]!=18 or art["ok"]!=17 or art["slots"]!=8 or art["dots"]!=3):R["ng"].append([vw,"mark art",art])
     # ★版2の準備：KURO の心拍の線（AD v2.31）。v1.0.7 では出さない（MARK_ON）・入れると線とグリッチの動き
-    if vw==1280:
+    if True:  # ★v1.0.9 8サイズとも（四角が行・メーター・体にかからない）
       pg.evaluate(BAT,"KURO");pg.wait_for_timeout(300)
       k0=pg.evaluate("()=>[!!MARK.box,!!MARK_ON.KURO,!!MARK_ON.LUNA]")
       if k0!=[True,True,True]:R["ng"].append(["v2 not on",k0])
       kv=pg.evaluate("""()=>new Promise(r=>{MARK_ON.KURO=1;document.querySelectorAll('#ui .toast2').forEach(e=>e.remove());B.hr=60;B.gl=0;B.fallNext=0;const o={};
         setTimeout(()=>{o.box=!!MARK.box;B.gl=3;setTimeout(()=>{const s=MARK.st.KURO;o.born=s.born.filter(x=>x!=null).length;B.gl=1;setTimeout(()=>{o.gone=MARK.st.KURO.gone.length;B.fallNext=1;setTimeout(()=>{o.flat=performance.now()-MARK.st.KURO.flatT<300;
           const T=RULE().hrMul.map(x=>x[0]);o.tiers=[60,99,100,139,140,179,180,200].map(markKuroTier).join('');o.bounds=[T[1],T[2],T[3]].every((lo,i)=>markKuroTier(lo)===i+1&&markKuroTier(lo-1)===i);
-          B.gl=10;setTimeout(()=>{const q=MARK.kuroGrid;o.grid=[q.per,(q.per*(q.cw+q.gap)-q.gap)<=q.lim+0.01];B.fallNext=0;r(o)},60)},80)},80)},80)},200)})""")
-      R["kuro"]=kv
+          B.fallNext=0;r(o)},80)},80)},80)},200)})""")
+      # ★AD v2.33 案A：四角は資源の行の 8px 上から上へ積む。0〜15 個のどれでも、四角が資源の行・メーター・体にかからない（1段3つ・上限 15 で5段）
+      gv=pg.evaluate("""async()=>{const K=ALLY3.kuro,gm=K.glMax;K.glMax=()=>15;const out=[],bad=[];const c=document.getElementById('cv').getBoundingClientRect(),k=c.height/RES.H;
+        const rr=e=>{const r=e.getBoundingClientRect();return[(r.left-c.left)/k,(r.top-c.top)/k,(r.right-c.left)/k,(r.bottom-c.top)/k]};const row=document.querySelector('#ui .a3band'),R0=row?rr(row):null;
+        const met=[...document.querySelectorAll('#ui .tacho, #ui .meter, #ui #tach, #ui .gaugebox')].map(rr);
+        for(let n=0;n<=15;n++){B.gl=n;MARK.st.KURO&&(MARK.st.KURO.born=[]);await new Promise(r=>setTimeout(r,60));const cells=MARK.kuroCells||[],q=MARK.kuroGrid,body=markBodyLeft();
+          out.push(cells.length);cells.forEach(([x,y,w,h],i)=>{if(R0&&y+h>R0[1]-8+0.5)bad.push([n,i,'row']);if(x+w>body-8+0.5)bad.push([n,i,'body']);met.forEach(m=>{if(x<m[2]&&m[0]<x+w&&y<m[3]&&m[1]<y+h)bad.push([n,i,'meter'])})});
+          const rows=cells.length?Math.max(...cells.map((_,i)=>Math.floor(i/q.per)))+1:0;if(n===15&&rows!==5)bad.push([n,'rows',rows]);if(q&&q.per!==3)bad.push([n,'per',q.per])}
+        K.glMax=gm;B.gl=0;return{counts:out.join(','),bad:bad.slice(0,6),row:!!R0}}""")
+      R.setdefault("kuroGrid",{})[vw]=gv
+      if gv["bad"] or not gv["row"] or gv["counts"]!=",".join(str(i) for i in range(16)):R["ng"].append(["KURO grid",gv])
+      R.setdefault("kuro",{})[vw]=kv
       # ★design v0.11.232：線の色は hrMul の帯の4色（白・黄・橙・赤）・境は hrMul から。★AD v2.32：四角はキャラの体の左はし −8 まで・1280 で1段3つ
-      if kv!={"box":True,"born":3,"gone":2,"flat":True,"tiers":"00112233","bounds":True,"grid":[3,True]}:R["ng"].append(["KURO line",kv])
+      if kv!={"box":True,"born":3,"gone":2,"flat":True,"tiers":"00112233","bounds":True}:R["ng"].append(["KURO line",kv])
     # ★v1.0.8 LUNA：月が進む＝入れかえ・星が灯る＝点が星に・星座の完成と流星群＝9つが一度に光る
     if vw==1280:
       pg.evaluate(BAT,"LUNA");pg.wait_for_timeout(300)
