@@ -84,7 +84,10 @@ with sync_playwright() as p:
         for(let n=0;n<=15;n++){B.gl=n;MARK.st.KURO&&(MARK.st.KURO.born=[]);await new Promise(r=>setTimeout(r,60));const cells=MARK.kuroCells||[],q=MARK.kuroGrid,body=markBodyLeft();
           out.push(cells.length);cells.forEach(([x,y,w,h],i)=>{if(R0&&y+h>R0[1]-8+0.5)bad.push([n,i,'row']);if(x+w>body-8+0.5)bad.push([n,i,'body']);met.forEach(m=>{if(x<m[2]&&m[0]<x+w&&y<m[3]&&m[1]<y+h)bad.push([n,i,'meter'])})});
           const rows=cells.length?Math.max(...cells.map((_,i)=>Math.floor(i/q.per)))+1:0;if(n===15&&rows!==5)bad.push([n,'rows',rows]);if(q&&q.per!==3)bad.push([n,'per',q.per])}
-        K.glMax=gm;B.gl=0;return{counts:out.join(','),bad:bad.slice(0,6),row:!!R0}}""")
+        /* ★AD v2.34：15個の5段目と線が重ならない・線が HP の帯の名前（KURO 95/95）にかからない */
+        B.gl=15;await new Promise(r=>setTimeout(r,80));const L=MARK.kuroLine,cs=MARK.kuroCells||[],top5=Math.min(...cs.map(q=>q[1]));if(!L)bad.push(['line','none']);else{if(L.bottom>top5+0.01)bad.push(['line','5th',L.bottom,top5]);
+          const nm=[...document.querySelectorAll('#ui .barn')].find(e=>/KURO/.test(e.textContent));if(!nm)bad.push(['line','no name']);else{const q=rr(nm);if(L.x0<q[2]&&q[0]<L.x1&&L.top<q[3]&&q[1]<L.bottom)bad.push(['line','name',q,[L.top,L.bottom]])}}
+        K.glMax=gm;B.gl=0;return{counts:out.join(','),bad:bad.slice(0,6),row:!!R0,line:L&&[Math.round(L.top),Math.round(L.bottom)]}}""")
       R.setdefault("kuroGrid",{})[vw]=gv
       if gv["bad"] or not gv["row"] or gv["counts"]!=",".join(str(i) for i in range(16)):R["ng"].append(["KURO grid",gv])
       R.setdefault("kuro",{})[vw]=kv

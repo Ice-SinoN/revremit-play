@@ -140,7 +140,11 @@
       const dt=Math.min(100,now-st.last);st.last=now;const per=Math.max(250,60/Math.max(60,s.hr)*2*1000);st.ph=(st.ph+dt/per)%1;
       if(s.fall&&!st.fall)st.flatT=now;st.fall=s.fall;
       if(s.gl>st.gl)for(let i=st.gl;i<s.gl;i++)st.born[i]=now;if(s.gl<st.gl)for(let i=s.gl;i<st.gl;i++)st.gone.push([i,now]);st.gl=s.gl;st.gone=st.gone.filter(x=>now-x[1]<200);
-      const W=bx.w,H=bx.h,y0=Math.round(H*(bx.small?0.55:0.42)),amp=H*0.22,flat=now-st.flatT<300?1-(now-st.flatT)/300:0,col=markKuroCol(s.hr);
+      const W=bx.w,H=bx.h,flat=now-st.flatT<300?1-(now-st.flatT)/300:0,col=markKuroCol(s.hr);let y0=Math.round(H*0.55),amp=H*0.22;
+      /* ★AD v2.34：心拍の線は頭の少し上（印の上の端より上）へ。四角を5段（上限 15）積んでもかからない所＝5段目の上の端 −2 より上、上の帯（y 16）+2 より下。
+         波の高さは そのすき間に入るように（上へ 1・下へ 0.6）。小さい形（四角なし）は前のまま */
+      if(!bx.small){const k0=Math.min(W,H)/256,ch0=45*k0,gp0=Math.max(1,4*k0),sq5=(bx.rowTop-8)-bx.y-5*ch0-4*gp0,lo=sq5-2,hi=(MK.kuroTopY-bx.y)+2;amp=Math.max(4,Math.min(H*0.22,(lo-hi)/1.6));y0=hi+amp;
+        MK.kuroLine={top:bx.y+y0-amp-1,bottom:bx.y+y0+0.6*amp+1,x0:bx.x,x1:bx.x+W,sq5:bx.y+sq5}}
       /* ★AD v2.33 案A（design 28-2）：四角は上へ積む。1段目は資源の行のすぐ上に 8px あけ、2段目・3段目…と上へ。1段3つ（体の左はし −8 まで）・左から右・下の段から。上限 15 で5段。
          心拍の線は今の場所のまま、四角は線の後ろ（先に描く）。小さい形は線だけ */
       if(!bx.small){const k=Math.min(W,H)/256,cw=35*k,ch=45*k,gap=Math.max(1,4*k),n=Math.min(s.gl,s.gm),lim=bx.bodyLeft-8-bx.x,per=Math.max(1,Math.floor((lim+gap)/(cw+gap))),base=(bx.rowTop-8)-bx.y;
@@ -174,6 +178,7 @@
   };
   window.MARKS=MARKS;
   /* ★design v0.11.232 28-2：心拍の線の色は 16-5 の心拍の帯（倍率の段）の4色＝白・黄・橙・赤（180〜200＝転倒の手前）。境は手で書かず CHARS.KURO.rule.hrMul（今の RULE()）の帯から読む */
+  MK.kuroTopY=18;/* 上の帯（道のりの札・y 4〜16）の下 */
   MK.kuroCols=["#F7F9F5","#FFD34D","#FF8A40","#FF4040"];
   window.markKuroTier=hr=>{let t=0;try{const T=(RULE().hrMul||CHARS.KURO.rule.hrMul||[]);T.forEach(([lo],i)=>{if(hr>=lo)t=i})}catch(e){}return Math.min(t,MK.kuroCols.length-1)};
   window.markKuroCol=hr=>MK.kuroCols[markKuroTier(hr)];
