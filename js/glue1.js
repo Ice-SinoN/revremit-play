@@ -203,3 +203,23 @@
     const note=[...document.querySelectorAll("#modal .small.dim.rr2opt")].pop();if(note&&!note.dataset.mark){note.dataset.mark=1;note.textContent+=((typeof TEXT!=="undefined"&&TEXT.ui&&TEXT.ui.opt_bgmark_desc)||"りんの駒・そらの音符などを、後ろに大きく出します。")/* ★text-add v0.22.114 87章 opt_bgmark・opt_bgmark_desc */}}catch(e){}});
   W("enterBattle",f=>function(){const r=f.apply(this,arguments);try{if(B&&(B.key==="hw_boss")&&!B.sim&&!(G&&G.fullAuto))SND.se("zankyou_enter")}catch(e){}return r});
 })();
+/* ★v1.0.16 design 30-2（★虎雪 12-14 18:35「KUROのランの時は出なくていいんじゃない？」・v0.11.238）：KURO のときは腐る5枚を出さない。
+   CHARS.KURO.poolSkip の5枚を、報酬（持ちこみのミニカーの枠も）・ミニカーの10枚の抽選（重み 0）・ゴーストの候補から外す。初期デッキ・デッキの画面・読みかえは変えない。
+   図鑑の5枚は説明の下に1行（design 30-3 テキスト班）。③の pool を作る所はさわらず、外から包む。 */
+(function(){
+  if(typeof CHARS==="undefined"||!CHARS.KURO)return;
+  CHARS.KURO.poolSkip=["qshift","clutchk","ebrake","heeltoe","fuelcut"];
+  const POOL_SKIP_LINE={KURO:"自転車（クロ）では出ない"};
+  const skipOf=ch=>{const c=CHARS[ch];return c&&Array.isArray(c.poolSkip)?c.poolSkip:[]};
+  const idOf=c=>c&&typeof c==="object"?c.id:c;
+  const clean=()=>{try{Object.keys(CHARS).forEach(ch=>{const s=skipOf(ch);if(s.length&&Array.isArray(CHARS[ch].pool)&&CHARS[ch].pool.some(id=>s.includes(id)))CHARS[ch].pool=CHARS[ch].pool.filter(id=>!s.includes(id))})}catch(e){}};
+  window.poolSkipOf=skipOf;clean();
+  if(typeof rewardOptions==="function"){const f=rewardOptions;rewardOptions=function(){clean();const s=G?skipOf(G.char):[];if(!s.length)return f.apply(this,arguments);
+    const b0=G.bring;try{if(Array.isArray(b0))G.bring=b0.map(m=>m&&Array.isArray(m.cards)?Object.assign({},m,{cards:m.cards.filter(c=>!s.includes(idOf(c)))}):m);return f.apply(this,arguments)}finally{G.bring=b0}}}
+  if(typeof mcTen==="function"){const f=mcTen;mcTen=function(){const s=G?skipOf(G.char):[];if(!s.length)return f.apply(this,arguments);
+    const d0=G.deck;try{G.deck=d0.filter(c=>!s.includes(idOf(c)));return f.apply(this,arguments)}finally{G.deck=d0}}}
+  ["ghostRareOpts","ghostEpicOpts"].forEach(n=>{if(typeof window[n]==="function"){const f=window[n];window[n]=function(){clean();return f.apply(this,arguments)}}});
+  if(typeof cdxDetailHTML==="function"){const f=cdxDetailHTML;cdxDetailHTML=function(t,L){const h=f.apply(this,arguments);try{if(t!=="card")return h;const x=(L||[]).find(y=>y.id===CDX.sel);if(!x||!x.seen)return h;
+    const ls=Object.keys(POOL_SKIP_LINE).filter(ch=>skipOf(ch).includes(x.id));if(!ls.length)return h;const k='<div class="cdxd" data-gloss>',i=h.indexOf(k);if(i<0)return h;const j=h.indexOf("</div>",i)+6;
+    const U=(typeof TEXT!=="undefined"&&TEXT.ui)||{};return h.slice(0,j)+ls.map(ch=>`<div class="small dim nfl poolskip">${esc(U["pool_skip_"+ch.toLowerCase()]||POOL_SKIP_LINE[ch])}</div>`).join("")+h.slice(j)}catch(e){return h}}}
+})();
