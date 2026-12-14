@@ -253,3 +253,15 @@
   if(typeof addLog==="function"&&typeof noRev==="function"){const f=addLog,RX=/回転|シフト|ブロー|オーバーレブ|リミット|パーフェクト|ギア|レッド/;
     addLog=function(t){try{if(noRev()&&typeof t==="string"&&!/^[▶—]/.test(t)&&RX.test(t))return}catch(e){}return f.apply(this,arguments)}}
 })();
+/* ★v1.0.19 design 30-6：KURO の心拍の4色（白 60〜99・黄 100〜139・橙 140〜179・赤 180〜200）。境は CHARS.KURO.rule.hrMul（今の RULE()）から読む＝markKuroTier／markKuroCol（28-2 の印の線と同じ）。
+   資源の行の心拍の数字・心拍のメーター（③の a3beat と数字）をこの4色に。1拍の絵は kuro_beat_{low,mid,high,max}（max の絵が来るまでは high）。③のファイルはさわらず外から包む。 */
+(function(){
+  if(typeof ALLY3==="undefined"||typeof markKuroCol!=="function")return;const A3=ALLY3;
+  const NM=["low","mid","high","max"],P=n=>`assets/c2/ui/c2/newfour/revremit_ui_kuro_beat_${n}.png`,have=p=>typeof artHave!=="function"||artHave(p);
+  window.kuroBeatArt=hr=>{const t=markKuroTier(hr);for(let k=t;k>=0;k--)if(have(P(NM[k])))return NM[k];return"low"};
+  const paint=u=>{try{if(!(G&&G.char==="KURO"&&B&&u))return;const hr=B.hr||0,col=markKuroCol(hr);
+    const ic=u.querySelector('.a3band img[src*="kuro_heart_icon"],.a3band .gl');const it=ic&&ic.closest(".it");const b=it&&it.querySelector("b");if(b){b.style.setProperty("color",col,"important");b.dataset.hrTier=markKuroTier(hr)}/* 上がり・下がりの色の動き（.up／.dn）より4色を先に */
+    const bp=u.querySelector(".a3bpm");if(bp){bp.style.setProperty("color",col,"important");bp.dataset.hrTier=markKuroTier(hr)}
+    const bt=u.querySelector(".a3beat");if(bt){const n=kuroBeatArt(hr);bt.dataset.beat=n;bt.style.backgroundImage=`url(${P(n)})`}}catch(e){}};
+  ["skin","band"].forEach(k=>{if(typeof A3[k]!=="function")return;const f=A3[k];A3[k]=function(u){const r=f.apply(this,arguments);paint(u);return r}});
+})();

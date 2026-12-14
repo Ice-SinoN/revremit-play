@@ -5,7 +5,7 @@ import sys,json,pathlib
 from playwright.sync_api import sync_playwright
 html=pathlib.Path(sys.argv[1]).resolve().as_uri();R={"ng":[]};errs=[]
 WANT={"HINA":[[2,8,1.12]],"MIO":[[2,4,1.09],[5,5,1.05],[6,7,1.09]],"SORA":[[2,10,1.13]],"KAEDE":[[2,10,1.15]],"LUNA":[[2,10,1.12]],
-  "KURO":[[2,2,1.25],[3,3,1.15],[4,4,1.20],[5,10,1.15]],"MOMO":[[2,11,1.06]],"NANA":[[2,10,1.10]],"RIN":[[5,7,0.95]]}  # ★v0.22.295 design 26-63 の表
+  "KURO":[[2,3,1.25],[4,4,1.20],[5,10,1.15]],"MOMO":[[2,11,1.06]],"NANA":[[2,10,1.10]],"RIN":[[5,7,0.95]]}  # ★v0.22.295 design 26-63 の表（★v1.0.19 design 30-6：KURO の N3 1.15 → 1.25）
 def want(ch,n):
   for a,b2,m in WANT.get(ch,[]):
     if a<=n<=b2:return m
