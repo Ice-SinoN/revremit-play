@@ -382,7 +382,14 @@ function meterStep(){meterSync();const dt=Math.min(0.05,Math.max(0,(A.now-A.mt)/
   if(!at&&!A.mq.length&&Math.abs(B.rpm-A.mr)<3&&Math.abs(A.mv)<20){A.mr=B.rpm;A.mv=0}
   return Math.max(0,Math.round(A.mr))}
 /* ★v1.0.17 design 30-4：KURO（自転車）のメーター＝枠と燃料のコマだけ。回転の輪・帯の弧・ギアの数字・回転の数字・シフトの残りは描かない */
-function meterBike(g,x0,y0){const M=METER;g.drawImage(M.blank,x0,y0);if(!B||!G)return;const blink=0.5+0.5*Math.sin(A.now/120);
+function meterBike(g,x0,y0){const M=METER;
+  /* ★v1.0.18 design 30-5（仮）：KURO 用の枠の絵が来るまで、目盛り「0 2 4 6 8」・RPM・赤い線・数字の箱（文字盤の円の中）を枠の地の色でぬった写しを使う。
+     枠の線・上の帯・点線・燃料の側はさわらない（画素で1回だけ作る） */
+  if(M.frame&&!M.bikeBlank){try{const c=mkCanvas(M.W,M.H),cg=c.getContext("2d");cg.drawImage(M.blank,0,0);const id=cg.getImageData(0,0,M.W,M.H),d=id.data,k=(5*M.W+30)*4,bg=[d[k],d[k+1],d[k+2]];
+      for(let y=5;y<=105&&y<M.H;y++)for(let x=3;x<=116&&x<M.W;x++){if(x<12&&y<12)continue;if(Math.hypot(x-M.cx,y-M.cy)>57.5)continue;const q=(y*M.W+x)*4;d[q]=bg[0];d[q+1]=bg[1];d[q+2]=bg[2];d[q+3]=255}
+      cg.putImageData(id,0,0);M.bikeBlank=c}catch(e){M.bikeBlank=M.blank}}
+  g.drawImage(M.frame&&M.bikeBlank||M.blank,x0,y0);
+  if(!B||!G)return;const blink=0.5+0.5*Math.sin(A.now/120);
   const mg=maxGas(),use=A.pv&&A.pv.ok?A.pv.gas:0,top=M.cells[0][0],bot=M.cells[M.cells.length-1][1],ch=Math.floor((bot-top+3)/mg)-3;
   for(let i=0;i<mg;i++){let y1=bot-i*(ch+3),yy=y1-ch+1;if(mg===M.cells.length){const c=M.cells[M.cells.length-1-i];yy=c[0];y1=c[1]}const chh=y1-yy+1;let col="#1C1A2A",al=1;
     if(i<B.gas){col=B.gas<=1?"#FF4060":"#C5FF45";if(use&&i>=B.gas-use)al=0.3+0.5*blink}

@@ -230,7 +230,26 @@
   if(typeof OPS==="undefined"||typeof noRev!=="function")return;
   ["revDown","limitGuard","heelToe","forcePerfect","perfTwice","kickDown","down1","revUp","revUpCap","setRpmRed","rpmTo"].forEach(k=>{const f=OPS[k];if(typeof f!=="function"||f.__noRev)return;
     const g=function(){if(noRev())return;return f.apply(this,arguments)};g.__noRev=1;OPS[k]=g});
-  if(typeof rewardOptions==="function"){const f=rewardOptions;rewardOptions=function(){if(!noRev()||typeof revCondCard!=="function")return f.apply(this,arguments);
-    const b0=G.bring;try{if(Array.isArray(b0))G.bring=b0.map(m=>m&&Array.isArray(m.cards)?Object.assign({},m,{cards:m.cards.filter(c=>!revCondCard(c&&typeof c==="object"?c.id:c))}):m);return f.apply(this,arguments)}finally{G.bring=b0}}}
+  /* ★v1.0.18：報酬の「持ちこみの枠」も、持ちこみの10枚と同じ決まり（carryOK）で外す（全員） */
+  if(typeof rewardOptions==="function"){const f=rewardOptions;rewardOptions=function(){if(!G||typeof carryOK!=="function")return f.apply(this,arguments);
+    const b0=G.bring;try{if(Array.isArray(b0))G.bring=b0.map(m=>m&&Array.isArray(m.cards)?Object.assign({},m,{cards:m.cards.filter(c=>carryOK(c&&typeof c==="object"?c.id:c,G.char,G.car))}):m);return f.apply(this,arguments)}finally{G.bring=b0}}}
   if(typeof meterC2==="function"&&typeof meterBike==="function"){const f=meterC2;meterC2=function(g,x0,y0){if(noRev())return meterBike(g,x0,y0);return f.apply(this,arguments)}}
+})();
+/* ★v1.0.18 design 30-5（v0.11.240・QA 166章）
+   (1) own_only＝その子の仕組み（LUNA の月・星／RIN の駒・射程／SORA の音符／KURO の心拍・グリッチ／MIO の CVT の帯）がないと何もしない・打てないカード。本人のランだけ（持ちこみの10枚・報酬の持ちこみの枠）。
+       ③の6人のカードに①が印をつけた（fx がぜんぶ仕組みの効果のカード・ほかの子が打つとエラーになったカード）。③が直すならこの表だけ。
+   (2) BUG-100：効果（OPS）が仕組みの値がなくてエラーになっても止まらない＝その効果は何もしないで終わる（ほかの効果・カードの片づけは続く）。
+   (3) BUG-101・気になる(2)：KURO では「何もしない」効果のログ（回転・シフト・ブロー・オーバーレブ・リミット・パーフェクト・ギア・レッドの言葉）を出さない。カードの行（▶）と番の行（—）は残す。 */
+(function(){
+  const OWN_ONLY=["s_dropbeat","s_waon","s_loop","s_metronome","s_sabi","s_sokkyou","s_nt2","f_s_beatdown","f_s_sanwaon","s_blue",
+    "r_checkmate","r_houi","f_r_tsumenoissi","r_dig1","r_queens",
+    "l_tenkyuu","l_nt2","l_shingetsu","l_nt1","f_l_sakunokasa","l_oracle",
+    "ku_kusariwana","ku_dancing","ku_uragaeshi","ku_kodou","ku_akaikusari","ku_nt1","ku_nt2","f_ku_odorukodou","f_ku_akaikusariwana","ku_dig1",
+    "mi_dig1","mi_dig2"];
+  if(typeof CARDS!=="undefined")OWN_ONLY.forEach(id=>{if(CARDS[id])CARDS[id].own_only=1});
+  window.OWN_ONLY_IDS=OWN_ONLY;
+  if(typeof OPS!=="undefined")Object.keys(OPS).forEach(k=>{const f=OPS[k];if(typeof f!=="function"||f.__safe)return;
+    const g=function(){try{return f.apply(this,arguments)}catch(e){try{console.warn("[BUG-100] 効果をとばした",k,String(e))}catch(_){}return undefined}};g.__safe=1;g.__orig=f.__orig||f;OPS[k]=g});
+  if(typeof addLog==="function"&&typeof noRev==="function"){const f=addLog,RX=/回転|シフト|ブロー|オーバーレブ|リミット|パーフェクト|ギア|レッド/;
+    addLog=function(t){try{if(noRev()&&typeof t==="string"&&!/^[▶—]/.test(t)&&RX.test(t))return}catch(e){}return f.apply(this,arguments)}}
 })();

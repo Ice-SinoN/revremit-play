@@ -191,7 +191,7 @@ function newRunState(mode,charId,bring,dk,opt){
   G.mods=JSON.parse(JSON.stringify(opt.mods||(typeof PRF==="function"&&SAVE&&SAVE.cur&&PRF().mods)||{}));/* ★v0.22.47 改造 */
   G.wxFirst=!!opt.wxFirst;G.ghostRec=opt.ghost||null;G.ghostDone=0;G.ghostMet=0;G.ghostWon=0;G.map=genMap();
   bring.forEach(m=>{const b=mcBonus(m);G.maxhp+=b.hp;G.hp+=b.hp;G.atkBonus+=b.atk/100;
-    m.cards.forEach(c=>{if(G.car&&G.car.type==="bike"&&revCondCard(c.id))return;/* ★v1.0.17 design 30-4：KURO のランでは回転・ギア・シフトが条件のカードは持ちこまない（パーツは入る） */const x=inst(c.id,c.up);x.mc=1;deck.push(x)});
+    m.cards.forEach(c=>{if(!carryOK(c.id,charId,G.car))return;/* ★v1.0.17 design 30-4・★v1.0.18 design 30-5：そのランの子で何も起きないカードは持ちこまない（パーツは入る） */const x=inst(c.id,c.up);x.mc=1;deck.push(x)});
     if(m.part&&!G.parts.includes(m.part)&&G.parts.length<RULES.partsMax){addPart(m.part);G.mcParts.push(m.part)}});
   G.tree={lv:((opt.tree&&opt.tree.lv)||treeOfProfile(charId)).slice(0,3)};treeApplyDeck();/* ★v0.22.48 */if(typeof DBG!=="undefined"&&DBG.ogAll)dbgOgApply(charId);/* ★v0.22.102 design 10-15-4 デバッグ「奥義を全部解放・デッキに1枚」 */
   applyModCap();
@@ -199,6 +199,12 @@ function newRunState(mode,charId,bring,dk,opt){
 }
 /* ★v1.0.17 design 30-4：回転・ギア・シフトが条件のカード（KURO では打てない） */
 function revCondCard(id){const d=CARDS[id];return!!d&&!!(d.redOnly||d.topOnly||d.shiftCard||d.costGear||d.atShift)}
+/* ★v1.0.18 design 30-5：KURO（自転車）では何もしない効果（回転・シフト・ブロー・パーフェクト・onUp 系）。fx がぜんぶこれなら KURO には持ちこまない */
+const NOREV_FX=["onUp","onPerf","dgNoBlow","fzStayRed","ntCenter","ntShiftGood","gearUp2","gearReset","drawIfShift","atkShiftsN","ntAtkPerf","atkDown","blkIfGear","revDown","limitGuard","heelToe","forcePerfect","perfTwice","kickDown","down1","revUp","revUpCap","setRpmRed","rpmTo","dgGears","dgLogger","fzBandBlk","fzBandTurns","drawIfBand"];
+/* そのランの子（ch・車 car）で持ちこみの10枚に入れてよいか。own_only＝その子の仕組みに頼るカード（本人のランだけ）。KURO＝poolSkip・回転の条件・fx がぜんぶ NOREV_FX は外す */
+function carryOK(id,ch,cr){const d=CARDS[id];if(!d)return false;if(d.own_only&&d.own!==ch)return false;
+  if(cr&&cr.type==="bike"){const C=CHARS[ch]||{};if((C.poolSkip||[]).includes(id))return false;if(revCondCard(id))return false;const fx=(d.fx||[]).map(f=>f[0]);if(fx.length&&fx.every(k=>NOREV_FX.includes(k)))return false}
+  return true}
 function mcBonus(m){const i=Math.max(0,RANKS.indexOf(m.rank));return{hp:MC_BONUS.hp[i],atk:MC_BONUS.atk[i]}}
 function areaIdx(){const r=G.map[Math.min(G.row,G.map.length-1)];return r[0].a}
 function curArea(){return AREAS[areaIdx()]}
