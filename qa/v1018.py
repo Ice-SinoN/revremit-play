@@ -1,7 +1,7 @@
 # ★v1.0.18 design 30-5（v0.11.240・QA 166章）：強さは変えない直し。python qa/v1018.py <html>
 # (1) 持ちこみの10枚・報酬の持ちこみの枠：そのランの子で何も起きないカードは入らない（own_only＝本人だけ／KURO＝poolSkip・回転の条件・fx がぜんぶ NOREV_FX）。パーツは入る。
 # (2) BUG-100：仕組みの値がなくても止まらない（全カード × 10人で打ってエラー 0・カードは片づく）。(3) BUG-101・気になる(2)：KURO のログに回転・シフト・ブローなどの言葉が出ない。
-# (4) KURO のメーター：文字盤の円の中（目盛り・RPM・赤い線・数字の箱）は地の色だけ（枠の絵が来るまでの仮）。ほかの子は今のまま。
+# (4) KURO のメーター：文字盤の円の中（目盛り・RPM・赤い線・数字の箱）は地の色だけ（枠の絵が来るまでの仮）。ほかの子は今のまま。★v1.0.20 から KURO 用の枠の絵があれば、その絵のとおりに描くか。
 import sys,json,pathlib
 from playwright.sync_api import sync_playwright
 hp=pathlib.Path(sys.argv[1]).resolve();R={"ng":[]};errs=[]
@@ -40,7 +40,7 @@ with sync_playwright() as p:
   except Exception:pass
   mt=pg.evaluate("""()=>{if(!(typeof METER!=='undefined'&&METER.blank&&METER.frame))return{skip:1};PRF().unlock.chars=CHAR_ORDER.slice();newRunState('MT','KURO',[]);startBattleState('kei');
     const cv=document.createElement('canvas');cv.width=METER.W;cv.height=METER.H;const g=cv.getContext('2d');meterBike(g,0,0);const M=METER,d=g.getImageData(0,0,M.W,M.H).data,k=(5*M.W+30)*4;let n=0;
-    for(let y=5;y<=105;y++)for(let x=3;x<=116;x++){if(x<12&&y<12)continue;if(Math.hypot(x-M.cx,y-M.cy)>57.5)continue;const q=(y*M.W+x)*4;if(d[q]!==d[k]||d[q+1]!==d[k+1]||d[q+2]!==d[k+2])n++}
+    if(M.kuroFrame){/* ★v1.0.20 KURO 用の枠の絵が来た＝仮の隠しはやめて、その絵をそのまま描く */const e=M.kuroFrame.getContext('2d').getImageData(0,0,M.W,M.H).data;for(let y=0;y<M.H;y++)for(let x=0;x<117;x++){const q=(y*M.W+x)*4;if(d[q]!==e[q]||d[q+1]!==e[q+1]||d[q+2]!==e[q+2])n++}}else for(let y=5;y<=105;y++)for(let x=3;x<=116;x++){if(x<12&&y<12)continue;if(Math.hypot(x-M.cx,y-M.cy)>57.5)continue;const q=(y*M.W+x)*4;if(d[q]!==d[k]||d[q+1]!==d[k+1]||d[q+2]!==d[k+2])n++}
     let used=0;const mb=meterBike;meterBike=function(){used++;return mb.apply(this,arguments)};try{meterC2(g,0,0)}finally{meterBike=mb}
     newRunState('MT','YUKI',[]);startBattleState('kei');let used2=0;meterBike=function(){used2++;return mb.apply(this,arguments)};try{meterC2(g,0,0)}finally{meterBike=mb}return{left:n,used,used2}}""")
   R["meter"]=mt

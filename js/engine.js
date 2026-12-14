@@ -290,7 +290,9 @@ function startBattleState(key){
   G.st.battles++;
   {const re=(NR()||{}).rageEvery||{};if(re[key]&&B.e.rage){B.e.rageEvery=re[key];B.e.gimTxt=((TEXT.ui||{}).gim_rage_every||"{n}回動くごとに攻撃 +1").replace("{n}",re[key])}}/* ★v0.22.233 */
   if(hid){B.e.n="ロストライン";/* ★v0.22.5 text 12-5・17-2 #7 */addLog(`裏道：${UNLOCK.hiddenTurns}ターン以内に倒す（こえたら逃げられる）`)}
-  addLog(`${B.e.n} があらわれた。${E.gimTxt?"（"+E.gimTxt+"）":""}`);
+  {/* ★v1.0.20 design 30-7 BUG-103：KURO では回転の言葉の所だけ外した1行（TEXT.ui.gim_bike_{敵} があればそれ）。「・」で区切った回転・シフト・ブローの所を外す */
+   let gt=E.gimTxt||"";if(noRev()&&gt){const U=(typeof TEXT!=="undefined"&&TEXT.ui)||{};gt=U["gim_bike_"+key]!=null?U["gim_bike_"+key]:gt.split("・").filter(x=>!/回転|シフト|ブロー|オーバーレブ|リミット|パーフェクト|ギア|レッド/.test(x)).join("・")}
+   addLog(`${B.e.n} があらわれた。${gt?"（"+gt+"）":""}`)}
   if(E.first){addLog(`${E.n} が先に動いた`);const r=enemyStep();if(r)return finish(r),B}
   startPlayerTurn(true);
   return B;
@@ -387,6 +389,7 @@ function rotNeedPick(c){if(!c||!CD(c).fx.some(f=>f[0]==="rotate"))return 0;const
 function preview(c){
   const d=CD(c),C=car(),cost=costOf(c),rs=inRed()?d.fx.find(f=>f[0]==="redStay"):null,nr=B.rpm+cost-(rs?rs[1]:0),L=limit();
   if(d.redOnly&&!inRed())return{ok:false,txt:"レッドゾーンでないと打てない"};
+  if(d.costGear&&noRev())return{ok:false,txt:((typeof TEXT!=="undefined"&&TEXT.ui||{}).bike_no_gear)||"自転車では打てない（ギアで変わるカード）"};/* ★v1.0.20 design 30-7：KURO では costGear のカードは打てない */
   if(d.topOnly&&!isTopGear())return{ok:false,txt:"最大ギアでないと打てない"};
   if(d.atShift&&G.mode==="AT"&&(isTopGear()||!shiftLeft()))return{ok:false,txt:isTopGear()?"もう最大ギア（シフトできない）":`シフトアップは1ターン${shiftCapNow()}回まで`};
   if(B.cards>=RULES.cardCap)return{ok:false,txt:`このターンはもう打てない（${RULES.cardCap}枚まで）`};

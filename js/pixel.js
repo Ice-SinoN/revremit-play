@@ -360,7 +360,10 @@ async function buildMeter(have){
       const c2=mkCanvas(W,H),g2=c2.getContext("2d");g2.drawImage(ix,0,0);const a=g2.getImageData(0,0,W,H).data,ring=[];
       for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(a[i+3]>0&&a[i]>=1&&a[i]<=32)ring.push({x,y,seg:a[i]-1})}
       const cells=[[33,42],[47,56],[61,70],[75,84],[89,98]];// 上から（json の fuel_cells の1つ外）
-      Object.assign(METER,{blank:cv,ring,frame:true,segs:32,segRpm:250,cx:60,cy:57,gearCy:53,arcR:47,cells,cellX:[123,148],useX:157,useY:65,W,H});return}}
+      Object.assign(METER,{blank:cv,ring,frame:true,segs:32,segRpm:250,cx:60,cy:57,gearCy:53,arcR:47,cells,cellX:[123,148],useX:157,useY:65,W,H});
+      /* ★v1.0.20 design 30-5／30-6（AD v2.53・graphics-hq v3.04）：KURO 用の枠（盤に心電図の線・目盛り／RPM／赤い線／数字の箱なし）。KURO のときだけ meterBike がこれを使う */
+      const fk="assets/c2/ui/c2/revremit_ui_meter_c2_frame_kuro.png";if(have.has(fk)){const k=await loadImg(fk);if(k&&k.width===W&&k.height===H){const c=mkCanvas(W,H);c.getContext("2d").drawImage(k,0,0);METER.kuroFrame=c}}
+      return}}
   const f="assets/c2/ui/c2/revremit_ui_meter_c2_01.png";if(!have.has(f))return;const im=await loadImg(f);if(!im)return;
   const W=im.width,H=im.height,cv=mkCanvas(W,H),g=cv.getContext("2d");g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H),a=d.data,bg=[10,8,18];
   const cx=60,cy=61,ring=[];const set=(x,y)=>{const i=(y*W+x)*4;a[i]=bg[0];a[i+1]=bg[1];a[i+2]=bg[2]};

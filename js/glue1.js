@@ -245,7 +245,8 @@
     "r_checkmate","r_houi","f_r_tsumenoissi","r_dig1","r_queens",
     "l_tenkyuu","l_nt2","l_shingetsu","l_nt1","f_l_sakunokasa","l_oracle",
     "ku_kusariwana","ku_dancing","ku_uragaeshi","ku_kodou","ku_akaikusari","ku_nt1","ku_nt2","f_ku_odorukodou","f_ku_akaikusariwana","ku_dig1",
-    "mi_dig1","mi_dig2"];
+    "mi_dig1","mi_dig2",
+    /* ★v1.0.20 design 30-7（3）：主な効果がその子の仕組みのカードを足す */"ku_bagurase","ku_kurosystem","l_hoshiyomi","f_s_sokkyouonkai"];
   if(typeof CARDS!=="undefined")OWN_ONLY.forEach(id=>{if(CARDS[id])CARDS[id].own_only=1});
   window.OWN_ONLY_IDS=OWN_ONLY;
   if(typeof OPS!=="undefined")Object.keys(OPS).forEach(k=>{const f=OPS[k];if(typeof f!=="function"||f.__safe)return;
@@ -265,3 +266,5 @@
     const bt=u.querySelector(".a3beat");if(bt){const n=kuroBeatArt(hr);bt.dataset.beat=n;bt.style.backgroundImage=`url(${P(n)})`}}catch(e){}};
   ["skin","band"].forEach(k=>{if(typeof A3[k]!=="function")return;const f=A3[k];A3[k]=function(u){const r=f.apply(this,arguments);paint(u);return r}});
 })();
+/* ★v1.0.20 AD v2.53 の気づき：心拍の波のメーター（③の a3sk）で、右の数字に最後の1拍の線が重なる＝波を数字の 2px 手前で止め、数字の下に暗い地も敷く。 */
+(function(){if(typeof document==="undefined")return;const st=document.createElement("style");st.textContent=".a3sk .a3beat{width:82px}.a3sk .a3bpm{background:#07080d;padding:0 1px;z-index:2}"/* 波は x16〜98（数字 x100 の 2px 手前）で止め、数字の下に暗い地 */;document.head.appendChild(st)})();
