@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GAME_TITLE="Rev:Remit";
-const VERSION="v1.0.16";
+const VERSION="v1.0.17";
 document.title=GAME_TITLE+" "+VERSION;
 const S={sel:-1};
 /* ★各画面の背景（bg\c2 の 640×360）。戦闘・マップ・会話はそれぞれで描く */
@@ -429,8 +429,8 @@ function renderBattle(){if(G&&B&&!B.over&&!B.sim&&!G.duoLow&&G.hp>0&&G.hp<=G.max
   const red=inRed();
   h+=`<div class="barn bl" ${at(...L.barnP)}><span class="bn">${esc(G.char)}</span> ${Math.max(0,G.hp)}/${G.maxhp}${B.block?` <span class="cy">防${B.block}</span>`:""}</div>
   <div class="barn ${isBoss?"ra":"bl"}" ${at(...(isBoss?LB.barnE:L.barnE))}>${Math.max(0,e.hp)}/${e.maxhp}${e.block?` <span class="cy">防${e.block}</span>`:""}</div>
-  ${METER.blank?"":`<div class="tachn ${red?"ngc":""}" ${at(...L.tachn)}>${B.rpm}<span class="dim">rpm</span></div><div class="gasn" ${at(...L.gasn)}>${B.gas}/${maxGas()}</div>`}
-  <div class="tachm" ${at(...L.tachm)}>×${gearMult()}</div>
+  ${METER.blank?"":`${noRev()?"":`<div class="tachn ${red?"ngc":""}" ${at(...L.tachn)}>${B.rpm}<span class="dim">rpm</span></div>`}<div class="gasn" ${at(...L.gasn)}>${B.gas}/${maxGas()}</div>`}
+  ${noRev()?"":`<div class="tachm" ${at(...L.tachm)}>×${gearMult()}</div>`}<!-- ★v1.0.17 design 30-4：KURO はタコメーターの数字・ギアの倍率を出さない -->
   <div class="small dim ra num" ${at(...(isBoss?[440,18,196]:L.counts))/* ★v1.0.2 num＝数の行は文字の大きさを変えない（1-26 の③の決め・大で「次：」の札と重なった） *//* ★v1.0.2 AD：ボスは「次：」の札が1つ下がるぶん上へ（844×390 で重なった） */}>手札${n} 山${B.draw.length} 捨${B.disc.length}　カード${B.cards}/${RULES.cardCap}</div>`;
   if(!window.TUTORIAL_ON)h+=bandHtml(locked);/* ★v0.22.131 design 23-1：メーター枠の上の帯（走りかたの札・資源の行）。ドライブモードは AT の札に */
   if(!window.TUTORIAL_ON&&!G.practice)h+=heatBar(338,0);/* ★v0.22.133 AD：上の帯（行動順と右の情報のあいだ） */

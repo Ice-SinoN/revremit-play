@@ -29,7 +29,8 @@ for n,h in NEW.items():
 from PIL import Image
 lj=json.loads((root/"assets/c2/characters/LUNA/c2/revremit_chr_LUNA_c2_sheet.json").read_text(encoding="utf-8"));li=Image.open(root/"assets/c2/characters/LUNA/c2/revremit_chr_LUNA_c2_sheet.png")
 if li.size!=(lj["meta"]["size"]["w"],lj["meta"]["size"]["h"]) or any(f["frame"]["x"]+f["frame"]["w"]>li.size[0] or f["frame"]["y"]+f["frame"]["h"]>li.size[1] for f in lj["frames"]):R["ng"].append(["LUNA sheet size",li.size])
-if hashlib.sha256((root/"assets/c2/characters/LUNA/c2/revremit_chr_LUNA_c2_sheet.png").read_bytes()).hexdigest()[:16]!="43cea36076ba3052":R["ng"].append(["LUNA sheet"])
+# ★v1.0.17 LUNA の戦闘シートは作り直し（AD v2.51）＝ sha は v1.0.17 のもの
+if hashlib.sha256((root/"assets/c2/characters/LUNA/c2/revremit_chr_LUNA_c2_sheet.png").read_bytes()).hexdigest()[:16]!="4fca277d5b2dae82":R["ng"].append(["LUNA sheet"])
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
   pg.goto(hp.as_uri());pg.wait_for_function("window.SCREEN==='data'||window.SCREEN==='title'",timeout=120000)

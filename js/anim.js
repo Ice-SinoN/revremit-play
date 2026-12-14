@@ -262,7 +262,7 @@ function drawBattle(g){
     if(after<cur){const x0=Math.round(A.E.x-bw/2+bw*after/mx),x1=Math.round(A.E.x-bw/2+bw*cur/mx);g.globalAlpha=0.45+0.45*Math.sin(A.now/90);g.fillStyle=s0.win?"#FFFFFF":"#FFD34D";g.fillRect(x0,eby,Math.max(1,x1-x0),4);g.globalAlpha=1}}
   // 下の操作パネル
   const py=RES.panel.y;g.fillStyle="#0E111C";g.fillRect(0,py,RES.W,RES.H-py);g.fillStyle="#262B48";g.fillRect(0,py,RES.W,1);g.fillStyle="#171B22";g.fillRect(0,py+1,RES.W,1);
-  if(METER.blank)meterC2(g,RES.meter[0],RES.meter[1]);else{tacho(g,RES.tacho.cx,RES.tacho.cy);gasGauge(g,RES.gas.x,RES.gas.y)}
+  if(METER.blank)(noRev()?meterBike:meterC2)(g,RES.meter[0],RES.meter[1]);else{if(!noRev())tacho(g,RES.tacho.cx,RES.tacho.cy);gasGauge(g,RES.gas.x,RES.gas.y)}/* ★v1.0.17 design 30-4：KURO はタコメーターを出さない（燃料だけ） */
 }
 function bar(g,x,y,w,v,mx,col,blk){g.fillStyle="#171B22";g.fillRect(x-1,y-1,w+2,6);g.fillStyle="#2A2F3A";g.fillRect(x,y,w,4);
   g.fillStyle=col;g.fillRect(x,y,Math.max(0,Math.round(w*Math.min(1,v/Math.max(1,mx)))),4);
@@ -381,6 +381,13 @@ function meterStep(){meterSync();const dt=Math.min(0.05,Math.max(0,(A.now-A.mt)/
   if(!A.mq.length&&A.mg!==B.gear&&Math.abs(B.rpm-A.mr)<400){A.mg=B.gear;A.gRoll=A.now}
   if(!at&&!A.mq.length&&Math.abs(B.rpm-A.mr)<3&&Math.abs(A.mv)<20){A.mr=B.rpm;A.mv=0}
   return Math.max(0,Math.round(A.mr))}
+/* ★v1.0.17 design 30-4：KURO（自転車）のメーター＝枠と燃料のコマだけ。回転の輪・帯の弧・ギアの数字・回転の数字・シフトの残りは描かない */
+function meterBike(g,x0,y0){const M=METER;g.drawImage(M.blank,x0,y0);if(!B||!G)return;const blink=0.5+0.5*Math.sin(A.now/120);
+  const mg=maxGas(),use=A.pv&&A.pv.ok?A.pv.gas:0,top=M.cells[0][0],bot=M.cells[M.cells.length-1][1],ch=Math.floor((bot-top+3)/mg)-3;
+  for(let i=0;i<mg;i++){let y1=bot-i*(ch+3),yy=y1-ch+1;if(mg===M.cells.length){const c=M.cells[M.cells.length-1-i];yy=c[0];y1=c[1]}const chh=y1-yy+1;let col="#1C1A2A",al=1;
+    if(i<B.gas){col=B.gas<=1?"#FF4060":"#C5FF45";if(use&&i>=B.gas-use)al=0.3+0.5*blink}
+    g.globalAlpha=al;g.fillStyle=col;g.fillRect(x0+M.cellX[0]+1,y0+yy+1,M.cellX[1]-M.cellX[0]-2,chh-2);g.globalAlpha=1}
+  if(use){digits(g,String(use),x0+M.useX+5,y0+M.useY-2,"#FF5460",1);g.fillStyle="#FF5460";g.fillRect(x0+M.useX,y0+M.useY,3,1)}}
 function meterC2(g,x0,y0){const M=METER;g.drawImage(M.blank,x0,y0);if(!B||!G)return;
   const mt=G.mode==="MT",mr=meterStep(),L=limit(),MAX=Math.ceil((L+1000)/1000)*1000,b=bandRange(),rl=redLo(),rv=mr+tachWobble(),hb=A.pv&&A.pv.band,blink=0.5+0.5*Math.sin(A.now/120);
   const key=[Math.round(rv/50),hb?hb.join():"",Math.round(blink*4),L,G.mode].join("|");

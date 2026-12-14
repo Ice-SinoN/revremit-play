@@ -223,3 +223,14 @@
     const ls=Object.keys(POOL_SKIP_LINE).filter(ch=>skipOf(ch).includes(x.id));if(!ls.length)return h;const k='<div class="cdxd" data-gloss>',i=h.indexOf(k);if(i<0)return h;const j=h.indexOf("</div>",i)+6;
     const U=(typeof TEXT!=="undefined"&&TEXT.ui)||{};return h.slice(0,j)+ls.map(ch=>`<div class="small dim nfl poolskip">${esc(U["pool_skip_"+ch.toLowerCase()]||POOL_SKIP_LINE[ch])}</div>`).join("")+h.slice(j)}catch(e){return h}}}
 })();
+/* ★v1.0.17 design 30-4（v0.11.239）：KURO（car.type==="bike"）では回転の効果は何もしない（ログも出さない）。②③のものも含め、外から包む。
+   回転の費用 0・帯・レッド・リミット・ブロー・番の終わりの −3000・タコメーターは engine.js／anim.js／screens.js（noRev）。
+   報酬の持ちこみの枠でも、回転・ギア・シフトが条件のカード（revCondCard）は KURO に出さない（持ちこみの10枚と同じ考え）。 */
+(function(){
+  if(typeof OPS==="undefined"||typeof noRev!=="function")return;
+  ["revDown","limitGuard","heelToe","forcePerfect","perfTwice","kickDown","down1","revUp","revUpCap","setRpmRed","rpmTo"].forEach(k=>{const f=OPS[k];if(typeof f!=="function"||f.__noRev)return;
+    const g=function(){if(noRev())return;return f.apply(this,arguments)};g.__noRev=1;OPS[k]=g});
+  if(typeof rewardOptions==="function"){const f=rewardOptions;rewardOptions=function(){if(!noRev()||typeof revCondCard!=="function")return f.apply(this,arguments);
+    const b0=G.bring;try{if(Array.isArray(b0))G.bring=b0.map(m=>m&&Array.isArray(m.cards)?Object.assign({},m,{cards:m.cards.filter(c=>!revCondCard(c&&typeof c==="object"?c.id:c))}):m);return f.apply(this,arguments)}finally{G.bring=b0}}}
+  if(typeof meterC2==="function"&&typeof meterBike==="function"){const f=meterC2;meterC2=function(g,x0,y0){if(noRev())return meterBike(g,x0,y0);return f.apply(this,arguments)}}
+})();

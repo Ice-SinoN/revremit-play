@@ -13,6 +13,8 @@ let G=null,B=null,uidN=1;
 const inst=(id,up=false)=>({id,up,uid:uidN++});
 const has=p=>!!G&&G.parts.includes(p);
 const car=()=>G.car;
+/* ★v1.0.17 design 30-4：KURO（car.type==="bike"）のランでは回転をまるごと通さない＝費用 0・回転はいつも 0・帯／レッド／リミット／オーバーレブ／ブローなし・番の終わりの −3000 なし */
+function noRev(){return!!(G&&G.car&&G.car.type==="bike")}
 /* ★v0.21 夜・解放（design 9-4・9-5）。G.night：0＝夜なし（チュートリアル・α の道）。G.ul：このランで使えるカード・パーツ（null＝全部） */
 /* data/nights.js を読まない道具（v14 のボットなど）でも動くように：ないときは「夜なし」 */
 const NIGHT_NONE={noBlow:false,eliteW:null,hpMul:1,areaHeal:null,eliteMul:1,atkMul:1,money0:null,goldMul:1,bossMul:1,startJam:[],maxHp:0};
@@ -114,7 +116,7 @@ function modCount(list,mods){return list.filter(c=>!c.nm&&isModCard(c.id,mods)).
 function applyModCap(){let n=0;G.deck.forEach(c=>{if(isModCard(c.id,G.mods)){if(n>=MOD_CAP)c.nm=true;else n++}})}
 function rnum(x,ref){return Number.isInteger(ref)?Math.round(x):Math.round(x*100)/100}
 function cardVal(c,up){const d=CD(c);up=up===undefined?!!c.up:up;if(!up)return d.v;if(d.vu!=null)return d.vu;const x=d.v*RULES.upMult;return Number.isInteger(d.v)?Math.round(x):Math.round(x*100)/100}// 整数は四捨五入（ブレーキング 5→8）
-function baseCost(c,up,gear){const d=CD(c);up=up===undefined?!!c.up:up;
+function baseCost(c,up,gear){const d=CD(c);up=up===undefined?!!c.up:up;if(noRev())return 0;/* ★v1.0.17 design 30-4 */
   if(d.costGear){const[s,st,mn]=d.costGear;return Math.max(mn,s-st*(gear||0))}
   return up&&d.cu!=null?d.cu:d.c}
 function costOf(c){const d=CD(c);let x=baseCost(c,undefined,B?B.gear:0);if(d.t==="atk"&&B&&B.atkDown)x=Math.max(0,x-B.atkDown);return x}
@@ -189,12 +191,14 @@ function newRunState(mode,charId,bring,dk,opt){
   G.mods=JSON.parse(JSON.stringify(opt.mods||(typeof PRF==="function"&&SAVE&&SAVE.cur&&PRF().mods)||{}));/* ★v0.22.47 改造 */
   G.wxFirst=!!opt.wxFirst;G.ghostRec=opt.ghost||null;G.ghostDone=0;G.ghostMet=0;G.ghostWon=0;G.map=genMap();
   bring.forEach(m=>{const b=mcBonus(m);G.maxhp+=b.hp;G.hp+=b.hp;G.atkBonus+=b.atk/100;
-    m.cards.forEach(c=>{const x=inst(c.id,c.up);x.mc=1;deck.push(x)});
+    m.cards.forEach(c=>{if(G.car&&G.car.type==="bike"&&revCondCard(c.id))return;/* ★v1.0.17 design 30-4：KURO のランでは回転・ギア・シフトが条件のカードは持ちこまない（パーツは入る） */const x=inst(c.id,c.up);x.mc=1;deck.push(x)});
     if(m.part&&!G.parts.includes(m.part)&&G.parts.length<RULES.partsMax){addPart(m.part);G.mcParts.push(m.part)}});
   G.tree={lv:((opt.tree&&opt.tree.lv)||treeOfProfile(charId)).slice(0,3)};treeApplyDeck();/* ★v0.22.48 */if(typeof DBG!=="undefined"&&DBG.ogAll)dbgOgApply(charId);/* ★v0.22.102 design 10-15-4 デバッグ「奥義を全部解放・デッキに1枚」 */
   applyModCap();
   return G;
 }
+/* ★v1.0.17 design 30-4：回転・ギア・シフトが条件のカード（KURO では打てない） */
+function revCondCard(id){const d=CARDS[id];return!!d&&!!(d.redOnly||d.topOnly||d.shiftCard||d.costGear||d.atShift)}
 function mcBonus(m){const i=Math.max(0,RANKS.indexOf(m.rank));return{hp:MC_BONUS.hp[i],atk:MC_BONUS.atk[i]}}
 function areaIdx(){const r=G.map[Math.min(G.row,G.map.length-1)];return r[0].a}
 function curArea(){return AREAS[areaIdx()]}
@@ -271,7 +275,7 @@ function startBattleState(key){
   const hp=Math.round(E.hp*(AR.hpMul||1)*(E.rank==="boss"?(AR.bossMul||1)*nr.bossMul*((nr.bossKeyHp||{})[E.akOf||key]||1):1)*nr.hpMul*(typeof charNightHp==="function"?charNightHp(G.char,G.night||0):1)*el*hm*abm*heatMul()*(typeof anotherHp==="function"?anotherHp():1));/* ★v0.22.301 ANOTHER_HP（アナザーの夜だけ・はじめは 1） *//* ★v0.22.293 design 26-59 子ごとの倍率 *//* ★v0.22.131 ヒート +3%／段 */
   const wx=(node&&node.wx)||"dry";if(E.ghost)G.ghostMet=1;/* ★v0.22.137 */
   B={key,wx,am:(AR.atkMul||1)*nr.atkMul*el*hm*heatMul(),hidden:hid,pTurns:0,perf0:G.st.perfect,/* ★v0.22.45 この戦闘のパーフェクトの数（誇りの紅突） */e:{...E,hp,maxhp:hp,block:0,burn:0,noise:0,atkUp:0,pi:0,mi:0,spdUp:0,mAdd:0,next:100/E.spd,phased:false,mirrorArm:false},
-     rpm:C.idle+(has("boost")?2500:0),gear:0,hand:[],draw:shuffle(G.deck.slice()),disc:[],block:0,
+     rpm:C.type==="bike"?0:C.idle+(has("boost")?2500:0),/* ★v1.0.17 design 30-4：KURO は 0 */gear:0,hand:[],draw:shuffle(G.deck.slice()),disc:[],block:0,
      pNext:0,shifts:0,shiftsT:0,nextBonus:0,forcePerfect:false,nitroUsed:false,nextTurnAdd:0,nextTurnDouble:false,
      curAdd:0,curDouble:false,wideAdd:0,cards:0,atks:0,atkDown:0,atShiftDraw:0,gas:0,charge:0,chain5:false,chain:0,chainBefore:0,turnDmg:0,
      onUp:[],perfTwice:false,atkTwice:false,htTurn:false,htBonus:0,clutchT:false,launchUsed:false,frozeTotal:0,apPen:0,
@@ -331,8 +335,8 @@ function addCharge(why){B.charge++;ev({k:"charge",n:B.charge,why});if(B.hand.con
 /* ★回転数の帯（design 0-3）：打つ前の回転で判定 */
 function redLo(){return RULES.red[G.mode]-(has("hicam")?1000:0)-(B&&!B.over&&wxDef().redDown||0)/* ★v0.22.128 夜明け：レッドが 500 下から */}
 function bandRangeOf(c){const d=CD(c);if(!d.band)return null;if(d.band==="R")return[redLo(),limit()];return car().bands[d.band]}
-function inBand(c){const r=bandRangeOf(c);if(!r)return false;if(CD(c).bandAny)return true;return B.rpm>=r[0]&&(CD(c).band==="R"?B.rpm<=r[1]:B.rpm<r[1])}
-function inRed(){return B.rpm>=redLo()&&B.rpm<=limit()}
+function inBand(c){if(noRev())return false;/* ★v1.0.17 */const r=bandRangeOf(c);if(!r)return false;if(CD(c).bandAny)return true;return B.rpm>=r[0]&&(CD(c).band==="R"?B.rpm<=r[1]:B.rpm<r[1])}
+function inRed(){return!noRev()&&B.rpm>=redLo()&&B.rpm<=limit()}/* ★v1.0.17 */
 /* ★チェイン（design 0-2） */
 function chainStep(){return(RULE().chainStep||RULES.chainStep)+(has("slick")?0.05:0)+(wxDef().chainAdd||0)/* ★v0.22.126 雨 */}
 function chainMul(n){return 1+chainStep()*Math.min(n==null?B.chain:n,RULES.chainMax)}
@@ -354,7 +358,7 @@ function startPlayerTurn(first){
   if(!first&&G.mode==="AT"&&RULES.atAutoDown&&B.gear>0&&B.rpm<RULES.atAutoDown){B.gear--;B.rpm=Math.round(B.rpm/car().downDiv/100)*100;addLog(`自動シフトダウン → ${B.gear+1}速`);ev({k:"down",auto:1})}
   // ★v0.22.1 MT の詰みの救済（design 0-8・5-1b mtLockDraw）：MT・1速・手札に打てるカードが1枚もない番だけ1枚引く
   if(!first&&RULES.mtLockDraw&&G.mode==="MT"&&B.gear===0&&B.hand.length&&!B.hand.some(c=>preview(c).ok)&&drawN(1))/* ★v0.22.247 design 26-33：0-8 の決まりどおり1速だけにもどす（242 の「どのギアでも」はやめ）。2速より上はシフトダウン（ガソリンは毎番満タン）で引けるので詰みではない */addLog("打てるカードがないので1枚引いた（救済）");
-  addLog(`— あなたの番（${B.gear+1}速・${B.rpm}回転・ガソリン ${B.gas}）`);
+  addLog(`— あなたの番（${noRev()?"":`${B.gear+1}速・${B.rpm}回転・`}ガソリン ${B.gas}）`);/* ★v1.0.17 KURO はギア・回転を書かない */
 }
 /* 自動シフト（AT）／シフトできるか（MT） */
 function atShiftTh(){const b=bandRange(),eco=RULE().atShiftAt||b.lo;return B.drive==="sport"&&driveOn()?Math.max(eco,Math.min(eco+Math.round((b.hi-b.lo)/2/100)*100,(car().red||redLo())-500)):eco}/* ★v0.22.100 design 14-3 v0.11.69：スポーツ＝エコの回転＋帯の幅の半分（レッドの 500 手前まで） */
@@ -389,7 +393,7 @@ function preview(c){
   const auto=wouldAutoShift(c,nr)||(G.mode==="AT"&&!!d.atShift);
   const paddle=G.mode==="AT"&&!auto&&has("n_paddleshifter")&&!B.paddleT&&!isTopGear()&&shiftLeft()&&cost>0&&nr>=car().minShift;
   const after=Math.max(0,nr-revDownOf(c));// BUG-05・BUG-16
-  let txt=`→ ${after}回転`;let danger=null;
+  let txt=noRev()?"":`→ ${after}回転`;let danger=null;/* ★v1.0.17 KURO は回転を出さない */
   if(G.mode==="MT"){
     if(canShift)txt+=`　シフト可（${GRADE_JP[grade(nr)]}）`;
     if(nr>L&&B.limitGuard)txt+="　リミットで止まる";
@@ -399,6 +403,7 @@ function preview(c){
   if(rotN)txt+=`　→${rotN}\u00a0枚入れかえ`;
   if(d.fx.some(f=>f[0]==="kousetsu")&&!inRed())txt+="　×0.5（レッドの外）";/* ★BUG-43・text 27-4 */
   if(d.fx.some(f=>f[0]==="taikan")&&!isTopGear())txt+="　×0.5（最大ギアの外）";
+  if(noRev())txt=txt.replace(/^\u3000+/,"");
   return{ok:true,txt,canShift,auto,paddle,nr,after,danger,gas:g,band:inBand(c),grade:canShift?grade(nr):null};
 }
 /* 効果の手助け */
@@ -577,7 +582,7 @@ function playCard(i,shift){
   let nr=B.rpm+cost,bonus=0;
   // ★氷炎（redStay）：レッドゾーンで打ったら回転 −1000 を「打った回転と一緒に」かける（+1500−1000＝+500）。あとでかけると、7000 から打っても先にリミットをこえてしまうため（design 9-2 の読み方・デザイン班に確認）
   const rs=red?d.fx.find(f=>f[0]==="redStay"):null;if(rs){nr=Math.max(0,nr-rs[1]);B.redStayDone=rs[1]}else B.redStayDone=0;
-  addLog(`▶ ${d.n}${c.up?"+":""}（+${cost}回転・ガソリン ${p.gas}）${band?"　帯！":""}`);
+  addLog(`▶ ${d.n}${c.up?"+":""}（${noRev()?"":`+${cost}回転・`}ガソリン ${p.gas}）${band?"　帯！":""}`);/* ★v1.0.17 KURO は回転を書かない */
   ev({k:"card",id:c.id,up:!!c.up,t:d.t,mo:motionOf(c),band,chain:B.chain+1,shift:shift?(G.mode==="AT"?"good":grade(nr)):null});
   if(shift){
     const g=G.mode==="AT"?"good":grade(nr);B.forcePerfect=false;B.launchUsed=true;
@@ -599,7 +604,8 @@ function playCard(i,shift){
   if(d.t==="atk"&&has("nitro")&&!B.nitroUsed){m+=1;B.nitroUsed=true;addLog("ニトロ！倍率 +1.0")}
   if(G.mode==="AT")m*=atMultNow();/* ★v0.22.98 ドライブモード（エコ ×0.85・スポーツ ×1.0） */
   const L=limit();
-  if(B.rpm>L&&B.limitGuard){B.rpm=L;addLog("フューエルカット：リミットで止まった")}
+  if(noRev())B.rpm=0;/* ★v1.0.17 design 30-4：KURO はリミット・オーバーレブ・ブローを通さない */
+  else if(B.rpm>L&&B.limitGuard){B.rpm=L;addLog("フューエルカット：リミットで止まった")}
   else if(B.rpm>L){// BUG-15：リミットを「こえたら」
     if(G.mode==="AT"){m*=RULES.atLimiter;B.rpm=L;addLog("リミッター：火力が半分")}
     else if(isTopGear()&&!noBlow()){B.rpm=L;addLog("エンジンブロー！");ev({k:"blow"});G.hp=0;return finish("dead")}
@@ -668,9 +674,9 @@ function turnEnd(gasout){
   if(has("m_horo")&&B.chain>=5){B.block+=5;addLog("幌：防御 +5");ev({k:"pblk",v:5})}
   B.pTurns++;
   if(B.hidden&&B.pTurns>=UNLOCK.hiddenTurns&&B.e.hp>0){addLog("ロストラインは逃げていった");ev({k:"escape"});return finish("escape")}
-  B.rpm=Math.max(car().idle,B.rpm-car().brake-(has("icool")?(G.mode==="AT"?1000:2000):0));
+  if(noRev())B.rpm=0;/* ★v1.0.17 design 30-4：KURO は番の終わりの −3000 もログもない */
+  else{B.rpm=Math.max(car().idle,B.rpm-car().brake-(has("icool")?(G.mode==="AT"?1000:2000):0));addLog(`ターン終わり：回転 ${B.rpm}`)}
   B.pNext+=curDelay();
-  addLog(`ターン終わり：回転 ${B.rpm}`);
   let guard=0;
   while(B.e.next<B.pNext&&guard++<20){const r=enemyStep();if(r)return finish(r)}
   startPlayerTurn(false);ev({k:"turn"});
@@ -698,7 +704,7 @@ const ENEMY_OPS={
  prc:(e,v)=>enemyHit(v,true),
  blk:(e,v)=>{e.block+=v;if(e.mirror)e.mirrorArm=true;addLog(`${e.n} は防御 ${v}`);ev({k:"eblk",v})},
  buf:(e,v)=>{e.atkUp+=v;addLog(`${e.n} の攻撃 +${v}`)},
- rev:(e,v)=>{B.rpm=Math.min(limit(),B.rpm+v);addLog(`${e.n}：回転 +${v}`)},
+ rev:(e,v)=>{if(noRev())return;/* ★v1.0.17 */B.rpm=Math.min(limit(),B.rpm+v);addLog(`${e.n}：回転 +${v}`)},
  jam:(e,id,n)=>{for(let k=0;k<n;k++){const x=inst(id);x.temp=1;B.draw.splice(Math.floor(Math.random()*(B.draw.length+1)),0,x)}addLog(`${e.n}：山札に「${CARDS[id].n}」${n}枚`)},
  apd:(e,v)=>{B.apPen+=1;addLog(`${e.n}：次の番のガソリン −1`)},
 };
